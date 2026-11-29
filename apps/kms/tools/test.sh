@@ -28,6 +28,8 @@ chk /ga-logo.png "public, max-age=3600, stale-while-revalidate=86400" no 200
 chk "/ga-theme.css?v=d0331a7aa7" "public, max-age=31536000, immutable" yes 200
 chk /ga-theme.css "public, max-age=3600, stale-while-revalidate=86400" yes 200
 chk /kms-arch.js "public, max-age=3600, stale-while-revalidate=86400" yes 200
+chk /kms-learn.js "public, max-age=3600, stale-while-revalidate=86400" yes 200
+chk /learn-diagrams/three-jobs.svg "public, max-age=3600, stale-while-revalidate=86400" any 200
 chk /kms-compare.js "public, max-age=3600, stale-while-revalidate=86400" yes 200
 chk /healthz "no-cache" no 200
 chk /nope-xyz "no-cache" any 404

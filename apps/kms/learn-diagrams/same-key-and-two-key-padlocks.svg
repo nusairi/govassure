@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 520" width="700" height="520" role="img" aria-label="Same-key locks versus two-key locks. In a same-key lock, one secret key opens and closes the box. In a two-key lock, anyone can close a public padlock, but only the private key can open it.">
+
+  <rect x="16" y="16" width="668" height="236" rx="16" fill="none" stroke="#7a8f85"/>
+  <text x="36" y="48" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Same key both sides</text>
+  <text x="36" y="70" fill="#d2c8b4" font-family="sans-serif" font-size="13">One secret key locks the box and unlocks it</text>
+  <rect x="70" y="110" width="90" height="70" rx="10" fill="none" stroke="#f0c987" stroke-width="4"/>
+  <path d="M90 110 v-18 a25 25 0 0 1 50 0 v18" fill="none" stroke="#f0c987" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="115" cy="145" r="6" fill="#f0c987"/>
+  <circle cx="230" cy="150" r="14" fill="none" stroke="#f0c987" stroke-width="4"/>
+  <rect x="244" y="144" width="46" height="12" rx="3" fill="#f0c987"/>
+  <path d="M278 144 v-10 M290 144 v-14" stroke="#f0c987" stroke-width="4" stroke-linecap="round"/>
+  <text x="115" y="210" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13">Padlock</text>
+  <text x="260" y="210" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13">The one secret key</text>
+  <text x="400" y="140" fill="#d2c8b4" font-family="sans-serif" font-size="13">You and the service both hold the same key.</text>
+  <text x="400" y="162" fill="#d2c8b4" font-family="sans-serif" font-size="13">Anyone who copies that key can open the box.</text>
+  <text x="400" y="184" fill="#d2c8b4" font-family="sans-serif" font-size="13">AES works this way.</text>
+  <rect x="16" y="268" width="668" height="236" rx="16" fill="none" stroke="#7a8f85"/>
+  <text x="36" y="300" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Two keys: one public, one private</text>
+  <text x="36" y="322" fill="#d2c8b4" font-family="sans-serif" font-size="13">Anyone can close the public padlock. Only you can open it.</text>
+  <rect x="70" y="360" width="90" height="70" rx="10" fill="none" stroke="#9fd3e6" stroke-width="4"/>
+  <path d="M90 360 v-18 a25 25 0 0 1 50 0 v18" fill="none" stroke="#9fd3e6" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="200" cy="390" r="14" fill="none" stroke="#9fd3e6" stroke-width="4"/>
+  <rect x="214" y="384" width="40" height="12" rx="3" fill="#9fd3e6"/>
+  <text x="115" y="460" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13">Public padlock</text>
+  <text x="230" y="460" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13">Private key, kept secret</text>
+  <text x="400" y="390" fill="#d2c8b4" font-family="sans-serif" font-size="13">Share the public key freely.</text>
+  <text x="400" y="412" fill="#d2c8b4" font-family="sans-serif" font-size="13">Keep the private key to yourself.</text>
+  <text x="400" y="434" fill="#d2c8b4" font-family="sans-serif" font-size="13">RSA and ECC work this way.</text>
+</svg>

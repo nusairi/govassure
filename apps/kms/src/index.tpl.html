@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/ga-brand.css?v=%%V:ga-brand.css%%" id="ga-brand">
 <link rel="stylesheet" href="/ga-theme.css?v=%%V:ga-theme.css%%" id="ga-theme">
 <link rel="stylesheet" href="/ga-app.css?v=%%V:ga-app.css%%" id="ga-app">
-<script src="/ga-sources.js?v=%%V:ga-sources.js%%" id="ga-sources-js" defer></script>
+<script src="/ga-sources.js?v=%%V:ga-sources.js%%" id="ga-sources-js" data-keep="#view-learn" defer></script>
 </head>
 <body><div class="ga-brandbar"><a class="ga-brandbar__home" href="https://www.govassured.com/"><img src="/ga-logo.png" width="95" height="30" alt="GOV Assured home"></a></div>
 <div class="wrap">
@@ -43,6 +43,7 @@
  <button class="tab planned" type="button" role="tab" id="tab-dep" aria-controls="view-dep" aria-selected="false">Dependency model<span class="pl">PLANNED</span></button>
  <button class="tab" type="button" role="tab" id="tab-cmp" aria-controls="view-cmp" aria-selected="false">Compare: AWS KMS vs Azure Key Vault vs Google Cloud KMS</button>
  <button class="tab" type="button" role="tab" id="tab-arch" aria-controls="view-arch" aria-selected="false">Architect's pack: AWS KMS</button>
+ <button class="tab" type="button" role="tab" id="tab-learn" aria-controls="view-learn" aria-selected="false">Learn: Crypto Standards</button>
 </div>
 
 <div class="tabpanel" id="view-model" role="tabpanel" aria-labelledby="tab-model">
@@ -190,7 +191,11 @@
 </div>
 </div>
 
-<footer>Framework references: NCSC cloud KMS guidance · NCSC Cloud Security Principles · NCSC CAF v4.0 · NCSC PKI principles · NIST SP 800-57 Part 1 Rev 5 (key states and phases only). The model is vendor-neutral: "KMS" means whichever key management service your platform provides. Provider-specific detail is on the Compare tab and in the Architect's pack.<br>
+<div class="tabpanel" id="view-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
+%%LEARN%%
+</div>
+
+<footer>Framework references: NCSC cloud KMS guidance · NCSC Cloud Security Principles · NCSC CAF v4.0 · NCSC PKI principles · NIST SP 800-57 Part 1 Rev 5 (key states and phases only). The model is vendor-neutral: "KMS" means whichever key management service your platform provides. Provider-specific detail is on the Compare tab and in the Architect's pack. A beginner's guide to crypto standards is on the Learn tab.<br>
 This is a generic reference model. Gate thresholds and severities are illustrative opening positions, not measurements of any estate.<br>
 Codes S1–S157 in each panel refer to the numbered Sources list at the foot of the page.%%SOURCES%%<br>
 Published by <a href="https://www.govassured.com/">GOV Assured</a> · Related: <a href="https://devsecops.govassured.com/">DevSecOps operating model</a> · <a href="https://github.com/nusairi/govassure" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">LinkedIn</a></footer>
@@ -226,6 +231,7 @@ Published by <a href="https://www.govassured.com/">GOV Assured</a> · Related: <
 <script src="/kms-glossary.js?v=%%V:kms-glossary.js%%"></script>
 <script src="/kms-arch-aws.js?v=%%V:kms-arch-aws.js%%"></script>
 <script src="/kms-arch.js?v=%%V:kms-arch.js%%"></script>
+<script src="/kms-learn.js?v=%%V:kms-learn.js%%"></script>
 <span id="ga-rendered" hidden></span>
 </body>
 </html>
