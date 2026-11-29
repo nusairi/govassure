@@ -413,7 +413,7 @@ def build(src_dir, out_dir):
         all_used.update(used)
         h = f'<h2 id="{sec_id}-h" class="learn-h">{inline.render(first["text"])}</h2>'
         # The section id is sec_id; heading id is sec_id-h for aria-labelledby. Deep links to #learn-... should be the section.
-        sections_html.append(section_wrap(sec_id, title_plain, h + '\n' + '\n'.join(prefix) + '\n' + body))
+        sections_html.append(section_wrap(sec_id, title_plain, h + '\n' + '\n'.join(prefix) + '\n' + body, 'learn-step'))
         nav.append((sec_id, title_plain))
 
     missing_diag = {d['file'] for d in DIAGRAMS} - all_used
@@ -441,6 +441,12 @@ def build(src_dir, out_dir):
     terms_sorted = sorted(items, key=lambda x: x['term'].lower())
     ghtml = [f'<h2 id="{gloss_id}-h" class="learn-h">Glossary</h2>',
              '<p class="learn-p">Every marked term in the guide and cheat sheet is listed here, in alphabetical order.</p>',
+             '<div class="learn-gloss-search">',
+             '<label class="learn-gloss-label" for="learn-glossary-q">Search or filter terms</label>',
+             '<input type="search" id="learn-glossary-q" class="learn-gloss-q" name="learn-glossary-q" autocomplete="off" spellcheck="false" aria-controls="learn-glossary-list">',
+             f'<p class="learn-gloss-count" id="learn-gloss-count" aria-live="polite">{len(terms_sorted)} terms</p>',
+             '</div>',
+             '<p class="learn-gloss-empty" id="learn-gloss-empty" hidden>No matching terms.</p>',
              f'<dl class="learn-gloss noabbr" id="learn-glossary-list" data-count="{len(terms_sorted)}">']
     for it in terms_sorted:
         tid = 'learn-g-' + re.sub(r'[^a-z0-9]+', '-', it['term'].lower()).strip('-')
@@ -468,16 +474,55 @@ def build(src_dir, out_dir):
     sections_html.append(section_wrap(src_id, 'Sources', '\n'.join(sh)))
     nav.append((src_id, 'Sources'))
 
-    nav_html = '<nav class="learn-nav" aria-label="Sections of this guide">' + ''.join(
-        f'<a href="#{sid}">{esc(title)}</a>' for sid, title in nav
-    ) + '</nav>'
+    guide_nav = [(sid, title) for sid, title in nav if sid not in ('learn-cheatsheet', 'learn-glossary', 'learn-sources')]
+    assert len(guide_nav) == 12, [s for s, _ in guide_nav]
+    guide_secs = [s for s in sections_html if 'id="learn-cheatsheet"' not in s and 'id="learn-glossary"' not in s and 'id="learn-sources"' not in s]
+    assert len(guide_secs) == 12
+    sheet_html = next(s for s in sections_html if 'id="learn-cheatsheet"' in s)
+    gloss_html = next(s for s in sections_html if 'id="learn-glossary"' in s)
+    src_html = next(s for s in sections_html if 'id="learn-sources"' in s)
+
+    path_items = []
+    for i, (sid, title) in enumerate(guide_nav, 1):
+        path_items.append(
+            f'<li><a class="learn-path-step" href="#{sid}" data-step="{i}">'
+            f'<span class="learn-path-num">{i}</span>'
+            f'<span class="learn-path-title">{esc(title)}</span></a></li>'
+        )
+    path_html = (
+        '<nav class="learn-path" aria-label="Learning path">'
+        '<p class="learn-path-lead">Twelve short steps, in a suggested learning order. Open one at a time.</p>'
+        '<ol class="learn-path-list">' + ''.join(path_items) + '</ol></nav>'
+    )
+    pager = (
+        '<div class="learn-pager" id="learn-pager">'
+        '<button type="button" class="learn-page-btn" id="learn-prev">Previous</button>'
+        '<p class="learn-progress" id="learn-progress" aria-live="polite">Step 1 of 12</p>'
+        '<button type="button" class="learn-page-btn" id="learn-next">Next</button>'
+        '</div>'
+    )
+    pager_end = (
+        '<div class="learn-pager learn-pager-end">'
+        '<button type="button" class="learn-page-btn" id="learn-prev-end">Previous</button>'
+        '<button type="button" class="learn-page-btn" id="learn-next-end">Next</button>'
+        '</div>'
+    )
+    views = (
+        '<div class="learn-views" role="tablist" aria-label="Parts of this tab">'
+        '<button type="button" class="learn-view" role="tab" id="learn-view-guide" aria-controls="learn-panel-guide" aria-selected="true">Guide</button>'
+        '<button type="button" class="learn-view" role="tab" id="learn-view-cheatsheet" aria-controls="learn-panel-cheatsheet" aria-selected="false">Cheat sheet</button>'
+        '<button type="button" class="learn-view" role="tab" id="learn-view-glossary" aria-controls="learn-panel-glossary" aria-selected="false">Glossary</button>'
+        '<button type="button" class="learn-view" role="tab" id="learn-view-sources" aria-controls="learn-panel-sources" aria-selected="false">Sources</button>'
+        '</div>'
+    )
 
     intro = (
         '<div class="cmphead learn-intro">'
         '<h2 id="learn-title">Learn: Crypto Standards</h2>'
         '<p>A plain community guide to the main NIST, NCSC and IETF cryptography standards. '
-        'You do not need the maths. Marked terms open a short meaning on hover, tap or keyboard focus. '
-        'A one-page cheat sheet, a full glossary and the official sources are at the end of this tab.</p>'
+        'You do not need the maths. Follow the 12-step path, one short section at a time. '
+        'Marked terms open a short meaning on hover, tap or keyboard focus. '
+        'The cheat sheet, a full glossary and the official sources each have their own view in this tab.</p>'
         '<p class="checked">Facts checked against official sources on 27 November 2026 (Europe/London). '
         'Always open the official source if you are writing a design.</p>'
         '</div>'
@@ -486,9 +531,18 @@ def build(src_dir, out_dir):
 
     html = (
         '<div class="learn noabbr" id="learn" data-ga-keep="true" role="region" aria-labelledby="learn-title">\n'
-        + intro + '\n' + nav_html + '\n' + tip + '\n'
-        + '\n'.join(sections_html)
-        + '\n</div>'
+        + intro + '\n' + views + '\n' + tip + '\n'
+        + '<div class="learn-panel" id="learn-panel-guide" role="tabpanel" aria-labelledby="learn-view-guide">\n'
+        + path_html + '\n' + pager + '\n'
+        + '<div class="learn-steps">\n' + '\n'.join(guide_secs) + '\n</div>\n'
+        + pager_end + '\n</div>\n'
+        + '<div class="learn-panel" id="learn-panel-cheatsheet" role="tabpanel" aria-labelledby="learn-view-cheatsheet">\n'
+        + sheet_html + '\n</div>\n'
+        + '<div class="learn-panel" id="learn-panel-glossary" role="tabpanel" aria-labelledby="learn-view-glossary">\n'
+        + gloss_html + '\n</div>\n'
+        + '<div class="learn-panel" id="learn-panel-sources" role="tabpanel" aria-labelledby="learn-view-sources">\n'
+        + src_html + '\n</div>\n'
+        + '</div>'
     )
 
     # basic integrity checks

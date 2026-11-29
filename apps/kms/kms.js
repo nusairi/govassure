@@ -127,7 +127,8 @@ var HASH={"#model":"tab-model","#states":"tab-states","#dependency":"tab-dep","#
 function showTab(id){ tabs.forEach(function(o){ var sel=o[0]===id; document.getElementById(o[0]).setAttribute("aria-selected",String(sel)); document.getElementById(o[1]).hidden=!sel; }); }
 function fromHash(){ var h=location.hash; if(HASH[h]) showTab(HASH[h]);
   else if(/^#(arch|adr|pol|rb)-[a-z0-9-]+$/.test(h)){ var t=document.getElementById(h.slice(1)); if(t && document.getElementById("view-arch").contains(t)){ showTab("tab-arch"); if(t.tagName==="DETAILS") t.open=true; t.scrollIntoView(); } }
-  else if(/^#learn-[a-z0-9-]+$/.test(h)){ var t=document.getElementById(h.slice(1)); if(t && document.getElementById("view-learn").contains(t)){ showTab("tab-learn"); t.scrollIntoView(); } } }
-tabs.forEach(function(t){ document.getElementById(t[0]).addEventListener("click",function(){ showTab(t[0]); var h=Object.keys(HASH).filter(function(k){return HASH[k]===t[0];})[0]; if(history.replaceState) history.replaceState(null,"",h); }); });
+  else if(/^#learn-[a-z0-9-]+$/.test(h)){ if(document.getElementById("view-learn")) showTab("tab-learn"); }
+  if(/^#learn/.test(h||"") && window.__learnFromHash) window.__learnFromHash(); }
+tabs.forEach(function(t){ document.getElementById(t[0]).addEventListener("click",function(){ showTab(t[0]); var h=Object.keys(HASH).filter(function(k){return HASH[k]===t[0];})[0]; if(history.replaceState) history.replaceState(null,"",h); if(t[0]==="tab-learn" && window.__learnFromHash) window.__learnFromHash(); }); });
 window.addEventListener("hashchange",fromHash); fromHash(); window.__kmsFromHash=fromHash;
 })();
