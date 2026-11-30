@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420" width="700" height="420" role="img" aria-label="The life of a key: create, store, use, replace, then destroy.">
+  <circle cx="40" cy="44" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="49" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">1</text>
+  <path d="M40 62 v32" stroke="#f0c987" stroke-width="3"/>
+  <text x="72" y="40" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Create</text>
+  <text x="72" y="62" fill="#d2c8b4" font-family="sans-serif" font-size="13">Make the key safely</text>
+  <circle cx="40" cy="124" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="129" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">2</text>
+  <path d="M40 142 v32" stroke="#f0c987" stroke-width="3"/>
+  <text x="72" y="120" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Store</text>
+  <text x="72" y="142" fill="#d2c8b4" font-family="sans-serif" font-size="13">Keep it in a safe place</text>
+  <circle cx="40" cy="204" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="209" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">3</text>
+  <path d="M40 222 v32" stroke="#f0c987" stroke-width="3"/>
+  <text x="72" y="200" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Use</text>
+  <text x="72" y="222" fill="#d2c8b4" font-family="sans-serif" font-size="13">Lock or sign data</text>
+  <circle cx="40" cy="284" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="289" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">4</text>
+  <path d="M40 302 v32" stroke="#f0c987" stroke-width="3"/>
+  <text x="72" y="280" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Replace</text>
+  <text x="72" y="302" fill="#d2c8b4" font-family="sans-serif" font-size="13">Change it when due</text>
+  <circle cx="40" cy="364" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="369" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">5</text>
+  <text x="72" y="360" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Destroy</text>
+  <text x="72" y="382" fill="#d2c8b4" font-family="sans-serif" font-size="13">Remove it for good</text>
+</svg>

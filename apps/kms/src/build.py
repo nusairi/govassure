@@ -4,7 +4,7 @@ Run: python3 src/build.py   (from /workspace/apps-new/kms)"""
 import hashlib, json, os, re, shutil, base64
 SRC = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(SRC, '..', 'site')
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-COPY = ['kms-data.js','kms.js','kms-compare.js','kms-arch.js','kms-glossary.js','ga-brand.css','ga-theme.css','ga-app.css','ga-sources.js','ga-logo.png',
+COPY = ['kms-data.js','kms.js','kms-compare.js','kms-arch.js','kms-glossary.js','kms-learn.js','ga-brand.css','ga-theme.css','ga-app.css','ga-sources.js','ga-logo.png',
         'favicon.ico','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','site.webmanifest']
 for f in COPY: shutil.copy(os.path.join(SRC, f), OUT)
 # one app stylesheet: the DevSecOps look (ds-app.css) + the key-management additions
@@ -19,12 +19,14 @@ assert [c for c,t,u in SRCS] == ['S%d' % i for i in range(1, len(SRCS)+1)]
 import sys; sys.path.insert(0, SRC); import build_arch, arch_aws
 build_arch.build(arch_aws, 'aws', SRCS, OUT)
 src_html = '<span hidden>' + ''.join(f'<a href="{u}">{c} {t}</a>' for c,t,u in SRCS) + '</span>'
+import build_learn
+learn_html = build_learn.build(SRC, OUT)
 li = open(os.path.join(SRC,'linkedin.svg')).read()
-html = open(os.path.join(SRC,'index.tpl.html')).read().replace('%%LI%%', li).replace('%%SOURCES%%', src_html)
+html = open(os.path.join(SRC,'index.tpl.html')).read().replace('%%LI%%', li).replace('%%SOURCES%%', src_html).replace('%%LEARN%%', learn_html)
 open(os.path.join(OUT,'index.html'),'w').write(fill(html))
 open(os.path.join(OUT,'ga-404.html'),'w').write(fill(open(os.path.join(SRC,'ga-404.tpl.html')).read()))
 open(os.path.join(OUT,'robots.txt'),'w').write('User-agent: *\nAllow: /\nSitemap: https://kms.govassured.com/sitemap.xml\n')
-open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://kms.govassured.com/</loc><lastmod>2026-11-04</lastmod></url>\n</urlset>\n')
+open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://kms.govassured.com/</loc><lastmod>2026-11-29</lastmod></url>\n</urlset>\n')
 # CSP: hash any inline <script>/<style> blocks (the pages are built to have none) and inline event handlers are forbidden
 sh, st = set(), set()
 for p in ('index.html','ga-404.html'):

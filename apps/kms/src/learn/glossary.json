@@ -1,0 +1,230 @@
+[
+  {
+    "term": "AES",
+    "definition": "The Advanced Encryption Standard is the everyday method used to scramble data so that only someone with the right secret key can read it."
+  },
+  {
+    "term": "Algorithm",
+    "definition": "A published, step-by-step method for doing a job, such as locking data or making a fingerprint of a file."
+  },
+  {
+    "term": "Asymmetric cryptography",
+    "definition": "A two-key system: one public key you can share, and one private key you must keep secret. It is also called public-key cryptography."
+  },
+  {
+    "term": "AWS",
+    "definition": "Amazon Web Services is a major cloud platform where data, keys and websites are often hosted."
+  },
+  {
+    "term": "Azure",
+    "definition": "Microsoft Azure is a major cloud platform where data, keys and websites are often hosted."
+  },
+  {
+    "term": "Bit",
+    "definition": "A bit is a 0 or a 1, the smallest unit of computer information. Key size is often measured in bits, and a larger number usually means a stronger key."
+  },
+  {
+    "term": "Certificate",
+    "definition": "A signed electronic document that ties a public key to an identity, such as a website or a service. It acts like a photo ID for a computer."
+  },
+  {
+    "term": "Cipher",
+    "definition": "A method for scrambling and unscrambling information. AES is a cipher."
+  },
+  {
+    "term": "Cipher suite",
+    "definition": "A named bundle of methods that TLS uses together, covering how to agree a key and how to lock the traffic."
+  },
+  {
+    "term": "CMVP",
+    "definition": "The Cryptographic Module Validation Program is the official testing scheme, run by NIST and the Canadian Centre for Cyber Security, that checks crypto products and lists the ones that pass."
+  },
+  {
+    "term": "Confidentiality",
+    "definition": "Keeping information unreadable to anyone who is not allowed to see it."
+  },
+  {
+    "term": "CRQC",
+    "definition": "A cryptographically-relevant quantum computer is a future quantum computer powerful enough to break today's widely used public-key methods, in the wording used by the NCSC."
+  },
+  {
+    "term": "Cryptoperiod",
+    "definition": "The period of time during which a particular key is allowed to be used, as described in NIST's key-management handbook."
+  },
+  {
+    "term": "Digital signature",
+    "definition": "A stamp made with a private key. Anyone with the matching public key can check who stamped the data and whether it has been changed."
+  },
+  {
+    "term": "ECC",
+    "definition": "Elliptic-curve cryptography is a two-key method, like RSA, that can give similar strength today with a much shorter key."
+  },
+  {
+    "term": "ECDHE",
+    "definition": "A way for two computers to agree a fresh shared secret over an open connection, using elliptic-curve maths. It is often used in TLS."
+  },
+  {
+    "term": "ECDSA",
+    "definition": "A way to create a digital signature using elliptic-curve cryptography."
+  },
+  {
+    "term": "EdDSA",
+    "definition": "Another way to create a digital signature using elliptic curves, specified alongside ECDSA in the current signature standard."
+  },
+  {
+    "term": "Encryption",
+    "definition": "Scrambling information so that only someone with the right key can read it."
+  },
+  {
+    "term": "FIPS",
+    "definition": "Federal Information Processing Standards are official United States standards, written by NIST, that many products and cloud services follow."
+  },
+  {
+    "term": "FIPS 140-3",
+    "definition": "The NIST standard that sets security requirements for the product that performs cryptography, such as a key service or a hardware box. It is the current version of the FIPS 140 series."
+  },
+  {
+    "term": "FIPS 186-5",
+    "definition": "The current NIST Digital Signature Standard. It covers signatures made with RSA, ECDSA and EdDSA."
+  },
+  {
+    "term": "FIPS 197",
+    "definition": "The NIST standard that defines AES, the everyday method for locking data with a shared secret key."
+  },
+  {
+    "term": "Handshake",
+    "definition": "The short opening conversation in which two computers introduce themselves, check identity, and agree a key, before they send any useful data."
+  },
+  {
+    "term": "Hash function",
+    "definition": "A method that turns a file or message into a short fingerprint. You cannot rebuild the file from the fingerprint, and a tiny change creates a completely different fingerprint."
+  },
+  {
+    "term": "HSM",
+    "definition": "A hardware security module is a specialist, hardened box for creating and storing keys."
+  },
+  {
+    "term": "Hybrid scheme",
+    "definition": "A design that uses a new post-quantum method and an older method at the same time, so the connection stays safe if at least one of them still holds. The NCSC treats this as a temporary step in TLS."
+  },
+  {
+    "term": "IETF",
+    "definition": "The Internet Engineering Task Force is the international group that writes many of the rules for how the internet works, including TLS. Those rules are published as RFCs."
+  },
+  {
+    "term": "Integrity",
+    "definition": "Being able to tell whether information has been changed, by accident or on purpose."
+  },
+  {
+    "term": "KEM",
+    "definition": "A key-encapsulation mechanism lets two parties agree a shared secret over an open channel, then use that secret with a lock such as AES."
+  },
+  {
+    "term": "Key",
+    "definition": "The secret, or the public-and-private pair, that an algorithm uses. The same method with a different key gives a different result, so looking after keys is as important as choosing the method."
+  },
+  {
+    "term": "KMS",
+    "definition": "A key management service is a cloud service, such as AWS KMS or Azure Key Vault, that stores and uses keys for you."
+  },
+  {
+    "term": "ML-DSA",
+    "definition": "A new post-quantum method for digital signatures, set out in FIPS 204. The NCSC recommends the ML-DSA-65 version for most uses."
+  },
+  {
+    "term": "ML-KEM",
+    "definition": "A new post-quantum method for agreeing a shared secret, set out in FIPS 203. The NCSC recommends the ML-KEM-768 version for most uses."
+  },
+  {
+    "term": "Module",
+    "definition": "The actual product that does the cryptography, such as a software library, a cloud key service, or a hardware security module. FIPS 140-3 rates this product, not just the method on paper."
+  },
+  {
+    "term": "NCSC",
+    "definition": "The National Cyber Security Centre is the UK government's technical authority for cyber security, and the first place to look for UK expectations."
+  },
+  {
+    "term": "NIST",
+    "definition": "The National Institute of Standards and Technology is a United States body that writes many of the cryptographic standards used around the world."
+  },
+  {
+    "term": "PQC",
+    "definition": "Post-quantum cryptography means new methods designed so that a future quantum computer should not be able to break them. It is also called quantum-safe or quantum-resistant cryptography."
+  },
+  {
+    "term": "Private key",
+    "definition": "The half of a key pair that must stay secret. It is used to sign data or to open a secret that was locked for you."
+  },
+  {
+    "term": "Protocol",
+    "definition": "An agreed set of steps that two computers follow so they can work together safely, such as TLS."
+  },
+  {
+    "term": "Public key",
+    "definition": "The half of a key pair that can be shared with others. It is used to check a signature or to help set up a shared secret."
+  },
+  {
+    "term": "Quantum computer",
+    "definition": "A new kind of computer, still being developed, that would be able to break some of today's two-key methods, such as RSA and elliptic-curve cryptography."
+  },
+  {
+    "term": "RFC",
+    "definition": "A Request for Comments is an official technical document from the IETF, the group that writes many internet rules. TLS 1.3 is specified in an RFC."
+  },
+  {
+    "term": "RSA",
+    "definition": "A widely used two-key method, often used to sign certificates. A future quantum computer could break it."
+  },
+  {
+    "term": "SHA-1",
+    "definition": "An older hash method that should not be chosen for new work."
+  },
+  {
+    "term": "SHA-2",
+    "definition": "A family of hash methods, including SHA-256 and SHA-512, defined in FIPS 180-4. These make a fingerprint of a file or message."
+  },
+  {
+    "term": "SHA-3",
+    "definition": "A later family of hash methods, defined in FIPS 202. They do a similar job to SHA-2, but are built in a different way."
+  },
+  {
+    "term": "SHA-256",
+    "definition": "The most common SHA-2 fingerprint method. It turns data into a 256-bit fingerprint. The NCSC says its security is not significantly affected by quantum computers."
+  },
+  {
+    "term": "SHAKE",
+    "definition": "An extendable-output function from the SHA-3 standard that can produce a fingerprint of a chosen length. Some SLH-DSA options use SHAKE."
+  },
+  {
+    "term": "SLH-DSA",
+    "definition": "A post-quantum signature method built from hash functions, set out in FIPS 205. It is slower and the signatures are large, so the NCSC sees it as a fit for firmware and software signing, not everyday traffic."
+  },
+  {
+    "term": "SP 800-57",
+    "definition": "NIST's handbook on how to look after keys, covering how they are created, stored, used, replaced and destroyed. The current general volume is Part 1 Revision 5."
+  },
+  {
+    "term": "SSL",
+    "definition": "Secure Sockets Layer is the old predecessor of TLS. All versions of SSL are unsafe and must be switched off."
+  },
+  {
+    "term": "Symmetric cryptography",
+    "definition": "A one-key system: the same secret key locks the data and unlocks it. AES is the usual example, and the hard part is sharing that key safely."
+  },
+  {
+    "term": "TLS",
+    "definition": "Transport Layer Security is the method two computers use to set up a private, tamper-evident connection, such as when you visit a website starting with https."
+  },
+  {
+    "term": "TLS 1.2",
+    "definition": "The previous version of TLS. The NCSC says it can still protect well against today's computers if set up carefully, but you should plan to move to TLS 1.3."
+  },
+  {
+    "term": "TLS 1.3",
+    "definition": "The current version of TLS. It is the only version that will get new features such as post-quantum protection."
+  },
+  {
+    "term": "TPM",
+    "definition": "A Trusted Platform Module is a security chip, often built into a computer, that can help create and protect keys."
+  }
+]
