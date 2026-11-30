@@ -10,7 +10,8 @@ COPY tools/nginx/kms.conf /etc/nginx/site/kms.conf
 COPY app.css apple-touch-icon.png aws-kms-adr-pack.md favicon.ico favicon.svg \
      ga-404.css ga-404.html ga-app.css ga-brand.css ga-logo.png ga-sources.js ga-theme.css \
      icon-192.png icon-512.png index.html kms-arch-aws.js kms-arch.js kms-compare.js \
-     kms-data.js kms-glossary.js kms.js robots.txt site.webmanifest sitemap.xml /sites/kms/
+     kms-data.js kms-glossary.js kms-learn.js kms.js robots.txt site.webmanifest sitemap.xml /sites/kms/
+COPY learn-diagrams /sites/kms/learn-diagrams
 RUN chown -R nginx:nginx /etc/nginx/conf.d
 USER 101
 RUN SITE=kms envsubst '${SITE}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && nginx -t -q && rm -f /etc/nginx/conf.d/default.conf /tmp/nginx.pid
