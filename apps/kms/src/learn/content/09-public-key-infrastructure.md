@@ -54,7 +54,7 @@ Protect private keys in an [[HSM]] or, for cloud services, in the platform's own
 - Private certificates for users, devices and internal services, including smart cards and device certificates (Source 26)
 - Signed email and signed software
 - Some VPNs
-- Cloud key and certificate services, such as [[Azure]] Key Vault and [[AWS]] KMS (Source 17, Source 25)
+- Cloud certificate and key services, such as [[Azure]] Key Vault (which stores both keys and certificates) and, on [[AWS]], AWS Certificate Manager for certificates and [[AWS]] KMS for keys. (Source 17, Source 25)
 
 ## A short note on post-quantum change
 
