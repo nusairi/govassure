@@ -26,7 +26,7 @@ html = open(os.path.join(SRC,'index.tpl.html')).read().replace('%%LI%%', li).rep
 open(os.path.join(OUT,'index.html'),'w').write(fill(html))
 open(os.path.join(OUT,'ga-404.html'),'w').write(fill(open(os.path.join(SRC,'ga-404.tpl.html')).read()))
 open(os.path.join(OUT,'robots.txt'),'w').write('User-agent: *\nAllow: /\nSitemap: https://kms.govassured.com/sitemap.xml\n')
-open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://kms.govassured.com/</loc><lastmod>2026-11-29</lastmod></url>\n</urlset>\n')
+open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://kms.govassured.com/</loc><lastmod>2026-12-01</lastmod></url>\n</urlset>\n')
 # CSP: hash any inline <script>/<style> blocks (the pages are built to have none) and inline event handlers are forbidden
 sh, st = set(), set()
 for p in ('index.html','ga-404.html'):

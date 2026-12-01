@@ -1,6 +1,6 @@
 # Cryptography standards cheat sheet
 
-A one-page desk reference for the main [[NIST]], [[NCSC]] and [[IETF]] cryptography standards, with status, rules of thumb and the UK post-quantum dates. The full guide in this learning set has the plain-language explanations and analogies. Facts and dates were checked against the official sources in [sources.md](sources.md) on 27 November 2026 (Europe/London).
+A one-page desk reference for the main [[NIST]], [[NCSC]] and [[IETF]] cryptography standards, with status, rules of thumb and the UK post-quantum dates. The full guide in this learning set has the plain-language explanations and analogies. Facts and dates were checked against the official sources in [sources.md](sources.md) on 27 November 2026 (Europe/London). Public key infrastructure rows and sources 22 to 27 were added on 1 December 2026 (Europe/London).
 
 Words marked like [[TLS]] have a short meaning in the glossary.
 
@@ -26,6 +26,9 @@ Words marked like [[TLS]] have a short meaning in the glossary.
 | RFC 10024 | Hybrid key agreement for TLS 1.3 | Combine ML-KEM with ECDHE in TLS 1.3 | Proposed Standard, August 2026 (Source 20). Groups: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`. | New TLS 1.3 load-balancer, browser and cloud policies |
 | NCSC TLS guidance | UK recommended TLS profiles | How to configure TLS and start PQC in UK systems | Current version 1.2, 15 October 2026 (Source 13). | Platform TLS policy and design reviews |
 | NCSC PQC timelines | UK migration target dates | Discovery, priority migration and completion | Published 20 March 2025. Dates: 2028, 2031 and 2035 (Source 14). | Programme plans and supplier conversations |
+| RFC 5280 [[X.509]] | Internet profile of X.509 certificates and [[CRL]]s | How a [[Certificate]] is formed and how a [[Chain of trust]] is checked | Proposed Standard, May 2008 (Source 22). Covers signature paths, validity dates and [[Revocation]]. | [[TLS]] certificates and other public-key identity |
+| RFC 6960 [[OCSP]] | Protocol for asking whether a certificate has been revoked | Check status without downloading a full CRL | Proposed Standard, June 2013 (Source 23). | Browsers and services that check certificate status |
+| NCSC Web PKI guidance | How to issue, protect and renew certificates in the public [[Web PKI]] | Private-key protection, renewal and revocation for public websites and APIs | Current version 1.0, 10 December 2025 (Source 25). | Public websites, APIs and cloud certificate services |
 
 ## Rules of thumb
 
@@ -43,6 +46,10 @@ These points come from the official sources named in each line, not from invente
 - Do not apply new cryptographic protection with strengths below 112 bits, such as RSA-1024 or 2TDEA (Source 5). 3TDEA has been disallowed for applying protection since the end of 2023 (Source 5).
 - For new systems, look for active FIPS 140-3 CMVP certificates. FIPS 140-2 modules were only intended for existing systems after 21 September 2026 (Source 2). Check the certificate number on the CMVP list (Source 3).
 - Generate [[Private key]]s from a random source suited to the use case, such as an HSM or [[TPM]], and design so algorithms and certificates can be changed with low overhead (Source 16).
+- A certificate should be trusted only if its chain leads back to a [[Root CA]] in the [[Trust store]], the name matches the intended service, its dates are still valid, and it has not been revoked (Source 22, Source 25, Source 27).
+- Protect certificate private keys in an HSM or a native cloud KMS. The NCSC recommends against backing up [[Web PKI]] private keys, and says it is usually safer to get a new certificate if a key is lost (Source 25).
+- Automate certificate issuance and renewal, and generate a new private key when you renew (Source 25).
+- If a private key may have been copied, or a certificate is no longer needed, revoke it through the [[CA]] (Source 22, Source 25).
 
 ## NCSC post-quantum milestones
 

@@ -1,6 +1,6 @@
 # Official sources
 
-This numbered list is the source catalogue for the learning material. Markers such as (Source 3) in the guide and cheat sheet point to these entries. All items are free official publications from NIST, the NCSC or the IETF. Links and dates were checked on 27 November 2026 (Europe/London). Re-check a source before relying on it in a design, because guidance is updated.
+This numbered list is the source catalogue for the learning material. Markers such as (Source 3) in the guide and cheat sheet point to these entries. All items are free official publications from NIST, the NCSC or the IETF. Links and dates were checked on 27 November 2026 (Europe/London), and re-checked, with items 22 to 27 added, on 1 December 2026 (Europe/London). Re-check a source before relying on it in a design, because guidance is updated.
 
 1. FIPS 140-3, Security Requirements for Cryptographic Modules. NIST. https://csrc.nist.gov/pubs/fips/140-3/final (22 March 2019)
 
@@ -43,3 +43,14 @@ This numbered list is the source catalogue for the learning material. Markers su
 20. RFC 10024, Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3. IETF / RFC Editor. https://www.rfc-editor.org/info/rfc10024 (August 2026)
 
 21. RFC 8996, Deprecating TLS 1.0 and TLS 1.1. IETF / RFC Editor. https://www.rfc-editor.org/info/rfc8996
+
+22. RFC 5280, Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. IETF / RFC Editor. https://www.rfc-editor.org/info/rfc5280 (May 2008)
+
+23. RFC 6960, X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP. IETF / RFC Editor. https://www.rfc-editor.org/info/rfc6960 (June 2013)
+
+24. RFC 2986, PKCS #10: Certification Request Syntax Specification, Version 1.7. IETF / RFC Editor. https://www.rfc-editor.org/info/rfc2986 (November 2000; Informational)
+
+25. Provisioning and managing certificates in the Web PKI. NCSC. https://www.ncsc.gov.uk/guidance/provisioning-and-managing-certificates-in-the-web-pki (10 December 2025, version 1.0)
+
+26. Design and build a privately hosted Public Key Infrastructure. NCSC. https://www.ncsc.gov.uk/collection/in-house-public-key-infrastructure (6 November 2020)
+27. RFC 9525, Service Identity in TLS. IETF / RFC Editor. https://www.rfc-editor.org/info/rfc9525 (November 2023)
