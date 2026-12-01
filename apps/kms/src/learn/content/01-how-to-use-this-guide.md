@@ -15,9 +15,10 @@ The sections are arranged in a suggested learning order. Each one builds on the 
 5. RSA and ECC
 6. How the pieces fit
 7. TLS 1.3
-8. Looking after keys
-9. FIPS 140-3 and CMVP
-10. NCSC guidance and dates
-11. Post-quantum standards
+8. Public key infrastructure
+9. Looking after keys
+10. FIPS 140-3 and CMVP
+11. NCSC guidance and dates
+12. Post-quantum standards
 
-Facts were checked against official [[NIST]], [[NCSC]] and [[IETF]] pages on 27 November 2026 (Europe/London). Always open the official source if you are writing a design, because guidance is updated. Source numbers such as (Source 13) refer to [sources.md](../sources.md).
+Facts were checked against official [[NIST]], [[NCSC]] and [[IETF]] pages on 27 November 2026 (Europe/London). The public key infrastructure section and sources 22 to 26 were added and checked on 1 December 2026 (Europe/London). Always open the official source if you are writing a design, because guidance is updated. Source numbers such as (Source 13) refer to [sources.md](../sources.md).

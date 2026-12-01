@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420" width="700" height="420" role="img" aria-label="A certificate chain of trust: a trusted root CA signs an intermediate CA, which signs a leaf certificate used by a website or service.">
+  <rect x="160" y="20" width="380" height="72" rx="10" fill="none" stroke="#f0c987" stroke-width="2"/>
+  <text x="350" y="50" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Root CA</text>
+  <text x="350" y="72" text-anchor="middle" fill="#d2c8b4" font-family="sans-serif" font-size="13">Already trusted, kept in a trust store</text>
+  <path d="M350 92 v28" stroke="#f0c987" stroke-width="2"/>
+  <path d="M344 112 l6 8 l6 -8" fill="none" stroke="#f0c987" stroke-width="2" stroke-linecap="round"/>
+  <text x="366" y="114" fill="#d2c8b4" font-family="sans-serif" font-size="12">signs</text>
+  <rect x="160" y="128" width="380" height="72" rx="10" fill="none" stroke="#f0c987" stroke-width="2"/>
+  <text x="350" y="158" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Intermediate CA</text>
+  <text x="350" y="180" text-anchor="middle" fill="#d2c8b4" font-family="sans-serif" font-size="13">An office authorised by the root</text>
+  <path d="M350 200 v28" stroke="#f0c987" stroke-width="2"/>
+  <path d="M344 220 l6 8 l6 -8" fill="none" stroke="#f0c987" stroke-width="2" stroke-linecap="round"/>
+  <text x="366" y="222" fill="#d2c8b4" font-family="sans-serif" font-size="12">signs</text>
+  <rect x="160" y="236" width="380" height="72" rx="10" fill="none" stroke="#f0c987" stroke-width="2"/>
+  <text x="350" y="266" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Leaf certificate</text>
+  <text x="350" y="288" text-anchor="middle" fill="#d2c8b4" font-family="sans-serif" font-size="13">Used by a website, API or device</text>
+  <text x="350" y="348" text-anchor="middle" fill="#d2c8b4" font-family="sans-serif" font-size="13">A checker walks this chain back to a root it already trusts.</text>
+  <text x="350" y="370" text-anchor="middle" fill="#d2c8b4" font-family="sans-serif" font-size="13">That path is the chain of trust.</text>
+</svg>

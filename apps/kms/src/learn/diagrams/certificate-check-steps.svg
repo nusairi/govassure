@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" aria-label="How a certificate is checked: confirm the signature chain back to a trusted root, confirm the dates are still valid, and confirm it has not been revoked using a CRL or OCSP.">
+  <circle cx="40" cy="48" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="53" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">1</text>
+  <path d="M40 66 v52" stroke="#f0c987" stroke-width="3"/>
+  <text x="72" y="44" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Check the chain</text>
+  <text x="72" y="66" fill="#d2c8b4" font-family="sans-serif" font-size="13">Signatures must lead back to a trusted root CA</text>
+  <circle cx="40" cy="148" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="153" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">2</text>
+  <path d="M40 166 v52" stroke="#f0c987" stroke-width="3"/>
+  <text x="72" y="144" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Check the dates</text>
+  <text x="72" y="166" fill="#d2c8b4" font-family="sans-serif" font-size="13">The certificate must be inside its start and end times</text>
+  <circle cx="40" cy="248" r="16" fill="none" stroke="#f0c987" stroke-width="3"/>
+  <text x="40" y="253" text-anchor="middle" fill="#f6f0e4" font-family="sans-serif" font-size="13" font-weight="600">3</text>
+  <text x="72" y="244" fill="#f6f0e4" font-family="sans-serif" font-size="16" font-weight="600">Check revocation</text>
+  <text x="72" y="266" fill="#d2c8b4" font-family="sans-serif" font-size="13">It must not appear on a CRL, or OCSP must still say it is good</text>
+</svg>

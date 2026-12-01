@@ -17,6 +17,8 @@ DIAGRAMS = [
     {'file': 'hash-fingerprints.svg', 'after': 'Fingerprints of data', 'skip': 'nutshell-analogy'},
     {'file': 'standards-map.svg', 'after': 'How the pieces fit', 'skip': 'nutshell-analogy'},
     {'file': 'tls-13-handshake.svg', 'after': 'The handshake', 'skip': 'none'},
+    {'file': 'chain-of-trust.svg', 'after': 'Certificate authorities and the chain of trust', 'skip': 'lead-para'},
+    {'file': 'certificate-check-steps.svg', 'after': 'How a certificate is checked', 'skip': 'lead-para'},
     {'file': 'key-lifecycle.svg', 'after': 'Looking after keys', 'skip': 'nutshell-analogy'},
     {'file': 'ncsc-pqc-timeline.svg', 'after': 'The UK post-quantum dates', 'skip': 'lead-para'},
 ]
@@ -44,7 +46,7 @@ def load_glossary():
         t, d = it['term'], it['definition']
         assert t not in by, t
         by[t] = d
-    assert len(by) == 57, len(by)
+    assert len(by) == 71, len(by)
     return items, by
 
 
@@ -59,7 +61,7 @@ def load_sources():
         # title often ends with ". NIST." already consumed? Pattern: "Title. Org. URL (date)"
         # Our regex takes title as everything before the URL, including org.
         sources[n] = {'n': n, 'title': title, 'url': url, 'extra': rest}
-    assert list(sources) == list(range(1, 22)), list(sources)
+    assert list(sources) == list(range(1, 27)), list(sources)
     return sources
 
 
@@ -68,7 +70,7 @@ def load_alts():
     text = open(os.path.join(LEARN, 'diagrams', 'diagrams.md'), encoding='utf-8').read()
     for m in re.finditer(r'(?m)^\|\s*([a-z0-9-]+\.svg)\s*\|\s*([^|]+?)\s*\|', text):
         alts[m.group(1)] = m.group(2).strip()
-    assert len(alts) == 7, alts
+    assert len(alts) == 9, alts
     return alts
 
 
@@ -363,7 +365,7 @@ def build(src_dir, out_dir):
         shutil.copy(os.path.join(LEARN, 'diagrams', d['file']), os.path.join(dest, d['file']))
 
     files = sorted(f for f in os.listdir(os.path.join(LEARN, 'content')) if f.endswith('.md'))
-    assert len(files) == 12, files
+    assert len(files) == 13, files
 
     sections_html = []
     nav = []
@@ -461,7 +463,7 @@ def build(src_dir, out_dir):
     sh = [f'<h2 id="{src_id}-h" class="learn-h">Sources</h2>',
           '<p class="learn-p">Official publications from NIST, the NCSC and the IETF. Markers such as Source 13 in the guide and cheat sheet refer to this list. Guidance is updated, so open the official page if you are writing a design. Facts in this tab were checked against these pages on 27 November 2026 (Europe/London).</p>',
           '<ol class="learn-sources">']
-    for n in range(1, 22):
+    for n in range(1, 27):
         s = sources[n]
         # title already includes org; extra is usually a date in parentheses
         extra = (' ' + esc(s['extra'])) if s['extra'] else ''
@@ -475,9 +477,9 @@ def build(src_dir, out_dir):
     nav.append((src_id, 'Sources'))
 
     guide_nav = [(sid, title) for sid, title in nav if sid not in ('learn-cheatsheet', 'learn-glossary', 'learn-sources')]
-    assert len(guide_nav) == 12, [s for s, _ in guide_nav]
+    assert len(guide_nav) == 13, [s for s, _ in guide_nav]
     guide_secs = [s for s in sections_html if 'id="learn-cheatsheet"' not in s and 'id="learn-glossary"' not in s and 'id="learn-sources"' not in s]
-    assert len(guide_secs) == 12
+    assert len(guide_secs) == 13
     sheet_html = next(s for s in sections_html if 'id="learn-cheatsheet"' in s)
     gloss_html = next(s for s in sections_html if 'id="learn-glossary"' in s)
     src_html = next(s for s in sections_html if 'id="learn-sources"' in s)
@@ -497,7 +499,7 @@ def build(src_dir, out_dir):
     pager = (
         '<div class="learn-pager" id="learn-pager">'
         '<button type="button" class="learn-page-btn" id="learn-prev">Previous</button>'
-        '<p class="learn-progress" id="learn-progress" aria-live="polite">Step 1 of 12</p>'
+        '<p class="learn-progress" id="learn-progress" aria-live="polite">Step 1 of 13</p>'
         '<button type="button" class="learn-page-btn" id="learn-next">Next</button>'
         '</div>'
     )
@@ -520,10 +522,11 @@ def build(src_dir, out_dir):
         '<div class="cmphead learn-intro">'
         '<h2 id="learn-title">Learn: Crypto Standards</h2>'
         '<p>A plain community guide to the main NIST, NCSC and IETF cryptography standards. '
-        'You do not need the maths. Follow the 12-step path, one short section at a time. '
+        'You do not need the maths. Follow the 13-step path, one short section at a time. '
         'Marked terms open a short meaning on hover, tap or keyboard focus. '
         'The cheat sheet, a full glossary and the official sources each have their own view in this tab.</p>'
         '<p class="checked">Facts checked against official sources on 27 November 2026 (Europe/London). '
+        'The public key infrastructure section and sources 22 to 26 were added on 1 December 2026 (Europe/London). '
         'Always open the official source if you are writing a design.</p>'
         '</div>'
     )
@@ -546,10 +549,10 @@ def build(src_dir, out_dir):
     )
 
     # basic integrity checks
-    assert html.count('<img ') == 7
+    assert html.count('<img ') == 9
     assert html.count('class="learn-term"') == inline.term_count
     assert 'official government' not in html
-    for n in range(1, 22):
+    for n in range(1, 27):
         assert f'id="learn-src-{n}"' in html
     return html
 
