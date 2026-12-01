@@ -16,15 +16,16 @@ The usual format for these certificates on the internet is [[X.509]], profiled f
 
 A [[Certificate authority]] is the trusted office in this system. Most certificates you meet are not signed directly by a [[Root CA]]. Instead, a root CA signs an [[Intermediate CA]], and that intermediate CA signs the [[Leaf certificate]] used by a website or service. That stack is the [[Chain of trust]].
 
-In the public [[Web PKI]], web browsers and operating systems already hold a [[Trust store]] of public root CAs. A certificate is trusted if it can be linked, step by step, back to one of those roots (Source 25). For users, devices and services on a private network, organisations often run a private PKI instead (Source 26).
+In the public [[Web PKI]], web browsers and operating systems already hold a [[Trust store]] of public root CAs. A certificate can only be trusted if it can be linked, step by step, back to one of those roots, and if it also passes the other checks below, including that it names the service you meant to reach (Source 25, Source 27). For users, devices and services on a private network, organisations often run a private PKI instead (Source 26).
 
 ## How a certificate is checked
 
-When your browser or app is shown a certificate, it carries out a set of checks described in RFC 5280 (Source 22). In plain terms it asks:
+When your browser or app is shown a certificate, it carries out a set of checks. Path validation is described in RFC 5280 (Source 22). Checking that the certificate names the intended service is described in RFC 9525 (Source 27). In plain terms it asks:
 
 1. Does the signature chain lead back to a root CA that I already trust?
-2. Are the dates still valid? A certificate has a start time and an end time.
-3. Has it been cancelled early? This is called [[Revocation]].
+2. Does the name on the certificate match the website or service you meant to reach? A certificate for a different name should not be accepted, even if it is otherwise valid (Source 27).
+3. Are the dates still valid? A certificate has a start time and an end time.
+4. Has it been cancelled early? This is called [[Revocation]].
 
 Revocation can be checked in two main ways. A [[CRL]] is a list, published by the CA, of certificates that have been cancelled before they expire (Source 22). [[OCSP]] is a protocol that asks a responder whether a particular certificate is still in good standing, without the client having to download the whole list (Source 23).
 

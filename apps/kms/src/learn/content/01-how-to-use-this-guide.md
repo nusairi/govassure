@@ -21,4 +21,4 @@ The sections are arranged in a suggested learning order. Each one builds on the 
 11. NCSC guidance and dates
 12. Post-quantum standards
 
-Facts were checked against official [[NIST]], [[NCSC]] and [[IETF]] pages on 27 November 2026 (Europe/London). The public key infrastructure section and sources 22 to 26 were added and checked on 1 December 2026 (Europe/London). Always open the official source if you are writing a design, because guidance is updated. Source numbers such as (Source 13) refer to [sources.md](../sources.md).
+Facts were checked against official [[NIST]], [[NCSC]] and [[IETF]] pages on 27 November 2026 (Europe/London). The public key infrastructure section and sources 22 to 27 were added and checked on 1 December 2026 (Europe/London). Always open the official source if you are writing a design, because guidance is updated. Source numbers such as (Source 13) refer to [sources.md](../sources.md).

@@ -1,6 +1,6 @@
 # Cryptography standards cheat sheet
 
-A one-page desk reference for the main [[NIST]], [[NCSC]] and [[IETF]] cryptography standards, with status, rules of thumb and the UK post-quantum dates. The full guide in this learning set has the plain-language explanations and analogies. Facts and dates were checked against the official sources in [sources.md](sources.md) on 27 November 2026 (Europe/London). Public key infrastructure rows and sources 22 to 26 were added on 1 December 2026 (Europe/London).
+A one-page desk reference for the main [[NIST]], [[NCSC]] and [[IETF]] cryptography standards, with status, rules of thumb and the UK post-quantum dates. The full guide in this learning set has the plain-language explanations and analogies. Facts and dates were checked against the official sources in [sources.md](sources.md) on 27 November 2026 (Europe/London). Public key infrastructure rows and sources 22 to 27 were added on 1 December 2026 (Europe/London).
 
 Words marked like [[TLS]] have a short meaning in the glossary.
 
@@ -46,7 +46,7 @@ These points come from the official sources named in each line, not from invente
 - Do not apply new cryptographic protection with strengths below 112 bits, such as RSA-1024 or 2TDEA (Source 5). 3TDEA has been disallowed for applying protection since the end of 2023 (Source 5).
 - For new systems, look for active FIPS 140-3 CMVP certificates. FIPS 140-2 modules were only intended for existing systems after 21 September 2026 (Source 2). Check the certificate number on the CMVP list (Source 3).
 - Generate [[Private key]]s from a random source suited to the use case, such as an HSM or [[TPM]], and design so algorithms and certificates can be changed with low overhead (Source 16).
-- A certificate should be trusted only if its chain leads back to a [[Root CA]] in the [[Trust store]], its dates are still valid, and it has not been revoked (Source 22, Source 25).
+- A certificate should be trusted only if its chain leads back to a [[Root CA]] in the [[Trust store]], the name matches the intended service, its dates are still valid, and it has not been revoked (Source 22, Source 25, Source 27).
 - Protect certificate private keys in an HSM or a native cloud KMS. The NCSC recommends against backing up [[Web PKI]] private keys, and says it is usually safer to get a new certificate if a key is lost (Source 25).
 - Automate certificate issuance and renewal, and generate a new private key when you renew (Source 25).
 - If a private key may have been copied, or a certificate is no longer needed, revoke it through the [[CA]] (Source 22, Source 25).

@@ -61,7 +61,7 @@ def load_sources():
         # title often ends with ". NIST." already consumed? Pattern: "Title. Org. URL (date)"
         # Our regex takes title as everything before the URL, including org.
         sources[n] = {'n': n, 'title': title, 'url': url, 'extra': rest}
-    assert list(sources) == list(range(1, 27)), list(sources)
+    assert list(sources) == list(range(1, 28)), list(sources)
     return sources
 
 
@@ -463,7 +463,7 @@ def build(src_dir, out_dir):
     sh = [f'<h2 id="{src_id}-h" class="learn-h">Sources</h2>',
           '<p class="learn-p">Official publications from NIST, the NCSC and the IETF. Markers such as Source 13 in the guide and cheat sheet refer to this list. Guidance is updated, so open the official page if you are writing a design. Facts in this tab were checked against these pages on 27 November 2026 (Europe/London).</p>',
           '<ol class="learn-sources">']
-    for n in range(1, 27):
+    for n in range(1, 28):
         s = sources[n]
         # title already includes org; extra is usually a date in parentheses
         extra = (' ' + esc(s['extra'])) if s['extra'] else ''
@@ -526,7 +526,7 @@ def build(src_dir, out_dir):
         'Marked terms open a short meaning on hover, tap or keyboard focus. '
         'The cheat sheet, a full glossary and the official sources each have their own view in this tab.</p>'
         '<p class="checked">Facts checked against official sources on 27 November 2026 (Europe/London). '
-        'The public key infrastructure section and sources 22 to 26 were added on 1 December 2026 (Europe/London). '
+        'The public key infrastructure section and sources 22 to 27 were added on 1 December 2026 (Europe/London). '
         'Always open the official source if you are writing a design.</p>'
         '</div>'
     )
@@ -552,7 +552,7 @@ def build(src_dir, out_dir):
     assert html.count('<img ') == 9
     assert html.count('class="learn-term"') == inline.term_count
     assert 'official government' not in html
-    for n in range(1, 27):
+    for n in range(1, 28):
         assert f'id="learn-src-{n}"' in html
     return html
 
