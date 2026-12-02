@@ -1,40 +1,47 @@
 #!/usr/bin/env python3
 """Local-only stand-in for the static host (binds 127.0.0.1): serves ../site with the staticwebapp.config.json headers,
-the mimeTypes, extensionless pages (/report -> report.html, like nginx try_files $uri.html), the .html -> clean-URL 301
-and the 404 rewrite. Usage: python3 tools/serve.py [port]"""
-import http.server, io, json, os, re, sys, urllib.parse
+the mimeTypes, extensionless pages (/report -> report.html, like nginx try_files $uri $uri.html $uri/), the .html ->
+clean-URL 301 and the 404 rewrite. Usage: python3 tools/serve.py [port]
+
+Request paths are never turned into filesystem paths or headers: the files under ROOT are listed once at start-up and a
+request is only ever a lookup key into that list, so traversal, symlinks out of ROOT and CR/LF injection all end in 404.
+Rebuild the site, then restart this server to pick up new or removed files."""
+import email.utils, http.server, io, json, os, sys, urllib.parse
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site'))
 CFG = json.load(open(os.path.join(ROOT, 'staticwebapp.config.json')))
-CTRL = re.compile(r'[\x00-\x1f\x7f]')
-def inside_root(p):
-    """Resolve p (symlinks and ..) and return it only if it stays inside ROOT, else None."""
-    rp = os.path.realpath(p)
-    return rp if rp == ROOT or rp.startswith(ROOT + os.sep) else None
+HIDDEN = {'/staticwebapp.config.json'}
+FILES = {}       # URL path -> absolute file path, for every regular file that really sits inside ROOT
+for d, _, names in os.walk(ROOT):
+    for n in names:
+        fp = os.path.realpath(os.path.join(d, n))
+        if fp.startswith(ROOT + os.sep) and os.path.isfile(fp):
+            url = '/' + os.path.relpath(fp, ROOT).replace(os.sep, '/')
+            if url not in HIDDEN: FILES[url] = fp
+# /x.html -> /x, as nginx does (index.html and the 404 page are exempt); targets are built from the file list only
+REDIRECTS = {u: u[:-5] for u in FILES if u.endswith('.html') and u not in ('/index.html', '/ga-404.html')}
 class H(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, **CFG.get('mimeTypes', {})}
-    def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def end_headers(s):
         for k, v in CFG['globalHeaders'].items(): s.send_header(k, v)
         super().end_headers()
-    def not_found(s):
-        o = CFG['responseOverrides']['404']; body = open(os.path.join(ROOT, o['rewrite'].lstrip('/')), 'rb').read()
-        s.send_response(o.get('statusCode', 404)); s.send_header('Content-Type', 'text/html; charset=utf-8'); s.send_header('Content-Length', str(len(body))); s.end_headers()
+    def serve(s, fp, status=200):
+        body = open(fp, 'rb').read()
+        s.send_response(status)
+        s.send_header('Content-Type', 'text/html; charset=utf-8' if status != 200 else s.guess_type(fp))
+        s.send_header('Content-Length', str(len(body)))
+        if status == 200: s.send_header('Last-Modified', email.utils.formatdate(os.path.getmtime(fp), usegmt=True))
+        s.end_headers()
         return io.BytesIO(body)
+    def not_found(s):
+        o = CFG['responseOverrides']['404']
+        return s.serve(FILES[o['rewrite']], o.get('statusCode', 404))
     def send_head(s):
-        u = urllib.parse.urlsplit(s.path)
-        path = urllib.parse.unquote(u.path); query = u.query
-        # CR/LF or any other control character (raw or percent-encoded) is never a valid page: 404, and never echoed into a header
-        if CTRL.search(path) or CTRL.search(urllib.parse.unquote(query)): return s.not_found()
-        if path.endswith('.html') and path not in ('/index.html', '/ga-404.html'):
-            loc = urllib.parse.quote(path[:-5], safe='/-._~') + (('?' + urllib.parse.quote(urllib.parse.unquote(query), safe='=&-._~')) if query else '')
-            s.send_response(301); s.send_header('Location', loc); s.send_header('Content-Length', '0'); s.end_headers(); return None
-        fp = inside_root(os.path.join(ROOT, path.lstrip('/')))
-        if fp is None: return s.not_found()
-        if path.endswith('/'): fp = inside_root(os.path.join(fp, 'index.html'))
-        if fp and not os.path.isfile(fp):
-            alt = inside_root(fp + '.html')
-            if alt and os.path.isfile(alt): s.path = urllib.parse.quote(path + '.html') + (('?' + query) if query else ''); fp = alt
-        if fp is None or path == '/staticwebapp.config.json' or not os.path.isfile(fp): return s.not_found()
-        return super().send_head()
+        path = urllib.parse.unquote(urllib.parse.urlsplit(s.path).path)
+        if path in REDIRECTS:
+            # the query string is dropped here (nginx keeps it); nothing from the request is echoed into the header
+            s.send_response(301); s.send_header('Location', REDIRECTS[path]); s.send_header('Content-Length', '0'); s.end_headers(); return None
+        if path.endswith('.html') and path not in FILES: return s.not_found()
+        fp = FILES.get(path) or FILES.get(path + '.html') or FILES.get(path.rstrip('/') + '/index.html')
+        return s.serve(fp) if fp else s.not_found()
     def log_message(s, *a): pass
 http.server.ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1]) if len(sys.argv) > 1 else 8131), H).serve_forever()
