@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure Discovery &amp; Assessment — reference model | GOV Assured</title>
+<meta name="description" content="A vendor-neutral reference model for discovering and assessing an infrastructure estate: identity, servers, networking, virtualisation, Microsoft 365 and monitoring, with readiness gates and read-only discovery commands.">
+<meta name="author" content="GOV Assured">
+<link rel="canonical" href="https://infra.govassured.com/">
+<meta name="theme-color" content="#021c17">
+<link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
+<link rel="manifest" href="/site.webmanifest?v=297b168c43">
+<link rel="stylesheet" href="/app.css?v=843a4c6604">
+<link rel="stylesheet" href="/ga-brand.css?v=bd173bf450" id="ga-brand">
+<link rel="stylesheet" href="/ga-theme.css?v=d0331a7aa7" id="ga-theme">
+<link rel="stylesheet" href="/ga-app.css?v=d0e1d11c1b" id="ga-app">
+<link rel="stylesheet" href="/infra.css?v=bc18ef3d4e">
+</head>
+<body><header><div class="ga-brandbar"><a class="ga-brandbar__home" href="https://www.govassured.com/"><img src="/ga-logo.png" width="95" height="30" alt="GOV Assured home"></a></div></header>
+<main class="wrap" id="main">
+
+<div class="mast">
+ <div class="mleft">
+  <div class="cl">REFERENCE MODEL</div>
+  <h1>Infrastructure Discovery &amp; Assessment</h1>
+  <div class="sl">ESTATE DISCOVERY &nbsp;|&nbsp; READINESS ASSESSMENT &nbsp;|&nbsp; VENDOR-NEUTRAL, MICROSOFT EXAMPLES</div>
+  <nav class="rel" aria-label="Related GOV Assured tools">Related: <a href="https://devsecops.govassured.com/">DevSecOps operating model</a> · <a href="https://kms.govassured.com/">Key management lifecycle</a> · <a href="https://www.govassured.com/apps">All GOV Assured apps</a></nav>
+ </div>
+ <div class="mright">
+  <a href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer" aria-label="GOV Assured on LinkedIn (opens in a new tab)" class="li">
+   <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+   </svg>GOV Assured on LinkedIn</a>
+  <div class="meta">v1.0 &nbsp;|&nbsp; December 2026<br>
+  Scope · Discover · Map · Assess · Gaps · Remediate · Hand over<br>
+  infra.govassured.com</div>
+ </div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Views">
+ <button class="tab" type="button" role="tab" id="tab-model" aria-controls="view-model" aria-selected="true">Estate map</button>
+ <button class="tab" type="button" role="tab" id="tab-bpmn" aria-controls="view-bpmn" aria-selected="false" tabindex="-1">Assessment process</button>
+ <button class="tab" type="button" role="tab" id="tab-dep" aria-controls="view-dep" aria-selected="false" tabindex="-1">Dependency model</button>
+ <button class="tab" type="button" role="tab" id="tab-state" aria-controls="view-state" aria-selected="false" tabindex="-1">Current vs target</button>
+ <button class="tab" type="button" role="tab" id="tab-kit" aria-controls="view-kit" aria-selected="false" tabindex="-1">Assessment toolkit</button>
+</div>
+
+<div class="tabpanel" id="view-model" role="tabpanel" aria-labelledby="tab-model">
+<div class="tools">
+ <span class="tl">Colour by</span>
+ <button type="button" id="v-tool" aria-pressed="true">Layer</button>
+ <button type="button" id="v-risk" aria-pressed="false">Risk if not implemented</button>
+ <button type="button" id="v-state" aria-pressed="false">Assessed state</button>
+ <span class="tl tl2">Estate</span>
+ <button type="button" id="m-asis" aria-pressed="true">As-is</button>
+ <button type="button" id="m-tobe" aria-pressed="false">To-be</button>
+ <span class="hint">Select any item for what to check, the evidence to collect, common gaps, remediation and the risk of not having it.</span>
+</div>
+<p class="modesum" id="mode-sum" aria-live="polite"></p>
+
+<div class="dark">
+ <span class="h">WHY ASSESS &amp; WHO NEEDS THE ANSWER</span>
+ <span class="m">Migration or consolidation readiness · onboarding to a central SOC · supportability and end-of-life exposure · secure-by-default baselines · evidence for assurance (NCSC CAF A3 asset management, B4 system security, C1 security monitoring)</span>
+ <span class="s">Accountable: Service owner | Technical design authority | Infrastructure &amp; platform owners | Security operations | Information asset owners</span>
+</div>
+
+<div class="dark">
+ <span class="h">ASSESSMENT ATTRIBUTES &nbsp;|&nbsp; WHAT EVERY IN-SCOPE COMPONENT SHOULD BE BY HANDOVER</span>
+ <div class="attrs" id="attrs"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">The estate, in six layers</span>
+ <div class="domains l6" id="domains"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">What the assessment looks at, layer by layer</span>
+ <div class="plane" id="planes"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">The assessment, end to end</span>
+ <div class="lifewrap">
+  <div class="loopwrap">
+   <div class="life p7" id="life"></div>
+   <div class="stages p7" id="stages"><span class="sl">ASSESSMENT PHASES</span></div>
+   <p class="loop">FEEDBACK LOOP — every gate that is not ready goes back through record, remediate within the approved design, retest and re-check, and new discoveries reopen scope</p>
+  </div>
+  <div class="cad" id="cad"><span class="h">GOVERNANCE CADENCE</span></div>
+ </div>
+</div>
+
+<div class="gpanel">
+ <div class="gh"><b>READINESS GATES — WHAT BLOCKS, WHAT WARNS</b>
+ <i>Decision points the assessment reports against. Thresholds are illustrative opening positions; every bypass is a time-bound Design Authority exception.</i></div>
+ <div class="gates" id="gates"></div>
+</div>
+
+<div class="legend" id="legend"></div>
+</div><!-- /view-model -->
+
+<div class="tabpanel" id="view-bpmn" role="tabpanel" aria-labelledby="tab-bpmn" hidden>
+ <div class="bwrap">
+  <div class="bcanvas">
+   <div class="bhead">
+    <h2>ASSESSMENT PROCESS (BPMN-STYLE)</h2>
+    <span class="hint" id="modehint">Select a step or gateway, or run a scenario to trace a path</span>
+   </div>
+   <div class="bscroll" tabindex="0" role="region" aria-label="Process diagram, scrolls sideways on small screens">
+    <svg class="bsvg" id="bpmn" viewBox="0 0 1260 700" role="group" aria-label="Assessment process: scope, discover, map dependencies, assess readiness, gaps and risks, remediation plan, report and handover, with readiness gateways"></svg>
+   </div>
+  </div>
+  <div class="brail">
+   <div class="bsec">
+    <div class="blab">Scenarios</div>
+    <div id="scen"></div>
+    <button class="clearbtn" id="clear" type="button">Clear selection</button>
+   </div>
+   <div class="bsec">
+    <div class="blab">How to read it</div>
+    <p class="bnote">Rounded boxes are tasks, diamonds are decisions, circles are start and end. Lanes show who does the work. Solid arrows are the normal flow, red arrows are the routes back when a gate fails, and dashed arrows are messages between the assessment and the Design Authority.</p>
+   </div>
+  </div>
+ </div>
+ <div class="detail" aria-live="polite">
+  <span class="d-code" id="d-code">Overview</span>
+  <h3 id="d-title">From scope to handover</h3>
+  <p id="d-desc">The assessment moves through seven phases. Two gateways decide whether work can go on: R1 checks that the inventory is reconciled before readiness is judged, and R5 asks whether the estate is ready for Sentinel. Failed checks loop back through remediation and retest.</p>
+  <div class="d-side">
+   <span class="d-code" id="d-side-label">Model reference</span>
+   <div class="chips" id="d-refs"><span class="chip">7 phases</span><span class="chip">7 readiness gates</span></div>
+  </div>
+  <p class="d-note" id="d-note">Every not-ready outcome goes through the same loop: record, fix within the design, retest, re-check.</p>
+  <button type="button" class="dlink" id="d-link" hidden>Open full gate detail</button>
+ </div>
+</div><!-- /view-bpmn -->
+
+<div class="tabpanel" id="view-dep" role="tabpanel" aria-labelledby="tab-dep" hidden>
+ <div class="dbar">
+  <div>
+   <b>ESTATE DEPENDENCY MODEL</b>
+   <span class="dsub">Every branch is an AND gate: a layer needs all of its parts. Read it right to left: DNS, replication and time hold up
+   <b class="inl">AD DS</b>; AD DS holds up Group Policy, patching, hybrid sync and audit policy, so it feeds Entra ID; Azure Arc and the
+   network path to Azure hold up the <b class="inl">Sentinel connectors</b>. A box is scored by its weakest dependency and names it underneath.
+   <b class="inl">As-is</b> is the illustrative example estate; <b class="inl">to-be</b> is the position once the remediation plan lands.</span>
+  </div>
+  <div class="dlegend">
+   <span><span class="ochip int">INT</span> internal team</span>
+   <span><span class="ochip ext">EXT</span> supplier or managed service</span>
+   <span><span class="ochip shr">SHR</span> shared</span>
+   <span><i class="sw1"></i>&ge;93%</span>
+   <span><i class="sw2"></i>82–92%</span>
+   <span><i class="sw3"></i>70–81%</span>
+   <span><i class="sw4"></i>40–69%</span>
+   <span><i class="sw5"></i>&lt;40%</span>
+  </div>
+  <div class="dzoom">
+   <span class="dtop"><span id="dtoplab">Weakest link, as-is</span> <b id="dtop">&mdash;</b></span>
+   <button type="button" id="dmodeA" class="dmode" aria-pressed="true">As-is</button>
+   <button type="button" id="dmodeB" class="dmode" aria-pressed="false">To-be</button>
+   <button type="button" id="dzout" aria-label="Zoom out">&minus;</button>
+   <button type="button" id="dzin" aria-label="Zoom in">+</button>
+   <button type="button" id="dzfit">Fit width</button>
+  </div>
+ </div>
+ <p class="dfoot">Select any box for its detail, what it depends on and what depends on it, or hover to highlight its links.
+ Percentages are an illustrative way to show where the estate is held back, not a measurement.</p>
+ <div class="dwrap" id="dwrap" tabindex="0" role="region" aria-label="Dependency diagram, scrolls in both directions"><svg id="dsvg" role="group" aria-label="Dependency tree: estate readiness depends on six layers, which depend on capabilities, shared foundations and base services"></svg></div>
+</div><!-- /view-dep -->
+
+<div class="tabpanel" id="view-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+ <div class="cmphead">
+  <h2>Current vs target, layer by layer</h2>
+  <p>The as-found column is a made-up example estate, written the way findings read in a real report. The target column is what "done" looks like once the remediation plan lands. Use the toggle to switch the estate map and dependency model between the two.</p>
+  <div class="seg" role="group" aria-label="Estate state">
+   <button type="button" id="s-asis" aria-pressed="true">As-is</button>
+   <button type="button" id="s-tobe" aria-pressed="false">To-be</button>
+  </div>
+ </div>
+ <div id="statebody"></div>
+</div><!-- /view-state -->
+
+<div class="tabpanel" id="view-kit" role="tabpanel" aria-labelledby="tab-kit" hidden>
+ <div class="cmphead">
+  <h2>Assessment toolkit</h2>
+  <p>Templates to download and read-only PowerShell to gather evidence. Nothing here changes a system: every command lists, gets or reports. Run them with an account that has read rights only, agree it with the system owner first, and keep the output as evidence with the date and the account used.</p>
+ </div>
+ <div class="sec">
+  <span class="lbl">Downloads</span>
+  <div class="dlgrid">
+   <a class="dlcard" href="/downloads/findings-register.xlsx" download><b>Findings register</b><span>Excel workbook · one row per checklist item, with severity, state, owner and due-date columns, drop-down lists, a gates sheet and a sources sheet</span><i>XLSX</i></a>
+   <a class="dlcard" href="/downloads/findings-register.csv" download><b>Findings register</b><span>The same register as plain CSV for any tool or tracker</span><i>CSV</i></a>
+   <a class="dlcard" href="/downloads/assessment-report-template.docx" download><b>Assessment report template</b><span>Word document · executive summary, scope, method, readiness by layer, gate results, findings, remediation plan and handover</span><i>DOCX</i></a>
+   <a class="dlcard" href="/report"><b>Printable report template</b><span>The report structure as a web page: print it or save it as PDF from the browser</span><i>PAGE</i></a>
+   <a class="dlcard" href="/downloads/infra-discovery-readonly.ps1" download><b>Discovery script</b><span>All commands below as PowerShell functions. Running the file only defines them; nothing runs until you call a function</span><i>PS1</i></a>
+  </div>
+ </div>
+ <div class="sec">
+  <span class="lbl">Read-only discovery commands</span>
+  <p class="kitnote">Replace values in angle brackets, such as &lt;dns-server&gt;, before running. Most commands need the module shown on the right (RSAT, Az, Microsoft Graph or PowerCLI). Microsoft Graph commands need read-only scopes, for example Directory.Read.All and Policy.Read.All.</p>
+  <div id="kitcmds"></div>
+ </div>
+</div><!-- /view-kit -->
+
+<footer>
+<p>Framework references: NCSC Cyber Assessment Framework · NCSC guidance on asset management, secure system administration, vulnerability management, logging and obsolete products · Microsoft Learn · CIS Benchmarks and CIS Controls. The model is vendor-neutral; Microsoft products are used as examples because they are common in UK public sector estates. Example findings, scores and gate thresholds are illustrative, not measurements of any estate. Codes S1–S112 refer to the Sources list below.</p>
+<details class="srcbox" id="sources" data-ga-keep>
+ <summary>Sources (112)</summary>
+ <ol class="srclist"><li id="src-1"><a href="https://www.ncsc.gov.uk/collection/cyber-assessment-framework" target="_blank" rel="noopener noreferrer">NCSC Cyber Assessment Framework (CAF)</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-2"><a href="https://www.ncsc.gov.uk/guidance/asset-management" target="_blank" rel="noopener noreferrer">NCSC Asset management</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-3"><a href="https://www.ncsc.gov.uk/collection/secure-system-administration" target="_blank" rel="noopener noreferrer">NCSC Secure system administration</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-4"><a href="https://www.ncsc.gov.uk/collection/10-steps/identity-and-access-management" target="_blank" rel="noopener noreferrer">NCSC 10 Steps: identity and access management</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-5"><a href="https://www.ncsc.gov.uk/guidance/vulnerability-management" target="_blank" rel="noopener noreferrer">NCSC Vulnerability management</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-6"><a href="https://www.ncsc.gov.uk/collection/device-security-guidance/managing-deployed-devices/obsolete-products" target="_blank" rel="noopener noreferrer">NCSC Obsolete products</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-7"><a href="https://www.ncsc.gov.uk/guidance/introduction-logging-security-purposes" target="_blank" rel="noopener noreferrer">NCSC Introduction to logging for security purposes</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-8"><a href="https://www.ncsc.gov.uk/collection/building-a-security-operations-centre" target="_blank" rel="noopener noreferrer">NCSC Building a Security Operations Centre</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-9"><a href="https://www.ncsc.gov.uk/whitepaper/security-architecture-anti-patterns" target="_blank" rel="noopener noreferrer">NCSC Security architecture anti-patterns</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-10"><a href="https://www.ncsc.gov.uk/guidance/using-ipsec-protect-data" target="_blank" rel="noopener noreferrer">NCSC Using IPsec to protect data</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-11"><a href="https://www.ncsc.gov.uk/collection/email-security-and-anti-spoofing" target="_blank" rel="noopener noreferrer">NCSC Email security and anti-spoofing</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-12"><a href="https://www.ncsc.gov.uk/information/pdns" target="_blank" rel="noopener noreferrer">NCSC Protective DNS (PDNS)</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-13"><a href="https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world" target="_blank" rel="noopener noreferrer">NCSC Offline backups in an online world</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-14"><a href="https://www.ncsc.gov.uk/collection/mfa-for-your-corporate-online-services" target="_blank" rel="noopener noreferrer">NCSC MFA for your corporate online services</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-15"><a href="https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles" target="_blank" rel="noopener noreferrer">NCSC Cloud Security Principles</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-16"><a href="https://www.ncsc.gov.uk/cyberessentials/overview" target="_blank" rel="noopener noreferrer">NCSC Cyber Essentials overview</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-17"><a href="https://www.ncsc.gov.uk/collection/zero-trust-architecture" target="_blank" rel="noopener noreferrer">NCSC Zero trust architecture design principles</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-18"><a href="https://www.ncsc.gov.uk/collection/10-steps/logging-and-monitoring" target="_blank" rel="noopener noreferrer">NCSC 10 Steps: logging and monitoring</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-19"><a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2016" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Server 2016 lifecycle</a> <span class="host">learn.microsoft.com</span></li><li id="src-20"><a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2019" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Server 2019 lifecycle</a> <span class="host">learn.microsoft.com</span></li><li id="src-21"><a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2022" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Server 2022 lifecycle</a> <span class="host">learn.microsoft.com</span></li><li id="src-22"><a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2012-r2" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Server 2012 R2 lifecycle</a> <span class="host">learn.microsoft.com</span></li><li id="src-23"><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory" target="_blank" rel="noopener noreferrer">Microsoft Learn: Best practices for securing Active Directory</a> <span class="host">learn.microsoft.com</span></li><li id="src-24"><a href="https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model" target="_blank" rel="noopener noreferrer">Microsoft Learn: Enterprise access model</a> <span class="host">learn.microsoft.com</span></li><li id="src-25"><a href="https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows LAPS overview</a> <span class="host">learn.microsoft.com</span></li><li id="src-26"><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ntfrs-deprecation-blocks-replic-dc-installation" target="_blank" rel="noopener noreferrer">Microsoft Learn: FRS deprecation blocks new DCs</a> <span class="host">learn.microsoft.com</span></li><li id="src-27"><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Conditional Access overview</a> <span class="host">learn.microsoft.com</span></li><li id="src-28"><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access" target="_blank" rel="noopener noreferrer">Microsoft Learn: Emergency access accounts</a> <span class="host">learn.microsoft.com</span></li><li id="src-29"><a href="https://learn.microsoft.com/en-us/entra/architecture/protect-m365-from-on-premises-attacks" target="_blank" rel="noopener noreferrer">Microsoft Learn: Protect Microsoft 365 from on-premises attacks</a> <span class="host">learn.microsoft.com</span></li><li id="src-30"><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-version-history" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Connect version history</a> <span class="host">learn.microsoft.com</span></li><li id="src-31"><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/security-compliance-toolkit-10" target="_blank" rel="noopener noreferrer">Microsoft Learn: Security Compliance Toolkit</a> <span class="host">learn.microsoft.com</span></li><li id="src-32"><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-guide" target="_blank" rel="noopener noreferrer">Microsoft Learn: AD forest recovery guide</a> <span class="host">learn.microsoft.com</span></li><li id="src-33"><a href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Network security groups</a> <span class="host">learn.microsoft.com</span></li><li id="src-34"><a href="https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-migrate" target="_blank" rel="noopener noreferrer">Microsoft Learn: Migrate to virtual network flow logs</a> <span class="host">learn.microsoft.com</span></li><li id="src-35"><a href="https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure VPN Gateway</a> <span class="host">learn.microsoft.com</span></li><li id="src-36"><a href="https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure DNS Private Resolver</a> <span class="host">learn.microsoft.com</span></li><li id="src-37"><a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover" target="_blank" rel="noopener noreferrer">Microsoft Learn: DHCP failover</a> <span class="host">learn.microsoft.com</span></li><li id="src-38"><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-architecture" target="_blank" rel="noopener noreferrer">Microsoft Learn: Virtualised domain controller architecture</a> <span class="host">learn.microsoft.com</span></li><li id="src-39"><a href="https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Migrate overview</a> <span class="host">learn.microsoft.com</span></li><li id="src-40"><a href="https://learn.microsoft.com/en-us/troubleshoot/exchange/administration/exchange-2019-2016-end-of-support" target="_blank" rel="noopener noreferrer">Microsoft Learn: Exchange 2016 and 2019 end of support</a> <span class="host">learn.microsoft.com</span></li><li id="src-41"><a href="https://learn.microsoft.com/en-us/defender-xdr/microsoft-secure-score" target="_blank" rel="noopener noreferrer">Microsoft Learn: Microsoft Secure Score</a> <span class="host">learn.microsoft.com</span></li><li id="src-42"><a href="https://learn.microsoft.com/en-us/purview/audit-log-enable-disable" target="_blank" rel="noopener noreferrer">Microsoft Learn: Turn auditing on or off (Purview)</a> <span class="host">learn.microsoft.com</span></li><li id="src-43"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration" target="_blank" rel="noopener noreferrer">Microsoft Learn: Log Analytics agent migration to AMA</a> <span class="host">learn.microsoft.com</span></li><li id="src-44"><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Arc-enabled servers</a> <span class="host">learn.microsoft.com</span></li><li id="src-45"><a href="https://learn.microsoft.com/en-us/azure/sentinel/connect-data-sources" target="_blank" rel="noopener noreferrer">Microsoft Learn: Sentinel data connectors</a> <span class="host">learn.microsoft.com</span></li><li id="src-46"><a href="https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal" target="_blank" rel="noopener noreferrer">Microsoft Learn: Sentinel in the Defender portal</a> <span class="host">learn.microsoft.com</span></li><li id="src-47"><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations" target="_blank" rel="noopener noreferrer">Microsoft Learn: Audit policy recommendations</a> <span class="host">learn.microsoft.com</span></li><li id="src-48"><a href="https://learn.microsoft.com/en-us/defender-for-identity/what-is" target="_blank" rel="noopener noreferrer">Microsoft Learn: Defender for Identity</a> <span class="host">learn.microsoft.com</span></li><li id="src-49"><a href="https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-top" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Time service</a> <span class="host">learn.microsoft.com</span></li><li id="src-50"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/workspace-design" target="_blank" rel="noopener noreferrer">Microsoft Learn: Log Analytics workspace design</a> <span class="host">learn.microsoft.com</span></li><li id="src-51"><a href="https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Resource Graph</a> <span class="host">learn.microsoft.com</span></li><li id="src-52"><a href="https://learn.microsoft.com/en-us/sharepoint/external-sharing-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: SharePoint external sharing</a> <span class="host">learn.microsoft.com</span></li><li id="src-53"><a href="https://www.cisecurity.org/cis-benchmarks" target="_blank" rel="noopener noreferrer">CIS Benchmarks</a> <span class="host">www.cisecurity.org</span></li><li id="src-54"><a href="https://www.cisecurity.org/controls/v8-1" target="_blank" rel="noopener noreferrer">CIS Critical Security Controls v8.1</a> <span class="host">www.cisecurity.org</span></li><li id="src-55"><a href="https://www.cisecurity.org/controls/inventory-and-control-of-enterprise-assets" target="_blank" rel="noopener noreferrer">CIS Control 1: inventory of enterprise assets</a> <span class="host">www.cisecurity.org</span></li><li id="src-56"><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-servers-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Defender for Servers</a> <span class="host">learn.microsoft.com</span></li><li id="src-57"><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/what-is-cloud-sync" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Cloud Sync</a> <span class="host">learn.microsoft.com</span></li><li id="src-58"><a href="https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure" target="_blank" rel="noopener noreferrer">Microsoft Learn: Privileged Identity Management</a> <span class="host">learn.microsoft.com</span></li><li id="src-59"><a href="https://learn.microsoft.com/en-us/azure/update-manager/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Update Manager</a> <span class="host">learn.microsoft.com</span></li><li id="src-60"><a href="https://learn.microsoft.com/en-us/azure/migrate/concepts-dependency-visualization" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Migrate dependency analysis</a> <span class="host">learn.microsoft.com</span></li><li id="src-61"><a href="https://learn.microsoft.com/en-us/azure/bastion/bastion-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Bastion</a> <span class="host">learn.microsoft.com</span></li><li id="src-62"><a href="https://learn.microsoft.com/en-us/azure/sentinel/health-audit" target="_blank" rel="noopener noreferrer">Microsoft Learn: Sentinel health and audit</a> <span class="host">learn.microsoft.com</span></li><li id="src-63"><a href="https://learn.microsoft.com/en-us/azure/sentinel/data-connectors/windows-security-events-via-ama" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Security Events via AMA</a> <span class="host">learn.microsoft.com</span></li><li id="src-64"><a href="https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Time tools and settings</a> <span class="host">learn.microsoft.com</span></li><li id="src-65"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomain" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADDomain</a> <span class="host">learn.microsoft.com</span></li><li id="src-66"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adforest" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADForest</a> <span class="host">learn.microsoft.com</span></li><li id="src-67"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomaincontroller" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADDomainController</a> <span class="host">learn.microsoft.com</span></li><li id="src-68"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADComputer</a> <span class="host">learn.microsoft.com</span></li><li id="src-69"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adgroupmember" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADGroupMember</a> <span class="host">learn.microsoft.com</span></li><li id="src-70"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/search-adaccount" target="_blank" rel="noopener noreferrer">Microsoft Learn: Search-ADAccount</a> <span class="host">learn.microsoft.com</span></li><li id="src-71"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adreplicationfailure" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADReplicationFailure</a> <span class="host">learn.microsoft.com</span></li><li id="src-72"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adtrust" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADTrust</a> <span class="host">learn.microsoft.com</span></li><li id="src-73"><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag" target="_blank" rel="noopener noreferrer">Microsoft Learn: dcdiag</a> <span class="host">learn.microsoft.com</span></li><li id="src-74"><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dfsrmig" target="_blank" rel="noopener noreferrer">Microsoft Learn: dfsrmig</a> <span class="host">learn.microsoft.com</span></li><li id="src-75"><a href="https://learn.microsoft.com/en-us/powershell/module/grouppolicy/get-gpo" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-GPO</a> <span class="host">learn.microsoft.com</span></li><li id="src-76"><a href="https://learn.microsoft.com/en-us/powershell/module/grouppolicy/get-gporeport" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-GPOReport</a> <span class="host">learn.microsoft.com</span></li><li id="src-77"><a href="https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverzone" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-DnsServerZone</a> <span class="host">learn.microsoft.com</span></li><li id="src-78"><a href="https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverforwarder" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-DnsServerForwarder</a> <span class="host">learn.microsoft.com</span></li><li id="src-79"><a href="https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverscavenging" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-DnsServerScavenging</a> <span class="host">learn.microsoft.com</span></li><li id="src-80"><a href="https://learn.microsoft.com/en-us/powershell/module/dhcpserver/get-dhcpserverindc" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-DhcpServerInDC</a> <span class="host">learn.microsoft.com</span></li><li id="src-81"><a href="https://learn.microsoft.com/en-us/powershell/module/dhcpserver/get-dhcpserverv4scopestatistics" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-DhcpServerv4ScopeStatistics</a> <span class="host">learn.microsoft.com</span></li><li id="src-82"><a href="https://learn.microsoft.com/en-us/powershell/module/dhcpserver/get-dhcpserverv4failover" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-DhcpServerv4Failover</a> <span class="host">learn.microsoft.com</span></li><li id="src-83"><a href="https://learn.microsoft.com/en-us/powershell/module/hyper-v/get-vm" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-VM (Hyper-V)</a> <span class="host">learn.microsoft.com</span></li><li id="src-84"><a href="https://learn.microsoft.com/en-us/powershell/module/hyper-v/get-vmhost" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-VMHost</a> <span class="host">learn.microsoft.com</span></li><li id="src-85"><a href="https://learn.microsoft.com/en-us/powershell/module/hyper-v/get-vmsnapshot" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-VMSnapshot</a> <span class="host">learn.microsoft.com</span></li><li id="src-86"><a href="https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusternode" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ClusterNode</a> <span class="host">learn.microsoft.com</span></li><li id="src-87"><a href="https://learn.microsoft.com/en-us/powershell/module/az.resourcegraph/search-azgraph" target="_blank" rel="noopener noreferrer">Microsoft Learn: Search-AzGraph</a> <span class="host">learn.microsoft.com</span></li><li id="src-88"><a href="https://learn.microsoft.com/en-us/powershell/module/az.network/get-azvirtualnetwork" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzVirtualNetwork</a> <span class="host">learn.microsoft.com</span></li><li id="src-89"><a href="https://learn.microsoft.com/en-us/powershell/module/az.network/get-aznetworksecuritygroup" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzNetworkSecurityGroup</a> <span class="host">learn.microsoft.com</span></li><li id="src-90"><a href="https://learn.microsoft.com/en-us/powershell/module/az.network/get-azvirtualnetworkgatewayconnection" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzVirtualNetworkGatewayConnection</a> <span class="host">learn.microsoft.com</span></li><li id="src-91"><a href="https://learn.microsoft.com/en-us/powershell/module/az.operationalinsights/get-azoperationalinsightsworkspace" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzOperationalInsightsWorkspace</a> <span class="host">learn.microsoft.com</span></li><li id="src-92"><a href="https://learn.microsoft.com/en-us/powershell/module/az.connectedmachine/get-azconnectedmachine" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzConnectedMachine</a> <span class="host">learn.microsoft.com</span></li><li id="src-93"><a href="https://learn.microsoft.com/en-us/powershell/module/az.monitor/get-azdatacollectionrule" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzDataCollectionRule</a> <span class="host">learn.microsoft.com</span></li><li id="src-94"><a href="https://learn.microsoft.com/en-us/powershell/module/az.securityinsights/get-azsentineldataconnector" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzSentinelDataConnector</a> <span class="host">learn.microsoft.com</span></li><li id="src-95"><a href="https://learn.microsoft.com/en-us/powershell/module/az.security/get-azsecuritypricing" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzSecurityPricing</a> <span class="host">learn.microsoft.com</span></li><li id="src-96"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgorganization" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-MgOrganization</a> <span class="host">learn.microsoft.com</span></li><li id="src-97"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.signins/get-mgidentityconditionalaccesspolicy" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-MgIdentityConditionalAccessPolicy</a> <span class="host">learn.microsoft.com</span></li><li id="src-98"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgdomain" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-MgDomain</a> <span class="host">learn.microsoft.com</span></li><li id="src-99"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgsubscribedsku" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-MgSubscribedSku</a> <span class="host">learn.microsoft.com</span></li><li id="src-100"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgdirectoryrolemember" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-MgDirectoryRoleMember</a> <span class="host">learn.microsoft.com</span></li><li id="src-101"><a href="https://learn.microsoft.com/en-us/powershell/module/exchange/get-adminauditlogconfig" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AdminAuditLogConfig</a> <span class="host">learn.microsoft.com</span></li><li id="src-102"><a href="https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname" target="_blank" rel="noopener noreferrer">Microsoft Learn: Resolve-DnsName</a> <span class="host">learn.microsoft.com</span></li><li id="src-103"><a href="https://learn.microsoft.com/en-us/powershell/module/smbshare/get-smbserverconfiguration" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-SmbServerConfiguration</a> <span class="host">learn.microsoft.com</span></li><li id="src-104"><a href="https://learn.microsoft.com/en-us/powershell/module/servermanager/get-windowsfeature" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-WindowsFeature</a> <span class="host">learn.microsoft.com</span></li><li id="src-105"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-hotfix" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-HotFix</a> <span class="host">learn.microsoft.com</span></li><li id="src-106"><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-get" target="_blank" rel="noopener noreferrer">Microsoft Learn: auditpol get</a> <span class="host">learn.microsoft.com</span></li><li id="src-107"><a href="https://learn.microsoft.com/en-us/powershell/module/az.network/get-azvirtualnetworkgateway" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzVirtualNetworkGateway</a> <span class="host">learn.microsoft.com</span></li><li id="src-108"><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addefaultdomainpasswordpolicy" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ADDefaultDomainPasswordPolicy</a> <span class="host">learn.microsoft.com</span></li><li id="src-109"><a href="https://learn.microsoft.com/en-us/powershell/module/az.recoveryservices/get-azrecoveryservicesbackupitem" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzRecoveryServicesBackupItem</a> <span class="host">learn.microsoft.com</span></li><li id="src-110"><a href="https://learn.microsoft.com/en-us/powershell/module/hyper-v/get-vmintegrationservice" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-VMIntegrationService</a> <span class="host">learn.microsoft.com</span></li><li id="src-111"><a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-exchangeserver" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-ExchangeServer</a> <span class="host">learn.microsoft.com</span></li><li id="src-112"><a href="https://learn.microsoft.com/en-us/powershell/module/sharepoint-online/get-spotenant" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-SPOTenant</a> <span class="host">learn.microsoft.com</span></li></ol>
+</details>
+<p>Published by <a href="https://www.govassured.com/">GOV Assured</a> · Related: <a href="https://devsecops.govassured.com/">DevSecOps operating model</a> · <a href="https://github.com/nusairi/govassure" target="_blank" rel="noopener noreferrer">GitHub (opens in a new tab)</a> · <a href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer">LinkedIn (opens in a new tab)</a></p>
+<p class="disc">This is not a government website and is not affiliated with or endorsed by NCSC, the Cabinet Office or any UK government department.</p>
+</footer>
+</main>
+
+<div class="back" id="back" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+ <div class="modal" id="modal">
+  <div class="mhead">
+   <button class="close" id="close" type="button" aria-label="Close">&times;</button>
+   <span class="k" id="mkind"></span>
+   <h2 id="mtitle"></h2>
+   <span class="s" id="msub"></span>
+  </div>
+  <div class="mbody">
+   <div><h3>What it is</h3><p id="mpurpose"></p></div>
+   <div><h3 id="mchkh">What to check</h3><ul class="chk" id="mchk"></ul></div>
+   <div><h3>Evidence to collect</h3><ul id="mev"></ul></div>
+   <div><h3>Common gaps</h3><ul class="gapl" id="mgap"></ul></div>
+   <div><h3>Remediation</h3><ul id="mfix"></ul></div>
+   <div id="mstate" class="mstate">
+    <div class="asbox"><h3>As found <small>(illustrative example)</small></h3><span id="mas-st"></span><p id="mas-f"></p></div>
+    <div class="tbbox"><h3>Target state</h3><span class="stb st-ok">Target</span><p id="mtb"></p></div>
+    <button type="button" class="dlink" id="mgate" hidden></button>
+   </div>
+   <div id="mthwrap" hidden><h3>Thresholds — what this gate actually does</h3><table class="th"><tbody id="mth"></tbody></table></div>
+   <div class="riskbox" id="mriskbox">
+    <div class="rh"><span class="sevchip" id="msev"></span><h3 class="m0">Risk if not implemented</h3></div>
+    <p id="mrisk"></p>
+   </div>
+   <div><h3>Discovery commands (read-only)</h3><div id="mps"></div></div>
+   <div><h3>References</h3><div class="refs" id="mrefs"></div></div>
+  </div>
+ </div>
+</div>
+
+<div class="back" id="dback" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+ <div class="modal">
+  <div class="mhead">
+   <button class="close" id="dm-close" type="button" aria-label="Close">&times;</button>
+   <div class="dmrow"><h2 id="dm-title"></h2><span class="dmpct" id="dm-pct"></span></div>
+   <span class="s"><span class="dmgate" id="dm-gate"></span> <span class="dmstate" id="dm-state"></span></span>
+  </div>
+  <div class="mbody">
+   <div><h3>What it is</h3><p id="dm-desc"></p></div>
+   <div><h3>Where it is held back</h3><p id="dm-weak"></p></div>
+   <div><h3>How it connects</h3><p id="dm-note"></p></div>
+   <div><h3>Key risk indicators &mdash; risk is rising</h3><div class="indic" id="dm-kri"></div></div>
+   <div><h3>Key control indicators &mdash; the control is operating</h3><div class="indic" id="dm-kci"></div></div>
+   <div><h3>Depends on</h3><div class="depwrap" id="dm-deps"></div></div>
+   <div><h3>Needed by</h3><div class="depwrap" id="dm-users"></div></div>
+   <div><h3>References</h3><div class="refs" id="dm-refs"></div></div>
+  </div>
+ </div>
+</div>
+
+<script src="/infra-src.js?v=6cade348eb"></script>
+<script src="/infra-data.js?v=25f8abc562"></script>
+<script src="/infra.js?v=ff9a9145f2"></script>
+<script src="/infra-bpmn.js?v=1d3e67942e"></script>
+<script src="/infra-dep.js?v=24e6242e21"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+X.gates = [
+ {t:"Inventory reconciled", s:"AD, CMDB, hypervisors and Azure agree", sev:"H",
+  p:"Before readiness can be judged, every in-scope server must be on one reconciled list with an owner.",
+  c:["Reconcile AD computer objects, the CMDB, hypervisor inventories and Azure Resource Graph","Every server has an owner or a decommission date"],
+  th:[["Servers with no owner","BLOCK above 5% of in-scope servers"],["Servers missing from the CMDB","WARN above 2%"]],
+  r:"Readiness figures based on an incomplete list overstate how ready the estate is.", refs:["asset","cis1"]},
+ {t:"Supported platforms", s:"Nothing critical out of support", sev:"C",
+  p:"Domain controllers and identity servers must be on supported OS versions before identity or security changes are built on them.",
+  c:["Check every DC and identity server against Microsoft lifecycle dates","Record extended security updates as time-limited exceptions"],
+  th:[["Any DC on an out-of-support OS","BLOCK"],["Servers with under 12 months of support left","WARN"]],
+  r:"Building new controls on an unsupported platform means rebuilding them again soon, and leaves a known weakness at the centre.", refs:["obsolete","ws2016","ws2012r2"]},
+ {t:"Tier 0 under control", s:"Privileged access is small and known", sev:"C",
+  p:"Privileged groups and roles must be cut to a known list before wider remediation, so attackers cannot use them during the programme.",
+  c:["Domain Admins and Global Administrators reviewed and reduced","No service accounts in Tier 0 groups"],
+  th:[["Service accounts in Domain Admins","BLOCK"],["More permanent Global Administrators than agreed","WARN"]],
+  r:"While Tier 0 is uncontrolled, every other fix can be undone by anyone holding those rights.", refs:["eam","sysadmin","breakglass"]},
+ {t:"Network ready for hybrid", s:"Addressing, DNS and exposure", sev:"H",
+  p:"Hybrid connectivity and private services need clean addressing, working name resolution in both directions and no open management ports.",
+  c:["No address overlaps with target VNets","Private names resolve from on-premises","No RDP or SSH open to the internet"],
+  th:[["Address overlap with a target VNet","BLOCK"],["RDP or SSH open to the internet","BLOCK"],["Single VPN tunnel","WARN"]],
+  r:"Connecting networks with overlaps or open management ports creates outages and new attack paths at the same time.", refs:["nsg","dnsres","vpngw"]},
+ {t:"Ready for Sentinel?", s:"Agents, connectors, audit policy", sev:"C",
+  p:"The estate is ready for Sentinel integration when every in-scope server has a supported agent path, the key sources are connected and healthy, and the audit policy generates the events detections need.",
+  c:["AMA on every in-scope server (Arc for non-Azure)","DC security events, identity, Microsoft 365, firewall and DNS sources connected","Recommended audit policy on DCs","Connector health monitored"],
+  th:[["In-scope servers with no AMA path","BLOCK"],["DC security events not collected","BLOCK"],["Retention below policy","WARN"],["Connector health not monitored","WARN"]],
+  r:"Turning on Sentinel without these in place produces a SOC that looks covered but misses the attacks that matter most.", refs:["amamig","arc","sentconn","auditrec"]},
+ {t:"Recoverable", s:"Tested restores, immutable copies", sev:"C",
+  p:"Before major change, the organisation must be able to restore Tier 0 systems from backups an attacker cannot delete.",
+  c:["Immutable or offline copy for Tier 0","Restore tested within the last 12 months","AD forest recovery plan exists"],
+  th:[["No tested restore for Tier 0 in 12 months","BLOCK"],["Backups deletable with domain credentials","WARN"]],
+  r:"A change that goes wrong, or an attack during the programme, could be unrecoverable.", refs:["backup","forestrec"]},
+ {t:"Evidence complete", s:"Every finding evidenced and owned", sev:"M",
+  p:"The report is only as strong as its evidence. Each finding needs a reference to collected evidence and an owner before handover.",
+  c:["Each finding links to evidence in the register","Each finding has an owner and a target date"],
+  th:[["Finding with no evidence reference","BLOCK"],["Finding with no owner","WARN"]],
+  r:"Unevidenced findings get disputed and ownerless ones never get fixed.", refs:["caf","asset"]}
+];
+X.cadence = [
+ ["Daily","Discovery progress · access issues · new blockers"],
+ ["Weekly","Findings review with owners · readiness gate status · new risks"],
+ ["Per phase","Phase exit review: scope, discovery, readiness, remediation plan"],
+ ["Monthly","Programme board: readiness by layer · decisions for the Design Authority"],
+ ["Handover","Final report · findings register · knowledge transfer sessions"]
+];
+X.phases = [
+ {t:"Scope",s:"Estate, owners, rules",sev:"H",p:"Agree what is in scope (tenants, forests, sites, subscriptions), who owns each part, and the rules of engagement for working in a controlled environment: read-only access, approved tools, and where outputs may be stored.",c:["Scope statement signed off","Read-only accounts requested","Approved tool list","Data handling rules for evidence"],r:"Without agreed scope and rules, discovery either misses parts of the estate or uses access and tools the environment does not allow.",refs:["caf","sysadmin"]},
+ {t:"Discover",s:"Tools and records",sev:"H",p:"Collect facts from systems rather than from memory: directory exports, hypervisor inventories, Azure Resource Graph, network configuration and existing documents.",c:["Run the read-only discovery commands","Collect exports into the evidence store","Note anything that could not be reached"],r:"Interviews alone produce the estate people think they have, not the one they actually run.",refs:["asset","cis1","arg"]},
+ {t:"Map dependencies",s:"What relies on what",sev:"M",p:"Link the layers: which services rely on which DNS, directory, network paths and hosts. This decides the order of remediation and migration.",c:["Dependency map per layer","Shared services identified (DNS, AD, hybrid link)"],r:"Fixing or moving something without knowing its dependants causes outages.",refs:["depviz"]},
+ {t:"Assess readiness",s:"Against baselines and gates",sev:"H",p:"Compare what was found with the target state, the baselines and the readiness gates such as 'Ready for Sentinel?'.",c:["Score each item as found","Run each readiness gate","Record the evidence for each judgement"],r:"Readiness that is not measured against an agreed target is opinion.",refs:["caf","sct","cisbench"]},
+ {t:"Gaps & risks",s:"Findings register",sev:"H",p:"Write each gap as a finding with evidence, impact, likelihood, a risk rating and an owner.",c:["One finding per gap","Evidence reference","Risk rating and owner"],r:"Gaps that are not written down as owned risks are not managed.",refs:["caf"]},
+ {t:"Remediation plan",s:"Fixes within the approved design",sev:"H",p:"Turn findings into actions that fit the approved technical design and security standards, with order, effort and dependencies. Anything outside the design goes to the Design Authority.",c:["Action per finding","Sequenced by dependency and risk","Design Authority decisions recorded"],r:"Fixes that break the approved design create new risk and rework.",refs:["caf"]},
+ {t:"Report & handover",s:"Report, register, knowledge transfer",sev:"M",p:"Produce the assessment report and the findings register, and hand over to the teams who will own remediation.",c:["Assessment report","Findings register","Handover sessions held"],r:"Without a clear handover, findings stay with the assessor and nothing changes.",refs:["caf"]}
+];

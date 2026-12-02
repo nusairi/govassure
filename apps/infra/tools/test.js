@@ -1,0 +1,211 @@
+// Headless checks of the site. Usage: node tools/test.js [base]  (default http://127.0.0.1:8131 = tools/serve.py)
+// Needs playwright-core (or PLAYWRIGHT_CORE=/path), Chrome (CHROME=/path) and axe-core (tools/node_modules or AXE_CORE=/path/axe.min.js).
+// Pages and status, brand link, every clickable item opens its detail, process nodes and scenarios, dependency nodes,
+// as-is/to-be sync, tabs by keyboard, focus visible, axe (0 violations) at desktop and mobile, CSP violations, console errors,
+// allowed outbound links, downloads. Writes screenshots to shots/.
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const fs = require('fs'), path = require('path');
+const axe = require('./axe'); axe.load();
+const BASE = process.argv[2] || 'http://127.0.0.1:8131';
+const SHOTS = path.join(__dirname, '..', 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
+const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/];
+const R = { pages: {}, cells: 0, modalsChecked: 0, gates: 0, phases: 0, bpmnNodes: 0, scenarios: 0, depNodes: 0, tabs: {}, axe: {}, links: {}, downloads: {}, fails: [] };
+const fail = m => R.fails.push(m);
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  async function page(w, h, bypass) {
+    const ctx = await b.newContext({ viewport: { width: w || 1440, height: h || 900 }, bypassCSP: !!bypass, permissions: ['clipboard-read', 'clipboard-write'] });
+    const p = await ctx.newPage(); p.errs = []; p.csp = [];
+    await p.addInitScript(() => document.addEventListener('securitypolicyviolation', e => { (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI); }));
+    p.on('console', m => { if (m.type() === 'error' && !/no-such-page/.test(p.url())) p.errs.push(m.text()); if (/Content Security Policy/i.test(m.text())) p.csp.push(m.text()); });
+    p.on('pageerror', e => p.errs.push(String(e)));
+    p.on('requestfailed', r => p.errs.push('requestfailed ' + r.url()));
+    return p;
+  }
+  async function go(p, name, url, status) {
+    const resp = await p.goto(BASE + url, { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
+    const i = await p.evaluate(() => ({ title: document.title, brand: (document.querySelector('.ga-brandbar a') || {}).href, img: (document.querySelector('.ga-brandbar img') || {}).naturalWidth > 0,
+      disc: (document.body.innerText.match(/This is not a government website/g) || []).length, csp: window.__csp || [],
+      csph: null }));
+    const hdr = resp.headers()['content-security-policy'] || '';
+    R.pages[name] = { status: resp.status(), title: i.title, disclaimerCount: i.disc, cspHeader: /script-src 'self';/.test(hdr) && /style-src 'self';/.test(hdr) };
+    if (resp.status() !== status) fail(name + ' status ' + resp.status());
+    if (i.brand !== 'https://www.govassured.com/') fail(name + ' brand link ' + i.brand);
+    if (!i.img) fail(name + ' logo');
+    if (i.disc !== 1) fail(name + ' disclaimer count ' + i.disc);
+    if (!R.pages[name].cspHeader) fail(name + ' CSP header not strict: ' + hdr);
+  }
+  async function linkCheck(p, name) {
+    const ls = await p.$$eval('a[href]', as => as.map(a => ({ h: a.href, t: a.getAttribute('target'), r: a.getAttribute('rel') || '', src: !!a.closest('.srclist') })));
+    const out = { internal: 0, govassured: 0, allowed: [], sources: 0 };
+    for (const l of ls) {
+      const u = new URL(l.h);
+      if (u.origin === new URL(BASE).origin) { out.internal++; continue; }
+      if (/(^|\.)govassured\.com$/.test(u.hostname)) { out.govassured++; if (l.t) fail(name + ' govassured link opens new tab ' + l.h); continue; }
+      const okAttrs = l.t === '_blank' && /\bnoopener\b/.test(l.r) && /\bnoreferrer\b/.test(l.r);
+      if (!okAttrs) fail(name + ' outside link attrs ' + l.h);
+      if (l.src) { out.sources++; continue; }
+      if (!ALLOWED_OUT.some(r => r.test(l.h))) fail(name + ' outside link not allowed ' + l.h); else out.allowed.push(l.h);
+    }
+    R.links[name] = out;
+  }
+  const p = await page();
+  await go(p, 'index', '/', 200); await linkCheck(p, 'index');
+  await p.screenshot({ path: path.join(SHOTS, '01-estate-map.png'), fullPage: true });
+  // every clickable cell in the estate map opens the detail panel with content
+  const cells = await p.$$eval('#view-model .cell[data-i]', e => e.length); R.cells = cells;
+  if (cells !== 32 + 7 + 7) fail('cell count ' + cells);
+  for (let i = 0; i < cells; i++) {
+    await p.click(`#view-model .cell[data-i] >> nth=${i}`); await p.waitForTimeout(60);
+    const m = await p.evaluate(() => ({ on: document.getElementById('back').classList.contains('on'), t: document.getElementById('mtitle').textContent, kind: document.getElementById('mkind').textContent,
+      chk: document.querySelectorAll('#mchk li').length, ev: document.querySelectorAll('#mev li').length, gap: document.querySelectorAll('#mgap li').length, fix: document.querySelectorAll('#mfix li').length,
+      risk: document.getElementById('mrisk').textContent.length, refs: [...document.querySelectorAll('#mrefs a')].map(a => a.getAttribute('href')), ps: document.querySelectorAll('#mps .cmd').length,
+      th: document.querySelectorAll('#mth tr').length, focus: document.activeElement && document.activeElement.id }));
+    const isItem = /^Estate map/.test(m.kind), isGate = /^Readiness gate/.test(m.kind);
+    if (!m.on || !m.t || !m.chk || !m.risk || !m.refs.length) fail('modal ' + i + ' ' + m.t);
+    if (isItem && (!m.ev || !m.gap || !m.fix || !m.ps)) fail('item modal incomplete ' + m.t);
+    if (isGate) { R.gates++; if (!m.th) fail('gate thresholds ' + m.t); } else if (!isItem) R.phases++;
+    if (m.refs.some(h => !/^#src-\d+$/.test(h))) fail('ref href ' + m.t);
+    if (m.focus !== 'close') fail('focus not on close in ' + m.t);
+    if (i === 0) { await p.screenshot({ path: path.join(SHOTS, '02-item-detail-panel.png') });
+      await p.evaluate(() => { const m = document.getElementById('modal'); m.scrollTop = m.scrollHeight; }); await p.waitForTimeout(80);
+      await p.screenshot({ path: path.join(SHOTS, '02b-item-detail-risk-and-commands.png') }); }
+    await p.keyboard.press('Escape'); await p.waitForTimeout(40);
+    R.modalsChecked++;
+  }
+  // a reference link inside the modal goes to the Sources list
+  await p.click('#view-model .cell[data-i] >> nth=0'); await p.click('#mrefs a >> nth=0'); await p.waitForTimeout(200);
+  const tgt = await p.evaluate(() => ({ open: document.getElementById('sources').open, hash: location.hash, modal: document.getElementById('back').classList.contains('on') }));
+  if (tgt.modal || !/^#src-\d+$/.test(tgt.hash)) fail('ref link navigation ' + JSON.stringify(tgt));
+  R.refNav = tgt;
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  // colour toggles
+  await p.click('#v-risk'); if (!(await p.evaluate(() => document.body.classList.contains('risk')))) fail('risk toggle');
+  await p.screenshot({ path: path.join(SHOTS, '03-risk-if-not-implemented.png'), fullPage: false, clip: { x: 0, y: 0, width: 1440, height: 1500 } }).catch(async () => p.screenshot({ path: path.join(SHOTS, '03-risk-if-not-implemented.png') }));
+  await p.click('#v-state'); await p.click('#m-asis');
+  const asis = await p.evaluate(() => [document.getElementById('mode-sum').textContent, document.querySelectorAll('.cell.item[data-st="gap"]').length]);
+  await p.locator('#planes').scrollIntoViewIfNeeded(); await p.waitForTimeout(100);
+  await p.screenshot({ path: path.join(SHOTS, '04-estate-as-is.png') });
+  await p.click('#m-tobe');
+  const tobe = await p.evaluate(() => [document.getElementById('mode-sum').textContent, document.querySelectorAll('.cell.item[data-st="ok"]').length, document.getElementById('dmodeB').getAttribute('aria-pressed')]);
+  await p.screenshot({ path: path.join(SHOTS, '05-estate-to-be.png') });
+  R.asisTobe = { asis, tobe }; if (!asis[1] || tobe[1] !== 32 || tobe[2] !== 'true') fail('as-is/to-be sync ' + JSON.stringify(R.asisTobe));
+  await p.click('#m-asis'); await p.click('#v-tool');
+  // tabs with the keyboard
+  await p.focus('#tab-model'); 
+  for (const [id, view] of [['tab-bpmn', 'view-bpmn'], ['tab-dep', 'view-dep'], ['tab-state', 'view-state'], ['tab-kit', 'view-kit']]) {
+    await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100);
+    const s = await p.evaluate(([id, view]) => ({ focus: document.activeElement.id, sel: document.getElementById(id).getAttribute('aria-selected'), vis: !document.getElementById(view).hidden, hash: location.hash }), [id, view]);
+    R.tabs[id] = s; if (s.focus !== id || s.sel !== 'true' || !s.vis) fail('keyboard tab ' + id);
+  }
+  // visible focus ring on a cell
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.focus('#view-model .cell.item'); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab');
+  const ring = await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + ' ' + s.outlineWidth; });
+  R.focusRing = ring; if (/none|0px/.test(ring)) fail('focus ring ' + ring);
+  await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+  if (!(await p.evaluate(() => document.getElementById('back').classList.contains('on')))) fail('Enter does not open modal');
+  await p.keyboard.press('Escape');
+  // process view
+  await p.goto(BASE + '/#process', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
+  await p.screenshot({ path: path.join(SHOTS, '06-process-bpmn.png'), fullPage: true });
+  const bn = await p.$$eval('#bpmn .bnode', e => e.length); R.bpmnNodes = bn;
+  for (let i = 0; i < bn; i++) {
+    await p.click(`#bpmn .bnode >> nth=${i}`, { force: true }); await p.waitForTimeout(30);
+    const t = await p.$eval('#d-title', e => e.textContent); if (!t) fail('bpmn node ' + i);
+  }
+  const g2 = await p.$$eval('#bpmn .bnode', ns => ns.findIndex(n => n.getAttribute('data-id') === 'G2'));
+  if (g2 < 0) fail('no Ready for Sentinel gateway');
+  else { await p.click(`#bpmn .bnode >> nth=${g2}`, { force: true }); await p.waitForTimeout(80);
+    R.sentinelGate = await p.$eval('#d-title', e => e.textContent);
+    await p.screenshot({ path: path.join(SHOTS, '07-process-ready-for-sentinel.png'), fullPage: true });
+    if (await p.isVisible('#d-link')) { await p.click('#d-link'); await p.waitForTimeout(80); const t = await p.$eval('#mtitle', e => e.textContent); R.sentinelGateModal = t; if (!/Sentinel/.test(t)) fail('gate link from process ' + t); await p.keyboard.press('Escape'); } else fail('no gate link for Sentinel gateway'); }
+  const sc = await p.$$eval('#scen button', e => e.length); R.scenarios = sc;
+  for (let i = 0; i < sc; i++) { await p.click(`#scen button >> nth=${i}`); await p.waitForTimeout(120); }
+  await p.screenshot({ path: path.join(SHOTS, '08-process-scenario.png'), fullPage: true });
+  // dependency model
+  await p.setViewportSize({ width: 1440, height: 1450 });
+  await p.goto(BASE + '/#dependency', { waitUntil: 'networkidle' }); await p.waitForTimeout(300);
+  const depShot = async f => { await p.evaluate(() => window.scrollTo(0, document.getElementById('view-dep').getBoundingClientRect().top + window.scrollY - 8)); await p.waitForTimeout(100); await p.screenshot({ path: path.join(SHOTS, f) }); };
+  await depShot('09-dependency-as-is.png');
+  const dn = await p.$$eval('#dsvg .dnode', e => e.length); R.depNodes = dn;
+  for (let i = 0; i < dn; i++) {
+    await p.locator('#dsvg .dnode').nth(i).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(30);
+    const m = await p.evaluate(() => ({ on: document.getElementById('dback').classList.contains('on'), t: document.getElementById('dm-title').textContent }));
+    if (!m.on || !m.t) fail('dep node ' + i);
+    if (m.t === 'Azure Monitor Agent on every in-scope server' || /AMA on every/.test(m.t)) await p.screenshot({ path: path.join(SHOTS, '10-dependency-detail.png') });
+    await p.keyboard.press('Escape'); await p.waitForTimeout(20);
+  }
+  const before = await p.$eval('#dtop', e => e.textContent);
+  await p.click('#dmodeB'); await p.waitForTimeout(150);
+  const after = await p.$eval('#dtop', e => e.textContent);
+  R.depTop = { asis: before, tobe: after }; if (before === after) fail('dependency to-be did not change');
+  const syncd = await p.evaluate(() => document.getElementById('m-tobe').getAttribute('aria-pressed')); if (syncd !== 'true') fail('dep toggle not synced to estate');
+  await depShot('11-dependency-to-be.png'); await p.setViewportSize({ width: 1440, height: 900 });
+  // current vs target
+  await p.goto(BASE + '/#current-vs-target', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
+  const rows = await p.$$eval('#statebody tbody tr', e => e.length); R.stateRows = rows; if (rows !== 32) fail('state rows ' + rows);
+  await p.screenshot({ path: path.join(SHOTS, '12-current-vs-target.png'), fullPage: true });
+  await p.click('#statebody .detbtn >> nth=0'); await p.waitForTimeout(80);
+  if (!(await p.evaluate(() => document.getElementById('back').classList.contains('on')))) fail('detail button in table'); await p.keyboard.press('Escape');
+  // toolkit + downloads + copy
+  await p.goto(BASE + '/#toolkit', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
+  await p.click('#kitcmds .copy >> nth=0'); await p.waitForTimeout(100);
+  R.copy = await p.$eval('#kitcmds .copy', e => e.textContent);
+  const clip = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+  if (!/Get-ADForest/.test(clip)) fail('copy to clipboard: ' + clip.slice(0, 40));
+  R.commandsShown = await p.$$eval('#kitcmds .cmd', e => e.length); if (R.commandsShown !== 48) fail('commands shown ' + R.commandsShown);
+  await p.screenshot({ path: path.join(SHOTS, '13-toolkit.png'), fullPage: true });
+  for (const href of await p.$$eval('.dlcard', as => as.map(a => a.getAttribute('href')))) {
+    const r = await p.request.get(BASE + href); const body = await r.body();
+    R.downloads[href] = { status: r.status(), type: r.headers()['content-type'], bytes: body.length };
+    if (r.status() !== 200 || body.length < 500) fail('download ' + href);
+  }
+  // console + CSP on the main page after all that use
+  const csp = await p.evaluate(() => window.__csp || []);
+  R.pages.index.consoleErrors = p.errs.slice(); R.pages.index.cspViolations = csp.concat(p.csp);
+  if (p.errs.length) fail('console errors: ' + p.errs.join(' | '));
+  if (csp.length || p.csp.length) fail('CSP violations');
+  // production indexing: no noindex anywhere except the 404 page; robots.txt allows; sitemap served
+  { const idx = { }; for (const u of ['/', '/report']) { const r = await p.request.get(BASE + u); const body = await r.text();
+      idx[u] = { xRobots: r.headers()['x-robots-tag'] || null, metaRobots: /<meta name="robots"/i.test(body), canonical: (body.match(/rel="canonical" href="([^"]+)"/) || [])[1] || null };
+      if (idx[u].xRobots || idx[u].metaRobots) fail('noindex still set on ' + u); }
+    const rb = await (await p.request.get(BASE + '/robots.txt')).text(); idx.robots = rb.trim().split('\n');
+    if (!/Allow: \//.test(rb) || /Disallow/.test(rb)) fail('robots.txt ' + rb);
+    const sm = await p.request.get(BASE + '/sitemap.xml'); idx.sitemap = sm.status(); if (sm.status() !== 200) fail('sitemap ' + sm.status());
+    R.indexing = idx; }
+  // other pages
+  const q = await page();
+  await go(q, 'report', '/report', 200); await linkCheck(q, 'report');
+  await q.screenshot({ path: path.join(SHOTS, '14-report-template.png'), fullPage: false });
+  await go(q, '404', '/no-such-page', 404);
+  const red = await q.request.get(BASE + '/report.html', { maxRedirects: 0 }); R.htmlRedirect = red.status() + ' ' + (red.headers()['location'] || '');
+  if (q.errs.length) fail('report/404 errors ' + q.errs.join(' | '));
+  // mobile
+  const mob = await page(390, 844);
+  await go(mob, 'mobile', '/', 200);
+  await mob.screenshot({ path: path.join(SHOTS, '15-mobile-estate-map.png'), fullPage: false });
+  await mob.click('#view-model .cell.item >> nth=0'); await mob.waitForTimeout(100);
+  await mob.screenshot({ path: path.join(SHOTS, '16-mobile-item-detail.png') });
+  const ov = await mob.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); R.mobileOverflowPx = ov; if (ov > 2) fail('mobile horizontal overflow ' + ov);
+  // axe at desktop and mobile, each view and open dialogs
+  for (const [label, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
+    const a = await page(w, h, true); const res = {};
+    for (const [v, hash] of [['estate', ''], ['process', '#process'], ['dependency', '#dependency'], ['current-vs-target', '#current-vs-target'], ['toolkit', '#toolkit']]) {
+      await a.goto(BASE + '/' + hash, { waitUntil: 'networkidle' }); await a.waitForTimeout(200);
+      await a.evaluate(() => { const d = document.getElementById('sources'); if (d) d.open = true; document.querySelectorAll('details').forEach(x => x.open = true); });
+      res[v] = await axe.scan(a);
+    }
+    await a.goto(BASE + '/', { waitUntil: 'networkidle' }); await a.click('#view-model .cell.item >> nth=0'); await a.waitForTimeout(100); res['item-dialog'] = await axe.scan(a, '#back');
+    await a.goto(BASE + '/#dependency', { waitUntil: 'networkidle' }); await a.locator('#dsvg .dnode').nth(10).focus(); await a.keyboard.press('Enter'); await a.waitForTimeout(100); res['dep-dialog'] = await axe.scan(a, '#dback');
+    await a.goto(BASE + '/report', { waitUntil: 'networkidle' }); res['report'] = await axe.scan(a);
+    await a.goto(BASE + '/no-such-page', { waitUntil: 'networkidle' }); res['404'] = await axe.scan(a);
+    R.axe[label] = Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.length]));
+    for (const [k, v] of Object.entries(res)) if (v.length) fail(`axe ${label} ${k}: ` + v.join(' ; '));
+  }
+  axe.report((c, m) => { if (!c) fail(m); });
+  await b.close();
+  console.log(JSON.stringify(R, null, 1));
+  console.log(R.fails.length ? 'FAIL ' + R.fails.length : 'PASS');
+  process.exit(R.fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
