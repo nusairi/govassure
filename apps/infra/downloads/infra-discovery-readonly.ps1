@@ -222,7 +222,7 @@ function Get-IdaMgca {
   [CmdletBinding()]
   param()
   Connect-MgGraph -Scopes 'Policy.Read.All'
-  Get-MgIdentityConditionalAccessPolicy | Select-Object DisplayName, State
+  Get-MgIdentityConditionalAccessPolicy -All | Select-Object DisplayName, State
 }
 
 function Get-IdaMgroles {
@@ -238,7 +238,7 @@ function Get-IdaMgroles {
   param()
   Connect-MgGraph -Scopes 'RoleManagement.Read.Directory','User.ReadBasic.All'
   $role = Get-MgDirectoryRole -Filter "displayName eq 'Global Administrator'"
-  Get-MgDirectoryRoleMember -DirectoryRoleId $role.Id |
+  Get-MgDirectoryRoleMember -DirectoryRoleId $role.Id -All |
     Select-Object Id, @{n='Type';e={$_.AdditionalProperties['@odata.type']}},
       @{n='UserPrincipalName';e={$_.AdditionalProperties['userPrincipalName']}}, @{n='DisplayName';e={$_.AdditionalProperties['displayName']}}
 }
@@ -502,7 +502,7 @@ function Get-IdaMgdomain {
   [CmdletBinding()]
   param()
   Connect-MgGraph -Scopes 'Domain.Read.All'
-  Get-MgDomain | Select-Object Id, IsVerified, IsDefault, AuthenticationType
+  Get-MgDomain -All | Select-Object Id, IsVerified, IsDefault, AuthenticationType
 }
 
 function Get-IdaDmarc {
@@ -544,7 +544,7 @@ function Get-IdaMgsku {
   [CmdletBinding()]
   param()
   Connect-MgGraph -Scopes 'Organization.Read.All'
-  Get-MgSubscribedSku | Select-Object SkuPartNumber, ConsumedUnits,
+  Get-MgSubscribedSku -All | Select-Object SkuPartNumber, ConsumedUnits,
     @{n='Enabled';e={$_.PrepaidUnits.Enabled}}
 }
 
