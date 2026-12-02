@@ -66,7 +66,7 @@ window.__setMode=setMode;
 /* modal */
 var back=byId("back"), lastFocus=null;
 function list(id,arr){ var ul=byId(id); ul.innerHTML=""; (arr||[]).forEach(function(x){ ul.appendChild(el("li",null,x)); }); ul.parentNode.hidden=!(arr&&arr.length); }
-function open(i){ var e=REG[i], n=e.item; lastFocus=document.activeElement;
+function open(i){ var e=REG[i], n=e.item; if(!back.classList.contains("on")) lastFocus=document.activeElement; /* keep the original return target when opening a linked item from inside the dialog */
   byId("mkind").textContent=e.kind; byId("mtitle").textContent=n.t; byId("msub").textContent=n.s||"";
   byId("mpurpose").textContent=n.p;
   list("mchk",n.chk||n.c); byId("mchkh").textContent=n.chk?"What to check":"What it involves";

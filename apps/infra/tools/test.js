@@ -73,6 +73,13 @@ const fail = m => R.fails.push(m);
     await p.keyboard.press('Escape'); await p.waitForTimeout(40);
     R.modalsChecked++;
   }
+  // focus returns to the original cell after following the gate link inside an item dialog
+  { const idx = await p.$$eval('#view-model .cell.item', cs => cs.findIndex(c => c.dataset.i && true)); await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const cell = p.locator('#view-model .cell.item').nth(0); await cell.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(50);
+    if (await p.isVisible('#mgate')) { await p.click('#mgate'); await p.waitForTimeout(50); }
+    await p.keyboard.press('Escape'); await p.waitForTimeout(50);
+    R.itemFocusReturn = await p.evaluate(() => document.activeElement === document.querySelectorAll('#view-model .cell.item')[0]);
+    if (!R.itemFocusReturn) fail('item dialog gate link loses focus'); }
   // a reference link inside the modal goes to the Sources list
   await p.click('#view-model .cell[data-i] >> nth=0'); await p.click('#mrefs a >> nth=0'); await p.waitForTimeout(200);
   const tgt = await p.evaluate(() => ({ open: document.getElementById('sources').open, hash: location.hash, modal: document.getElementById('back').classList.contains('on') }));
@@ -136,6 +143,12 @@ const fail = m => R.fails.push(m);
     if (m.t === 'Azure Monitor Agent on every in-scope server' || /AMA on every/.test(m.t)) await p.screenshot({ path: path.join(SHOTS, '10-dependency-detail.png') });
     await p.keyboard.press('Escape'); await p.waitForTimeout(20);
   }
+  // focus returns to the original diagram box after drilling down through Depends on / Needed by
+  await p.locator('#dsvg .dnode').nth(7).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(50);
+  await p.click('#dm-deps .deplink >> nth=0'); await p.waitForTimeout(50); await p.click('#dm-users .deplink >> nth=0'); await p.waitForTimeout(50);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(50);
+  R.depFocusReturn = await p.evaluate(() => { const a = document.activeElement; return !!(a && a.classList && a.classList.contains('dnode') && a.isConnected) && a === document.querySelectorAll('#dsvg .dnode')[7]; });
+  if (!R.depFocusReturn) fail('dependency drill-down loses focus');
   const before = await p.$eval('#dtop', e => e.textContent);
   await p.click('#dmodeB'); await p.waitForTimeout(150);
   const after = await p.$eval('#dtop', e => e.textContent);

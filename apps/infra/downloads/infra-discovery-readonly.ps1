@@ -231,15 +231,16 @@ function Get-IdaMgroles {
     Global Administrator members (Identity)
   .NOTES
     Module: Microsoft.Graph
-    Shows active assignments only. PIM-eligible assignments need a separate query.
+    Shows active assignments only; PIM-eligible assignments need a separate query. The Id is always listed: a blank name means the property could not be read, not that the role is empty. Members can be users, groups or service principals.
     Reference: https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/get-mgdirectoryrolemember
   #>
   [CmdletBinding()]
   param()
-  Connect-MgGraph -Scopes 'RoleManagement.Read.Directory'
+  Connect-MgGraph -Scopes 'RoleManagement.Read.Directory','User.ReadBasic.All'
   $role = Get-MgDirectoryRole -Filter "displayName eq 'Global Administrator'"
   Get-MgDirectoryRoleMember -DirectoryRoleId $role.Id |
-    ForEach-Object { $_.AdditionalProperties.userPrincipalName }
+    Select-Object Id, @{n='Type';e={$_.AdditionalProperties['@odata.type']}},
+      @{n='UserPrincipalName';e={$_.AdditionalProperties['userPrincipalName']}}, @{n='DisplayName';e={$_.AdditionalProperties['displayName']}}
 }
 
 function Get-IdaAdservers {

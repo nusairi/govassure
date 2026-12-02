@@ -123,7 +123,7 @@ window.__depMode=function(m){ MODE=m; document.getElementById("dmodeA").setAttri
 var dback=document.getElementById("dback"), dlast=null;
 function chip(txt,cls){ var s=document.createElement("span"); s.className=cls||"chip"; s.textContent=txt; return s; }
 function dopen(id){
-  var n=DEP[id]; dlast=document.activeElement;
+  var n=DEP[id]; if(!dback.classList.contains("on")) dlast=document.activeElement; /* keep the diagram node as the return target while drilling down */
   document.getElementById("dm-title").textContent=n.t; document.getElementById("dm-pct").textContent=pct(score(n));
   var stl=document.getElementById("dm-state");
   if(n.st){ stl.textContent=STC[n.st][1]+"  \u00b7  as-is "+pct(n.p)+"  \u2192  to-be "+pct(n.p2); stl.style.background=STC[n.st][0]; stl.hidden=false; } else stl.hidden=true;
