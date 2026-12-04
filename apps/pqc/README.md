@@ -11,6 +11,6 @@ Source files: `src/data/*.js` (model data, concatenated to `src/pqc-data.js`), `
 `research.md` records the 4 December 2026 evidence review (not published on the public site).
 `deploy/nginx-pqc.conf.draft` is a draft nginx conf for the shared static-sites image. It has not been added to that image.
 
-Official UK years on this site remain 2028 (discovery and initial plan), 1 January 2031 (highest-priority migrations) and 2035 (complete). The site does not invent earlier official deadlines. Start-now work is first-class.
+The primary framing is act now / accelerate. Published official years (2028, 1 January 2031, 2035) are shown as outer limits that predate the 2 December 2026 advisory and are under review; the site does not invent earlier official deadlines. A weeks/months community planning horizon is clearly labelled as GOV Assured suggested guidance, not an official deadline.
 
 Proposed public host, only after an explicit yes: `pqc.govassured.com`, same shared static-sites container pattern, `SITE=pqc`.

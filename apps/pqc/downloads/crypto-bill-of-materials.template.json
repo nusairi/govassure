@@ -5,11 +5,12 @@
   "lastReviewed": "2026-12-04",
   "disclaimer": "This is not a government website and is not affiliated with or endorsed by NCSC, the Cabinet Office or any UK government department.",
   "planningFrame": {
-    "authority": "UK NCSC published timelines",
+    "authority": "UK NCSC published timelines, presented here as outer limits under review after the 2 December 2026 advisory",
     "discoveryAndInitialPlanBy": "2028",
     "highestPriorityMigrationsBy": "2031-01-01",
     "completeBy": "2035",
-    "note": "These are the published official years. Start-now work is still expected, especially inventory, TLS 1.3 with recommended post-quantum key exchange, agility and long-lived roots of trust."
+    "primaryFraming": "act now / accelerate",
+    "note": "These published official years predate the 2 December 2026 advisory and should be treated as outer limits under review, not comfortable targets. Act now on inventory, TLS 1.3 with recommended post-quantum key exchange, agility, firmware and roots of trust. A weeks/months horizon is GOV Assured suggested planning guidance, not an official deadline. NIST has promised a tighter deprecation timeline that had not been published when this template was reviewed (4 December 2026)."
   },
   "components": [
     {

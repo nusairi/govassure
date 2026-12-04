@@ -124,9 +124,9 @@ const fail = m => R.fails.push(m);
   const g2 = await p.$$eval('#bpmn .bnode', ns => ns.findIndex(n => n.getAttribute('data-id') === 'G2'));
   if (g2 < 0) fail('no start-now TLS gateway');
   else { await p.click(`#bpmn .bnode >> nth=${g2}`, { force: true }); await p.waitForTimeout(80);
-    R.startNowGate = await p.$eval('#d-title', e => e.textContent);
+    R.actNowGate = await p.$eval('#d-title', e => e.textContent);
     await p.screenshot({ path: path.join(SHOTS, '07-process-start-now-tls.png'), fullPage: true });
-    if (await p.isVisible('#d-link')) { await p.click('#d-link'); await p.waitForTimeout(80); const t = await p.$eval('#mtitle', e => e.textContent); R.startNowGateModal = t; if (!/Start-now TLS/.test(t)) fail('gate link from process ' + t); await p.keyboard.press('Escape'); } else fail('no gate link for start-now TLS gateway'); }
+    if (await p.isVisible('#d-link')) { await p.click('#d-link'); await p.waitForTimeout(80); const t = await p.$eval('#mtitle', e => e.textContent); R.actNowGateModal = t; if (!/Act-now TLS|Start-now TLS/.test(t)) fail('gate link from process ' + t); await p.keyboard.press('Escape'); } else fail('no gate link for start-now TLS gateway'); }
   const sc = await p.$$eval('#scen button', e => e.length); R.scenarios = sc;
   for (let i = 0; i < sc; i++) { await p.click(`#scen button >> nth=${i}`); await p.waitForTimeout(120); }
   await p.screenshot({ path: path.join(SHOTS, '08-process-scenario.png'), fullPage: true });
@@ -177,10 +177,15 @@ const fail = m => R.fails.push(m);
   await p.screenshot({ path: path.join(SHOTS, '13-toolkit.png'), fullPage: true });
   await p.goto(BASE + '/#guidance', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
   const news = await p.evaluate(() => ({ vis: !document.getElementById('view-news').hidden, text: document.getElementById('view-news').innerText }));
-  R.guidance = { visible: news.vis, hasDate: /4 December 2026/.test(news.text), hasYears: /2028/.test(news.text) && /2031/.test(news.text) && /2035/.test(news.text), mentionsUnpublished: /not yet published|has not published|had not been published/i.test(news.text) };
+  R.guidance = { visible: news.vis, hasDate: /4 December 2026/.test(news.text), hasYears: /2028/.test(news.text) && /2031/.test(news.text) && /2035/.test(news.text), hasOuterLimits: /outer limits/i.test(news.text) && /under review/i.test(news.text), hasCommunityHorizon: /suggested planning horizon/i.test(news.text) && /not an official deadline/i.test(news.text), hasActNow: /act now/i.test(news.text) && /accelerate/i.test(news.text), hasDiscoveriesInUse: /impact the security of some cryptographic systems currently in use/i.test(news.text), mentionsUnpublished: /not yet published|has not published|had not been published/i.test(news.text) };
   if (!news.vis) fail('guidance tab not visible');
   if (!R.guidance.hasDate) fail('guidance missing last-reviewed date');
   if (!R.guidance.hasYears) fail('guidance missing official UK years');
+  if (!R.guidance.hasOuterLimits) fail('guidance missing outer-limits framing');
+  if (!R.guidance.hasCommunityHorizon) fail('guidance missing community planning horizon label');
+  if (!R.guidance.hasActNow) fail('guidance missing act-now framing');
+  if (!R.guidance.hasDiscoveriesInUse) fail('guidance missing currently-in-use discoveries wording');
+  if (!R.guidance.mentionsUnpublished) fail('guidance missing unpublished NIST timeline');
   await p.screenshot({ path: path.join(SHOTS, '17-latest-guidance.png'), fullPage: true });
   for (const href of await p.$$eval('.dlcard', as => as.map(a => a.getAttribute('href')))) {
     const r = await p.request.get(BASE + href); const body = await r.body();

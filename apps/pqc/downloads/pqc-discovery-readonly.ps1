@@ -190,7 +190,7 @@ function Get-PqcInvent {
   # Not a cmdlet. For each asset record: name, location, owner role,
   # crypto use (TLS, VPN, SSH, PKI, signing, keys, data, device, supplier),
   # protocol, key-establishment algorithm, signature algorithm,
-  # data longevity in years, priority (start now / 2031 / 2035),
+  # data longevity in years, priority (act now / accelerated / later),
   # PQC support (none / planned / hybrid / PQC), vendor and version.
   # Use downloads/crypto-inventory.csv or the CBOM-style JSON template.
 }

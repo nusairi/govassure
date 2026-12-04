@@ -2,14 +2,14 @@
    refs are source keys (see sources.py); the build numbers them S1..Sn.
    sev = risk if not implemented: C critical, H high, M medium.
    asis.st = state in the illustrative example estate: gap | partial | ok. All "as found" text is a made-up example.
-   Official UK planning years remain 2028 (discovery and initial plan), 1 January 2031 (highest-priority migrations) and 2035 (complete). Start-now work is still expected. Last reviewed 4 December 2026. */
+   Primary framing: act now / accelerate. Published official years (UK 2028 / 1 January 2031 / 2035, and CNSA 2.0 / IR 8547 years) are outer limits that predate the 2 December 2026 advisory and are under review. A shorter weeks/months horizon in the app is GOV Assured suggested planning guidance, not an official deadline. Last reviewed 4 December 2026 (updated later the same day). */
 "use strict";
 var ATTRS = ["DISCOVERED","EVIDENCED","OWNED","PRIORITISED","AGILE","SUPPORTED","CONFIGURED","PROTECTED","TESTED","DOCUMENTED","REPEATABLE","HANDED OVER"];
-var PHASES = ["1 Scope","2 Discover","3 Prioritise","4 Plan","5 Start now","6 Priority migrations","7 Complete & hand over"];
+var PHASES = ["1 Scope","2 Discover now","3 Prioritise","4 Plan now","5 Act now","6 Accelerate priority work","7 Complete remaining"];
 var X = { layers: [] };
 X.layers.push({id:"trans", label:"TRANSPORT", sub:"TLS versions · hybrid key exchange · authentication · edge and mail", v:"scm", items:[
  {id:"tlsver", t:"TLS versions in use", s:"Disable SSL and TLS 1.0/1.1 · plan the move from 1.2 to 1.3", sev:"C",
-  p:"Only TLS 1.3 will receive post-quantum features. TLS 1.2 can still be strong against classical attacks when it is configured well, but it will not be upgraded for PQC. SSL and TLS 1.0 and 1.1 should already be off. Moving internet-facing services to TLS 1.3 is start-now work, not something to leave until 2028.",
+  p:"Only TLS 1.3 will receive post-quantum features. TLS 1.2 can still be strong against classical attacks when it is configured well, but it will not be upgraded for PQC. SSL and TLS 1.0 and 1.1 should already be off. Moving internet-facing services to TLS 1.3 is act-now work, not something to leave until a published outer year.",
   chk:["Which TLS versions each internet-facing and internal service actually offers","Whether SSL, TLS 1.0 or TLS 1.1 can still be negotiated","How much traffic still depends on TLS 1.2, and why","Whether clients (browsers, agents, scanners, older appliances) can use TLS 1.3","Who owns each terminating service: load balancer, reverse proxy, application, mail or API gateway"],
   ev:["Configuration export or scan of offered protocol versions for each service","A short list of services that cannot yet offer TLS 1.3, with the product and the owner","Change record or exception for any remaining TLS 1.2-only path"],
   gap:["Internet-facing services still offering TLS 1.0 or 1.1","No plan to move TLS 1.2 services to 1.3","TLS terminated in several places, with no single inventory"],
@@ -23,7 +23,7 @@ X.layers.push({id:"trans", label:"TRANSPORT", sub:"TLS versions · hybrid key ex
   chk:["Which internet-facing TLS 1.3 services can offer the NCSC-recommended hybrid groups","Whether those groups are enabled: some platforms offer them automatically, others (including current Windows Schannel builds described in Microsoft Learn) ship them disabled by default","Whether clients actually negotiate a hybrid or ML-KEM group, not only whether the server lists it","The separate hop behind a CDN or reverse proxy: PQC on the client-facing connection does not automatically protect the connection to the origin","Any policy that still forbids unknown TLS groups and would block a rollout"],
   ev:["Server or platform configuration showing supported groups","A test handshake that records the negotiated group","A list of services and CDNs that do not yet support the recommended profiles"],
   gap:["TLS 1.3 is on, but only classical groups are offered","PQC is enabled at the edge and assumed, wrongly, to cover the path to the origin","Windows or appliance support exists but has been left at the default (off)"],
-  fix:["Enable the NCSC-recommended hybrid groups on every service that can support them, and test a real handshake","Where a product cannot offer them yet, record the vendor plan and a date","Do not wait for a new official UK deadline: this is start-now work under the existing 2031 high-priority frame"],
+  fix:["Enable the NCSC-recommended hybrid groups on every service that can support them, and test a real handshake","Where a product cannot offer them yet, record the vendor plan and a date","Do not wait for a new official year: this is act-now work, not something to schedule against the published 2031 outer limit"],
   r:"Classical key exchange on an exposed network is the usual harvest-now, decrypt-later path. Leaving PQC key exchange off on products that already support it extends that window for no good reason.",
   refs:["tlsdata","tlsblog","urgent","fips203","azapptls","azfdke","w11groups"], ps:["tlsgroups","azfront"],
   asis:{st:"gap",f:"No internet-facing service is configured to offer a hybrid ML-KEM group. The CDN and two Azure Front Door profiles still use the classical-only default. Windows 11 clients have the new groups available but they are left disabled."},
@@ -65,7 +65,7 @@ X.layers.push({id:"acc", label:"ACCESS", sub:"VPN and IPsec · SSH · Wi-Fi · r
   chk:["Every VPN and IPsec gateway, including unused or failed-over peers","IKE version, DH or ECDH groups, and authentication method","Whether the product has a published PQC or hybrid roadmap and a software path, or will need a hardware refresh","Any tunnels that still use deprecated groups"],
   ev:["Gateway inventory with software version and crypto profile","Supplier written position on PQC support and dates","A list of tunnels that cannot be upgraded in software"],
   gap:["VPN appliances with no remaining software path to PQC, and no replacement plan","Deprecated DH groups still offered","Remote access left off the cryptographic inventory"],
-  fix:["Put every gateway on the inventory with its upgrade or replace path","Remove weak groups now, even before PQC is available","Treat hardware that cannot be updated as a 2031-or-sooner priority if it carries important traffic"],
+  fix:["Put every gateway on the inventory with its upgrade or replace path","Remove weak groups now, even before PQC is available","Treat hardware that cannot be updated as first-wave work if it carries important traffic"],
   r:"A VPN that cannot move to post-quantum key establishment becomes a long-lived harvest-now, decrypt-later path, and replacing it later is usually slower than teams expect.",
   refs:["timelines","nextsteps","cisconfig"], ps:["vpninv"],
   asis:{st:"partial",f:"Two datacentre IPsec gateways on a supported OS, IKEv2 with ECDH. Four branch boxes are two major versions behind and the supplier has given no PQC date. Remote-access VPN is a different product with no inventory entry."},
@@ -86,7 +86,7 @@ X.layers.push({id:"acc", label:"ACCESS", sub:"VPN and IPsec · SSH · Wi-Fi · r
   ev:["Controller inventory and EAP profile export","CA and certificate details for 802.1X"],
   gap:["Wireless left off the cryptographic inventory","Controllers that cannot take larger or post-quantum certificates later"],
   fix:["Add wireless to the inventory and to the supplier-question list","Confirm the controller can be upgraded or replaced in time for the organisation's priority dates"],
-  r:"A wireless estate that cannot be upgraded becomes a surprise hardware programme in the 2031 window.",
+  r:"A wireless estate that cannot be upgraded becomes a surprise hardware programme after you have already lost time.",
   refs:["timelines","cisconfig"], ps:["vpninv"],
   asis:{st:"gap",f:"Campus wireless uses EAP-TLS with a private CA. Controllers are in extended support. PQC has not been raised with the supplier."},
   tobe:"Wireless controllers, EAP methods and certificates are in the inventory, with a confirmed upgrade or replace path.", gate:1},
@@ -104,12 +104,12 @@ X.layers.push({id:"acc", label:"ACCESS", sub:"VPN and IPsec · SSH · Wi-Fi · r
 
 X.layers.push({id:"pki", label:"PKI", sub:"Certificate inventory · private CA · public Web PKI", v:"quality", items:[
  {id:"certinv", t:"Certificate and CA inventory", s:"Every issuing CA and every in-use certificate", sev:"C",
-  p:"You cannot plan a PQC migration for signatures or TLS authentication if you do not know which certificates exist, who issued them, when they expire and what they are used for. This is part of the 2028 discovery milestone, but it should start now because certificate estates are usually larger than people think.",
+  p:"You cannot plan a PQC migration for signatures or TLS authentication if you do not know which certificates exist, who issued them, when they expire and what they are used for. Published official years still mention discovery by 2028; treat that as an outer limit under review and start now, because certificate estates are usually larger than people think.",
   chk:["Public, private and internal CAs, including forgotten ones on appliances","Certificates in use: TLS, email, code signing, 802.1X, VPN, document signing","Algorithm, key size, lifetime, owner, renewal path and where the private key is held","Certificates that cannot be reissued quickly (embedded, offline, or in devices)"],
   ev:["A certificate inventory with owner and use, not only expiry","A CA inventory including products and support status"],
   gap:["Only public website certificates are tracked","Private keys on application servers with no HSM and no owner","Expired or unused issuing CAs still trusted"],
   fix:["Build a single certificate and CA inventory and keep it current","Remove unused trust anchors","Record which certificates will be hard to replace"],
-  r:"A CA or certificate that is missed in discovery will still be on the estate in 2031, and may be in a device that cannot be updated.",
+  r:"A CA or certificate that is missed in discovery will still be on the estate when you need to change algorithms, and may be in a device that cannot be updated.",
   refs:["timelines","agility","cisctrl"], ps:["certstore","certutilcmd"],
   asis:{st:"partial",f:"Public website certificates are in a central store. Internal TLS, 802.1X and VPN certificates live in three other tools. Two appliance CAs have no owner."},
   tobe:"One reconciled inventory of CAs and certificates, with use, algorithm, owner, key location and replacement difficulty.", gate:0},
@@ -119,7 +119,7 @@ X.layers.push({id:"pki", label:"PKI", sub:"Certificate inventory · private CA �
   ev:["CA and HSM product statements on PQC or hybrid certificates","A short study of certificate size and profile limits in important relying parties"],
   gap:["CA product approaching end of support with no PQC path","No test environment for a new issuing hierarchy"],
   fix:["Confirm or replace CA and HSM products so they can issue and store the algorithms you will need","Plan a test hierarchy and a later deprecation of classical issuance","Do not pre-empt public Web PKI timelines on external websites"],
-  r:"If the private CA cannot issue or relying parties cannot accept the certificates you will need, the 2031 signature work slips into a product replacement programme.",
+  r:"If the private CA cannot issue or relying parties cannot accept the certificates you will need, signature work slips into a product replacement programme you did not plan time for.",
   refs:["tlsdata","agility","fips204","fips205"], ps:["certstore"],
   asis:{st:"gap",f:"The internal CA is a version the supplier will retire in 2028. There is no documented PQC roadmap and no test hierarchy. HSMs are older models with unclear key-type support."},
   tobe:"Private CA and HSM products have a confirmed path to issue and store planned post-quantum or hybrid signatures, with a test hierarchy and a later deprecation plan.", gate:5},
@@ -151,7 +151,7 @@ X.layers.push({id:"sig", label:"SIGNING", sub:"Code signing · firmware · hardw
   chk:["Which devices verify firmware or updates with a public-key signature, and with which algorithm","Whether that algorithm can be changed in the field","Procurement requirements for new devices","Whether a hash-based or post-quantum signing scheme is already available from the supplier"],
   ev:["Device and product list with update-signature algorithm and field-update ability","Procurement wording used for current and planned buys"],
   gap:["New devices still being bought with no field-update path for the verifier","No firmware-signing entry in the cryptographic inventory"],
-  fix:["Stop buying devices that cannot update their firmware-verification algorithm, unless a time-bound exception is accepted","Put firmware signing at the front of the 2031 priority list where updates cannot wait","Use SP 800-208 schemes where they fit and the product supports them"],
+  fix:["Stop buying devices that cannot update their firmware-verification algorithm, unless a time-bound exception is accepted","Put firmware signing first where updates cannot wait","Use SP 800-208 schemes where they fit and the product supports them"],
   r:"A device that cannot update its firmware verifier may need a physical replacement later, and may be in the field for a decade.",
   refs:["sp208","timelines","ir8547","agility"], ps:["codesigninv"],
   asis:{st:"gap",f:"Building controllers and a fleet of kiosks verify firmware with RSA-2048. The supplier says the verifier is in read-only memory. New kiosks are still being purchased on the same contract."},
@@ -173,7 +173,7 @@ X.layers.push({id:"key", label:"KEYS", sub:"HSM · KMS · secrets · cryptograph
   chk:["Every HSM and important crypto module, including those inside appliances and in the cloud","Firmware version, FIPS or other validation status, and supported key types","Capacity for larger keys and for a second algorithm during a hybrid period","How firmware is updated, and who can do it"],
   ev:["HSM and module inventory with firmware and supported algorithms","Supplier statements on ML-KEM, ML-DSA, SLH-DSA or hash-based signatures"],
   gap:["Modules that cannot be firmware-updated","No record of cloud HSM or managed-HSM capability","Capacity planning that assumes today's key sizes only"],
-  fix:["Inventory modules and confirm a firmware or replacement path before you depend on them for PQC","Include module capacity in the 2028 plan","See also the GOV Assured key management lifecycle guidance"],
+  fix:["Inventory modules and confirm a firmware or replacement path before you depend on them for PQC","Include module capacity in the plan now","See also the GOV Assured key management lifecycle guidance"],
   r:"A signing or key-establishment plan that the module cannot perform will stall at the point of implementation.",
   refs:["agility","sp227","keyvault","ir8547"], ps:["kvlist"],
   asis:{st:"partial",f:"Two on-premises HSMs on a supported firmware, classical keys only. A managed HSM in Azure is in use for a few applications. No written PQC capability statement has been filed."},
@@ -212,11 +212,11 @@ X.layers.push({id:"key", label:"KEYS", sub:"HSM · KMS · secrets · cryptograph
 
 X.layers.push({id:"dat", label:"DATA & SUPPLY", sub:"Stored data · applications · devices · cloud and suppliers", v:"cloud", items:[
  {id:"stored", t:"Stored data and longevity", s:"What must stay confidential, and for how long", sev:"C",
-  p:"Harvest-now, decrypt-later is already assumed in official guidance: an adversary can collect ciphertext today and wait. The practical question is Mosca-style and conservative: if the information must stay confidential for X years, and migration will take Y years, you cannot wait until a cryptographically relevant quantum computer is known to exist. Official bodies have not published a new 'Q-day' date; the point is to prioritise long-lived and high-value data now, inside the published 2031 high-priority window.",
+  p:"Harvest-now, decrypt-later is already assumed in official guidance: an adversary can collect ciphertext today and wait. The practical question is Mosca-style and conservative: if the information must stay confidential for X years, and migration will take Y years, you cannot wait until a cryptographically relevant quantum computer is known to exist. Official bodies have not published a new Q-day date. Prioritise long-lived and high-value data now. Do not treat the published 2031 year as a comfortable landing date.",
   chk:["Which information sets must remain confidential for many years (personal data, investigative material, long-term commercial or operational data)","Where that information travels and is stored, and which public-key schemes protect it","How long a responsible migration of those paths would take","Whether backups and archives are in the same scope"],
   ev:["A prioritised list of long-lived information sets with owners","The crypto protecting each path or store, linked to the inventory"],
   gap:["No link between data classification or retention and the cryptographic inventory","Archives and backups left out of scope"],
-  fix:["Build a simple longevity view: data life, migration time, and current protection","Put those paths at the front of the 2031 priority work, and start the crypto change now where products already allow it"],
+  fix:["Build a simple longevity view: data life, migration time, and current protection","Put those paths at the front of the accelerated priority work, and start the crypto change now where products already allow it"],
   r:"If long-lived data is still protected only by classical public-key key establishment on an exposed path, collection today is already a future confidentiality problem.",
   refs:["ir8547","timelines","urgent","cisdata"], ps:["invent"],
   asis:{st:"gap",f:"Retention schedules exist, but nobody has matched them to TLS, VPN or application-key protection. A 15-year archive is copied over a classical VPN each night."},
@@ -231,13 +231,13 @@ X.layers.push({id:"dat", label:"DATA & SUPPLY", sub:"Stored data · applications
   refs:["agility","cisconfig","fips203","hqcnews","pqcproj"], ps:["libinv"],
   asis:{st:"partial",f:"The main web platform uses a current TLS library. Three line-of-business clients ship an SDK that has not been updated in three years."},
   tobe:"In-scope applications have a current, patchable crypto library inventory, and any custom public-key scheme has an owned replacement path.", gate:4},
- {id:"devices", t:"IoT, OT and long-lived devices", s:"Things that will still be here in 2035", sev:"C",
-  p:"Industrial, building, medical and other long-lived devices often cannot change cryptography in the field. The 2028 discovery exercise should include them, and the 2035 completion date may be harder for a small set of technologies — the NCSC already says that. The work now is to find them, stop buying the worst cases, and plan isolation, tunnelling or replacement.",
+ {id:"devices", t:"IoT, OT and long-lived devices", s:"Things that are hard to change and may still be here in a published outer year", sev:"C",
+  p:"Industrial, building, medical and other long-lived devices often cannot change cryptography in the field. Discovery should include them now. A published 2035 completion year may still be harder for a small set of technologies — treat that year as an outer limit under review, not a reason to delay finding the devices. The work now is to find them, stop buying the worst cases, and plan isolation, tunnelling or replacement.",
   chk:["Device types, expected remaining life, and how they authenticate and encrypt","Whether firmware or certificates can be updated","Network exposure and whether traffic can be tunnelled in a PQC-protected path","Procurement still adding more of the same"],
   ev:["Device inventory with remaining life and update ability","A list of devices that will need isolation, tunnelling or replacement"],
   gap:["OT and IoT left out of crypto discovery","New long-lived devices bought with no update path"],
   fix:["Include devices in discovery and in the plan","Prefer isolation or tunnelling where the device cannot be changed","Change procurement now"],
-  r:"A device bought today with a burned-in classical scheme may still be in service after 2035, unless you plan its replacement or isolation.",
+  r:"A device bought today with a burned-in classical scheme may still be in service after any published completion year, unless you plan its replacement or isolation.",
   refs:["timelines","agility","cisctrl"], ps:["invent"],
   asis:{st:"gap",f:"A building-management system and a set of operational sensors have no crypto inventory entry. Several have a ten-year remaining life and no firmware-signing update path."},
   tobe:"Long-lived devices are inventoried, new buys require an update path, and devices that cannot change algorithm have an isolation, tunnelling or replacement plan.", gate:6},
@@ -252,70 +252,70 @@ X.layers.push({id:"dat", label:"DATA & SUPPLY", sub:"Stored data · applications
   asis:{st:"partial",f:"Public web apps sit on a platform that can negotiate a hybrid group automatically, but nobody has checked whether clients do. Two other cloud services have no PQC question in the supplier file."},
   tobe:"Each important cloud service has a recorded PQC position, and recommended TLS profiles are in use where the platform offers them.", gate:4},
  {id:"vendor", t:"Suppliers and contracts", s:"Questions, dates and who is accountable", sev:"H",
-  p:"Much of the estate is in someone else's product or service. The 2028 initial plan should name supplier dependencies. The work now is to ask clear questions: what algorithms are used, what PQC or hybrid support exists, when it will ship, whether firmware and roots of trust can be updated, and who pays for a hardware refresh.",
-  chk:["In-scope suppliers of crypto-bearing products and services","Written answers on current algorithms, PQC roadmaps, update paths and costs","Contract dates that fall inside the 2031 and 2035 windows","Whether agility and PQC are in new contracts"],
+  p:"Much of the estate is in someone else's product or service. The plan should name supplier dependencies now, rather than treating 2028 as a date to begin that work. The work now is to ask clear questions: what algorithms are used, what PQC or hybrid support exists, when it will ship, whether firmware and roots of trust can be updated, and who pays for a hardware refresh.",
+  chk:["In-scope suppliers of crypto-bearing products and services","Written answers on current algorithms, PQC roadmaps, update paths and costs","Contract dates and renewals that will still be live while classical public-key crypto is being retired","Whether agility and PQC are in new contracts"],
   ev:["A supplier list with the questions asked and the answers received","Contract review dates"],
   gap:["No supplier questions asked yet","Answers accepted without dates or product versions","New contracts still silent on algorithm change"],
-  fix:["Send a short, consistent set of questions now","Put PQC and agility into new contracts and renewals","Escalate suppliers who cannot give a date for products you will still need in 2031"],
-  r:"A supplier who cannot move will set your real deadline, regardless of the official planning year.",
+  fix:["Send a short, consistent set of questions now","Put PQC and agility into new contracts and renewals","Escalate suppliers who cannot give a date for products you will still need through the published outer years"],
+  r:"A supplier who cannot move will set your real deadline, regardless of any published official year.",
   refs:["timelines","agility","urgent","cisctrl"], ps:["invent"],
   asis:{st:"gap",f:"A first email was sent to the network-appliance supplier. Other software, cloud and managed-service suppliers have not been asked. Standard contracts have no PQC clause."},
   tobe:"In-scope suppliers have been asked, answers are on file, and new contracts include algorithm-agility and PQC obligations.", gate:4}
 ]});
 X.gates = [
  {t:"Inventory started and owned", s:"A cryptographic inventory exists and has an owner", sev:"C",
-  p:"Before readiness can be judged, the organisation needs a living inventory of where cryptography is used: services, certificates, keys, devices and suppliers. This is the start of the 2028 discovery milestone, not a document to begin in 2027.",
+  p:"Before readiness can be judged, the organisation needs a living inventory of where cryptography is used: services, certificates, keys, devices and suppliers. Official published years still mention discovery by 2028; that is an outer limit that predates the 2 December 2026 advisory. Suggested planning guidance (not an official deadline): complete a first cut in weeks, not in years.",
   c:["A named owner for the cryptographic inventory","In-scope services, certificates, keys, devices and suppliers listed, even if some rows are still incomplete","A place the inventory is kept and updated"],
   th:[["No named owner for the inventory","BLOCK"],["Internet-facing TLS services missing from the inventory","BLOCK"],["Devices, mail or VPN left entirely off the list","WARN"]],
   r:"Plans and scores that are not based on an inventory overstate how ready the estate is.", refs:["timelines","agility","cisctrl"]},
- {t:"Discovery and initial plan", s:"The 2028 NCSC milestone is on a real path", sev:"H",
-  p:"By 2028 the NCSC expects organisations to have defined migration goals, carried out a full discovery exercise and built an initial migration plan, including supplier dependencies and any long-lived roots of trust. That is a latest date, not a start date.",
+ {t:"Discovery and initial plan", s:"A living plan now; 2028 is a published outer limit under review", sev:"H",
+  p:"Published UK guidance still names 2028 for a full discovery exercise and an initial migration plan. After the 2 December 2026 call to immediately accelerate, treat 2028 as a published outer limit under review, not a start date and not a comfortable landing year. Write the plan now, and keep it able to absorb a tighter official deprecation schedule.",
   c:["Discovery scope agreed and in progress","An initial plan that names highest-priority work, suppliers and investment","Roots of trust and long-lived devices included"],
   th:[["No plan and no funded discovery work","BLOCK"],["Plan with no supplier or device section","WARN"]],
-  r:"A missing plan in 2028 leaves the 2031 priority work without a sequence or a budget.", refs:["timelines","nextsteps"]},
- {t:"Start-now TLS path", s:"TLS 1.3 and recommended key exchange on internet-facing services", sev:"C",
-  p:"The NCSC says recommended post-quantum TLS profiles can be used now, and that only TLS 1.3 will receive PQC features. For many organisations, protecting data in transit is high-priority work under the 2031 frame. This gate asks whether that start-now path is actually under way.",
+  r:"Waiting until the published 2028 outer limit to have a plan leaves priority work without a sequence or a budget.", refs:["timelines","nextsteps"]},
+ {t:"Act-now TLS path", s:"TLS 1.3 and recommended key exchange on high-exposure services, now", sev:"C",
+  p:"Recommended post-quantum TLS profiles can be used now, and only TLS 1.3 will receive PQC features. After the 2 December 2026 advisory, this is act-now work, not something to schedule against the published 2031 outer limit. Suggested planning guidance (not an official deadline): enable TLS 1.3 and recommended hybrid or PQC key exchange on high-exposure services in months, where products already allow it.",
   c:["SSL, TLS 1.0 and 1.1 disabled","TLS 1.3 offered on internet-facing services, with an owned exception list","NCSC-recommended hybrid (or acceptable ML-KEM) groups enabled where the product supports them, and tested"],
   th:[["Internet-facing service still offering TLS 1.0 or 1.1","BLOCK"],["No plan to enable recommended key-exchange groups on products that already support them","BLOCK"],["Origin or mail hops not yet considered","WARN"]],
   r:"Leaving classical key exchange on exposed services extends the harvest-now, decrypt-later window even where products already offer a better option.", refs:["tlsdata","tlsblog","urgent","fips203","researchstmt"]},
- {t:"High-priority work for 2031", s:"Long-lived data and critical systems are named and scheduled", sev:"C",
-  p:"The NCSC has kept 1 January 2031 as the date by which highest-priority migration activities should be complete, and restated that date in December 2026. This gate asks whether those systems and data sets have been identified and have a real schedule, not whether every system in the estate is already migrated.",
-  c:["Long-lived and high-value information sets identified","Critical systems and hard-to-change devices listed","A schedule that completes the highest-priority crypto changes by 1 January 2031"],
-  th:[["No prioritised list of systems or data","BLOCK"],["Schedule that starts after 2031 for already-known priority systems","BLOCK"],["Backups and archives omitted","WARN"]],
-  r:"Without a named priority set, the 2031 date is a slogan and the longest-lived data stays on classical protection.", refs:["timelines","urgent","ir8547","cisdata"]},
+ {t:"High-priority work for 2031", s:"Long-lived data and critical systems are named and moving now", sev:"C",
+  p:"1 January 2031 remains a published official year for completing highest-priority migrations. After the 2 December 2026 call to immediately accelerate, and with a tighter NIST deprecation timeline promised but not yet published, treat that year as a published outer limit under review. This gate asks whether priority systems and long-lived data are identified and moving now, not whether a plan merely aims to arrive in 2030.",
+  c:["Long-lived and high-value information sets identified","Critical systems and hard-to-change devices listed","A schedule that moves the highest-priority crypto changes now, not one that only aims to arrive at the published 2031 outer limit"],
+  th:[["No prioritised list of systems or data","BLOCK"],["Schedule that delays already-known priority systems to the published outer year","BLOCK"],["Backups and archives omitted","WARN"]],
+  r:"Without a named priority set that is moving now, a published outer year is only a slogan and the longest-lived data stays on classical protection.", refs:["timelines","urgent","ir8547","cisdata"]},
  {t:"Agility and suppliers", s:"You can change algorithms, and suppliers have been asked", sev:"H",
   p:"Cryptographic agility, and a clear view of supplier plans, are part of a safe migration. The NCSC made agility a public theme on 3 December 2026, and also asked organisations to understand their cloud provider's PQC plans.",
   c:["Agility considered in procurement and in the plan","In-scope suppliers and cloud platforms asked, with answers on file","Known products that cannot be updated are recorded"],
   th:[["No supplier questions asked","BLOCK"],["New contracts still silent on algorithm change","WARN"]],
   r:"A supplier or a frozen library can make an official year impossible, however well the internal plan is written.", refs:["agility","urgent","timelines"]},
  {t:"Roots of trust and signing", s:"Firmware, signing keys and hardware anchors have a path", sev:"C",
-  p:"Firmware signatures, software-update trust and hardware roots of trust are difficult to change later. They belong in discovery, in procurement, and in the early part of the plan.",
+  p:"Firmware signatures, software-update trust and hardware roots of trust are difficult or impossible to change later. Official advice in December 2026 put them among the urgent actions. They belong first in discovery, procurement and the accelerated plan, not in a later wave.",
   c:["Signing keys and firmware verifiers inventoried","New purchases require an update path where reasonably available","Devices that cannot change algorithm have an isolation, tunnelling or replacement plan"],
   th:[["New long-lived devices still bought with no update path and no exception","BLOCK"],["No firmware or root-of-trust inventory","BLOCK"]],
   r:"Missing this gate usually means a hardware programme later, on a timetable you do not control.", refs:["sp208","timelines","agility","ir8547"]},
- {t:"Path to 2035 completion", s:"The later work is visible, not just the first wave", sev:"M",
-  p:"The NCSC's published completion date for all systems, services and products is 2035, with a small tail of rarely used technologies that may take longer. After the first wave, the plan should be refined so the remaining work is visible. Official UK years have not been brought forward as of 4 December 2026; if NIST later publishes a tighter deprecation schedule, this gate should be reviewed.",
-  c:["A refined plan for work after the 2031 priority wave","Known exceptions and difficult technologies listed","A way to update the plan if official deprecation dates change"],
-  th:[["No view of work after 2031","WARN"],["Difficult technologies not listed at all","WARN"]],
-  r:"A programme that only plans the first wave tends to stop after it, leaving residual classical cryptography in the rest of the estate.", refs:["timelines","niststmt","ir8547"]}
+ {t:"Path to 2035 completion", s:"The later work is visible; 2035 is a published outer limit under review", sev:"M",
+  p:"2035 remains a published official completion year, with a small tail of rarely used technologies that may take longer. Treat it as a published outer limit that predates the 2 December 2026 advisory and is under review, especially because NIST has promised a tighter deprecation timeline that had not been published when this model was reviewed. The remaining work should be visible now, and the plan must be able to tighten if official dates change.",
+  c:["A refined plan for work after the first accelerated wave","Known exceptions and difficult technologies listed","A way to update the plan if official deprecation dates change"],
+  th:[["No view of work after the first accelerated wave","WARN"],["Difficult technologies not listed at all","WARN"]],
+  r:"A programme that only plans a first wave, or that treats 2035 as a comfortable landing year, tends to leave residual classical cryptography in the rest of the estate.", refs:["timelines","niststmt","ir8547"]}
 ];
 
 X.cadence = [
- ["Now", "Start discovery, ask suppliers, turn on TLS 1.3 and recommended key exchange where products already allow it, and stop buying devices with no update path."],
- ["This quarter", "Name an owner, produce the first inventory and a first cut of the 2031 priority list, including long-lived data and roots of trust."],
- ["Through 2028", "Finish discovery and the initial migration plan, including supplier dependencies and investment, in line with the NCSC milestone."],
- ["Through 1 January 2031", "Complete the highest-priority migrations and refine the plan for everything else."],
- ["Through 2035", "Complete remaining migrations. Review the plan if official deprecation dates change."]
+ ["Now", "Act now: start discovery, ask suppliers, turn on TLS 1.3 and recommended key exchange where products already allow it, and stop buying devices with no update path."],
+ ["Weeks (suggested)", "GOV Assured suggested planning guidance, not an official deadline: name an owner and complete a first inventory, including firmware, roots of trust and long-lived data."],
+ ["Months (suggested)", "GOV Assured suggested planning guidance, not an official deadline: enable recommended TLS profiles on high-exposure services, and start accelerated work on priority systems as products allow."],
+ ["Published outer limits", "UK 2028 / 1 January 2031 / 2035, and published CNSA 2.0 and IR 8547 years, predate the 2 December 2026 advisory and are under review. Do not plan to arrive at the last permitted year."],
+ ["When guidance changes", "NIST has promised a tighter deprecation timeline that had not been published when this model was reviewed. Rebuild the plan when official dates change."]
 ];
 
 X.phases = [
- {t:"Scope",s:"What is in, who owns it",sev:"M",p:"Agree what is in the first discovery cut: internet-facing services, private PKI, signing, keys, devices, cloud and important suppliers. Name an owner.",c:["Scope statement","Named inventory owner","Handling rules for the evidence"],r:"An unclear scope produces an inventory that looks complete and is not.",refs:["timelines","caf"]},
- {t:"Discover",s:"Where cryptography actually lives",sev:"H",p:"Build the cryptographic inventory: protocols, algorithms, certificates, keys, libraries, devices and suppliers. Use read-only discovery commands and supplier questions. This is the heart of the 2028 milestone, started now.",c:["Inventory of services, certificates, keys, devices and suppliers","Evidence dated and stored","Gaps in coverage listed honestly"],r:"You cannot migrate what you have not found.",refs:["timelines","agility","cisctrl"]},
- {t:"Prioritise",s:"Longevity, exposure and difficulty",sev:"H",p:"Order the work by the confidentiality life of the data, exposure to collection, difficulty of change (especially firmware and roots of trust) and official high-priority dates. This is a conservative Mosca-style view, not a prediction of Q-day.",c:["Priority list for 1 January 2031","Start-now list for work products already support","A holding list for later waves"],r:"Treating every system as equal leaves the longest-lived data until last.",refs:["ir8547","timelines","cisdata"]},
- {t:"Plan",s:"Initial migration plan",sev:"H",p:"Write the initial plan: goals, sequence, suppliers, investment, procurement changes and how agility will be improved. The NCSC wants this in place by 2028.",c:["Initial plan with owners and dates","Supplier dependencies","Procurement and agility actions"],r:"Without a plan, start-now fixes do not add up to a migration.",refs:["timelines","nextsteps","agility"]},
- {t:"Start now",s:"TLS, inventory, procurement",sev:"C",p:"Do the work that official guidance already says can happen now: recommended TLS profiles, disabling old protocol versions, supplier questions, and procurement for roots of trust.",c:["TLS 1.3 and recommended key exchange where supported","Supplier questions issued","Procurement wording updated"],r:"Waiting for 2028 to do work that products already support extends the collection window for no reason.",refs:["tlsdata","urgent","agility"]},
- {t:"Priority migrations",s:"The 2031 wave",sev:"C",p:"Carry out the highest-priority migrations so that, by 1 January 2031, the most critical assets and long-lived confidentiality paths are protected, and the plan for the rest is refined.",c:["Priority systems migrated or have a time-bound exception","Plan refined for the remaining estate"],r:"Missing the 2031 priority date, after official bodies restated it in December 2026, leaves the highest-value data on classical protection.",refs:["timelines","urgent"]},
- {t:"Complete & hand over",s:"Towards 2035, then run as usual",sev:"M",p:"Complete remaining migrations by 2035, hand a living inventory and plan to the teams who will operate it, and keep the ability to change algorithms again if official deprecation dates are tightened.",c:["Remaining systems on the plan","Handover of inventory, plan and residual risk","A way to revisit dates if guidance changes"],r:"A one-off project that is not handed over decays, and cannot absorb a later change in official dates.",refs:["timelines","niststmt","caf"]}
+ {t:"Scope",s:"What is in, who owns it",sev:"M",p:"Agree what is in the first discovery cut: internet-facing services, private PKI, signing, keys, devices, cloud and important suppliers. Name an owner now.",c:["Scope statement","Named inventory owner","Handling rules for the evidence"],r:"An unclear scope produces an inventory that looks complete and is not.",refs:["timelines","caf"]},
+ {t:"Discover now",s:"Where cryptography actually lives",sev:"H",p:"Build the cryptographic inventory now: protocols, algorithms, certificates, keys, libraries, devices and suppliers. Use read-only discovery commands and supplier questions. Suggested planning guidance (not an official deadline): a first cut in weeks. Do not wait for the published 2028 outer limit.",c:["Inventory of services, certificates, keys, devices and suppliers","Evidence dated and stored","Gaps in coverage listed honestly"],r:"You cannot migrate what you have not found.",refs:["timelines","agility","cisctrl"]},
+ {t:"Prioritise",s:"Firmware first, then longevity and exposure",sev:"H",p:"Put firmware signatures and hardware roots of trust first. Then order remaining work by the confidentiality life of the data, exposure to collection, and difficulty of change. This is a conservative Mosca-style view, not a prediction of Q-day, and it does not treat published official years as comfortable landing dates.",c:["First-wave list for firmware, roots of trust and long-lived data","Act-now list for TLS and other work products already support","A holding list for later waves"],r:"Treating every system as equal, or waiting for a published outer year, leaves the hardest and longest-lived work until last.",refs:["ir8547","timelines","cisdata"]},
+ {t:"Plan now",s:"A living accelerated plan",sev:"H",p:"Write the plan now: goals, sequence, suppliers, investment, procurement changes and how agility will be improved. Published 2028 is an outer limit under review, not a date to aim for. The plan must be able to tighten if official deprecation dates change.",c:["Initial plan with owners and near-term dates","Supplier dependencies","Procurement and agility actions"],r:"Without a plan, act-now fixes do not add up to a migration.",refs:["timelines","nextsteps","agility"]},
+ {t:"Act now",s:"TLS, inventory, procurement, roots of trust",sev:"C",p:"Do the work official guidance already says can happen now, on an accelerated footing: recommended TLS profiles, disabling old protocol versions, supplier questions, and procurement for roots of trust. Suggested planning guidance (not an official deadline): high-exposure TLS changes in months.",c:["TLS 1.3 and recommended key exchange where supported","Supplier questions issued","Procurement wording updated"],r:"Waiting for a published outer year to do work that products already support extends the collection window for no reason.",refs:["tlsdata","urgent","agility"]},
+ {t:"Accelerate priority work",s:"Critical systems and long-lived data, now",sev:"C",p:"Move highest-priority systems and long-lived confidentiality paths as soon as products allow. 1 January 2031 is a published official year and, after 2 December 2026, should be treated as an outer limit under review, not a target to arrive at. Refine the plan for the rest of the estate at the same time.",c:["Priority systems migrating now, or with a time-bound exception","Plan refined for the remaining estate"],r:"A plan that only aims to meet the published 2031 outer limit leaves the highest-value data on classical protection for years after a call to accelerate.",refs:["timelines","urgent"]},
+ {t:"Complete remaining",s:"Finish the estate, and stay able to change again",sev:"M",p:"Complete remaining migrations, hand a living inventory and plan to the teams who will operate it, and keep the ability to change algorithms again. 2035 is a published official completion year and an outer limit under review; NIST has promised a tighter deprecation timeline that had not been published when this model was reviewed.",c:["Remaining systems on the plan","Handover of inventory, plan and residual risk","A way to revisit dates if guidance changes"],r:"A one-off project that is not handed over decays, and cannot absorb a later change in official dates.",refs:["timelines","niststmt","caf"]}
 ];
 var PS = [
  {id:"tlsver",g:"Transport",t:"Offered TLS versions on a Windows service",mod:"TLS (Windows)",ref:"gettls",
@@ -352,6 +352,6 @@ var PS = [
   cmd:"Get-Process | ForEach-Object {\n  try { $_.Modules | Where-Object { $_.ModuleName -match 'schannel|bcrypt|nss|libssl|libcrypto|openssl' } |\n    Select-Object FileName, FileVersion, @{n='Process';e={$_.ModuleName}} } catch { }\n} | Sort-Object FileName -Unique",
   note:"A rough local hint only, not a complete software bill of materials. Some processes will deny module inspection. Read-only."},
  {id:"invent",g:"Inventory",t:"Starter questions for a manual inventory row",mod:"Process (no cmdlet)",ref:"timelines",
-  cmd:"# Not a cmdlet. For each asset record: name, location, owner role,\n# crypto use (TLS, VPN, SSH, PKI, signing, keys, data, device, supplier),\n# protocol, key-establishment algorithm, signature algorithm,\n# data longevity in years, priority (start now / 2031 / 2035),\n# PQC support (none / planned / hybrid / PQC), vendor and version.\n# Use downloads/crypto-inventory.csv or the CBOM-style JSON template.",
+  cmd:"# Not a cmdlet. For each asset record: name, location, owner role,\n# crypto use (TLS, VPN, SSH, PKI, signing, keys, data, device, supplier),\n# protocol, key-establishment algorithm, signature algorithm,\n# data longevity in years, priority (act now / accelerated / later),\n# PQC support (none / planned / hybrid / PQC), vendor and version.\n# Use downloads/crypto-inventory.csv or the CBOM-style JSON template.",
   note:"Use the downloadable inventory templates. Do not put private keys or classified detail in a shared copy."}
 ];

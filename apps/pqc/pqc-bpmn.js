@@ -17,8 +17,8 @@ var BN = [
  {id:"T5",t:"task",x:625,y:185,l:["Prioritise &","map dependencies"],code:"T5",title:"Prioritise and map dependencies",
   d:"Link the layers and apply a conservative longevity view: which long-lived data, exposed paths and hard-to-change roots of trust should come first. See the Risk and dependencies tab.",refs:["Phase 3","Dependency model"],note:"Shared foundations such as DNS and the hybrid link decide the order of remediation."},
  {id:"T6",t:"task",x:765,y:185,l:["Assess readiness","by layer"],code:"T6",title:"Assess readiness, layer by layer",
-  d:"Compare what was found with the target state for each item on the crypto estate map, and run the readiness gates, including start-now TLS and the 2031 priority list.",refs:["Phase 4","Estate map","Gates R1 to R7"],note:"Each judgement records the evidence it rests on."},
- {id:"G2",t:"gw",x:895,y:185,lp:"above",l:["R3 · Start-now","TLS path?"],gate:2,code:"R3",title:"Gate R3: is the start-now TLS path under way?",
+  d:"Compare what was found with the target state for each item on the crypto estate map, and run the readiness gates, including act-now TLS and the accelerated priority list.",refs:["Phase 4","Estate map","Gates R1 to R7"],note:"Each judgement records the evidence it rests on."},
+ {id:"G2",t:"gw",x:895,y:185,lp:"above",l:["R3 · Act-now","TLS path?"],gate:2,code:"R3",title:"Gate R3: is the act-now TLS path under way?",
   d:"Ready here means old TLS versions are off, TLS 1.3 is offered on internet-facing services, and NCSC-recommended key-exchange groups are enabled and tested where the product already supports them. Origin and mail hops should be on the same list.",refs:["Gate R3","NCSC TLS guidance"],note:"The same decision point is re-run after each remediation round."},
  {id:"T7",t:"task",x:895,y:270,l:["Record gaps","& risks"],code:"T7",title:"Record gaps and risks",
   d:"Each gap becomes a finding in the register: what was found, the evidence reference, impact, likelihood, a risk rating and an owner.",refs:["Phase 5","Findings register"],note:"One finding per gap keeps remediation traceable."},
@@ -31,11 +31,11 @@ var BN = [
  {id:"T12",t:"task",x:1030,y:270,l:["Retest &","capture evidence"],code:"T10",title:"Retest and capture evidence",
   d:"The assessor re-runs the relevant checks and stores fresh evidence. If a retest fails, the item goes back to remediation.",refs:["Phase 4","Evidence complete (R7)"],note:"Evidence after the fix is what lets the finding close."},
  {id:"T8",t:"task",x:1160,y:493,l:["Confirm TLS &","supplier answers"],code:"T11",title:"Confirm TLS changes and supplier answers",
-  d:"Owners and assessors confirm that start-now TLS changes and supplier answers are in place, and that evidence has been stored.",refs:["NCSC TLS guidance","Supplier questions"],note:"A platform setting that is available but off is not the same as a completed start-now action."},
+  d:"Owners and assessors confirm that act-now TLS changes and supplier answers are in place, and that evidence has been stored.",refs:["NCSC TLS guidance","Supplier questions"],note:"A platform setting that is available but off is not the same as a completed act-now action."},
  {id:"T13",t:"task",x:1070,y:83,l:["Report","& handover"],code:"T12",title:"Report and hand over",
   d:"Produce the assessment report and the findings register, hand over a living inventory and plan, and leave the organisation able to update the plan if official deprecation dates change.",refs:["Phase 7","Report template"],note:"Handover is complete when every open finding has an owner who has accepted it."},
  {id:"E1",t:"end",x:1190,y:83,l:["Handover","complete"],code:"End",title:"Handover complete",
-  d:"The cryptographic estate's readiness position is known, evidenced and owned, with a path through the official 2028, 2031 and 2035 years.",refs:["Phase 7"],note:""}
+  d:"The cryptographic estate's readiness position is known, evidenced and owned, with an accelerated plan that treats published official years as outer limits under review.",refs:["Phase 7"],note:""}
 ];
 var BE = [
  {id:"e1",p:[[117,83],[161,83]]},
@@ -59,11 +59,11 @@ var BE = [
  {id:"e15",p:[[1129,83],[1173,83]]}
 ];
 var BSCEN = [
- {c:"SC-1",n:"Ready first time",d:"Inventory is owned and the start-now TLS path passes first time",
+ {c:"SC-1",n:"Ready first time",d:"Inventory is owned and the act-now TLS path passes first time",
   nodes:["S1","T1","T2","T3","G1","T5","T6","G2","T8","T13","E1"],edges:["e1","e2","e3","e4","e5","e7","e8","e9","e14","e15"]},
  {c:"SC-2",n:"Unknown assets found",d:"R1 fails, owners confirm unknown crypto-bearing assets, discovery reruns",
   nodes:["S1","T1","T2","T3","G1","T4"],edges:["e1","e2","e3","e4","n1","e6"]},
- {c:"SC-3",n:"Start-now TLS not ready",d:"Recommended key exchange not yet enabled: record, remediate, retest, re-check",
+ {c:"SC-3",n:"Act-now TLS not ready",d:"Recommended key exchange not yet enabled: record, remediate, retest, re-check",
   nodes:["T6","G2","T7","G3","T9","T12","G2","T8","T13","E1"],edges:["e8","n2","e10","e11","e12","e13","e9","e14","e15"]},
  {c:"SC-4",n:"Fix needs a design change",d:"The fix falls outside the approved design, so the Design Authority decides",
   nodes:["G2","T7","G3","T10","T9","T12"],edges:["n2","e10","m1","m2","e12","e13"]}
@@ -168,7 +168,7 @@ window.__runScen=runScen; window.__pickNode=pick;
 document.getElementById("clear").addEventListener("click",function(){
   curScen=null; clearVis(); Array.prototype.forEach.call(scenBox.children,function(b){b.classList.remove("active");});
   hint.textContent="Click a shape, or run a scenario to trace a path"; dCode.textContent="Overview"; dTitle.textContent="The post-quantum migration, as a process";
-  dDesc.textContent="From scope and discovery to a living plan, with readiness decisions where they actually sit. Gateways R1 and R3 are readiness gates from the crypto estate tab; red flows are the routes back when a gate fails. Official UK years remain 2028, 1 January 2031 and 2035.";
+  dDesc.textContent="From scope and discovery to a living plan, with readiness decisions where they actually sit. Gateways R1 and R3 are readiness gates from the crypto estate tab; red flows are the routes back when a gate fails. Published official years are outer limits under review, not the plan.";
   chipsOf(["7 phases","7 readiness gates"]); dSide.textContent="Model reference"; dNote.textContent="Every not-ready outcome goes through the same loop: record, fix within the design, retest, re-check."; dLink.hidden=true; });
 })();
 /* accessible name comes from the text shown on each shape (no aria-label), so speech users can say what they see */

@@ -33,6 +33,6 @@ var PS = [
   cmd:"Get-Process | ForEach-Object {\n  try { $_.Modules | Where-Object { $_.ModuleName -match 'schannel|bcrypt|nss|libssl|libcrypto|openssl' } |\n    Select-Object FileName, FileVersion, @{n='Process';e={$_.ModuleName}} } catch { }\n} | Sort-Object FileName -Unique",
   note:"A rough local hint only, not a complete software bill of materials. Some processes will deny module inspection. Read-only."},
  {id:"invent",g:"Inventory",t:"Starter questions for a manual inventory row",mod:"Process (no cmdlet)",ref:"timelines",
-  cmd:"# Not a cmdlet. For each asset record: name, location, owner role,\n# crypto use (TLS, VPN, SSH, PKI, signing, keys, data, device, supplier),\n# protocol, key-establishment algorithm, signature algorithm,\n# data longevity in years, priority (start now / 2031 / 2035),\n# PQC support (none / planned / hybrid / PQC), vendor and version.\n# Use downloads/crypto-inventory.csv or the CBOM-style JSON template.",
+  cmd:"# Not a cmdlet. For each asset record: name, location, owner role,\n# crypto use (TLS, VPN, SSH, PKI, signing, keys, data, device, supplier),\n# protocol, key-establishment algorithm, signature algorithm,\n# data longevity in years, priority (act now / accelerated / later),\n# PQC support (none / planned / hybrid / PQC), vendor and version.\n# Use downloads/crypto-inventory.csv or the CBOM-style JSON template.",
   note:"Use the downloadable inventory templates. Do not put private keys or classified detail in a shared copy."}
 ];
