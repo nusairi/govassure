@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Quantum Cryptography Discovery &amp; Assessment — reference model | GOV Assured</title>
+<meta name="description" content="A vendor-neutral reference model for discovering and assessing cryptography across an estate, planning a post-quantum migration, and recording evidence — with official UK planning years, start-now work, and a dated view of the latest guidance.">
+<meta name="author" content="GOV Assured">
+<link rel="canonical" href="https://pqc.govassured.com/">
+<meta name="theme-color" content="#021c17">
+<link rel="icon" href="/favicon.ico?v=%%V:favicon.ico%%" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=%%V:favicon.svg%%" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=%%V:apple-touch-icon.png%%">
+<link rel="manifest" href="/site.webmanifest?v=%%V:site.webmanifest%%">
+<link rel="stylesheet" href="/app.css?v=%%V:app.css%%">
+<link rel="stylesheet" href="/ga-brand.css?v=%%V:ga-brand.css%%" id="ga-brand">
+<link rel="stylesheet" href="/ga-theme.css?v=%%V:ga-theme.css%%" id="ga-theme">
+<link rel="stylesheet" href="/ga-app.css?v=%%V:ga-app.css%%" id="ga-app">
+<link rel="stylesheet" href="/pqc.css?v=%%V:pqc.css%%">
+</head>
+<body><header><div class="ga-brandbar"><a class="ga-brandbar__home" href="https://www.govassured.com/"><img src="/ga-logo.png" width="95" height="30" alt="GOV Assured home"></a></div></header>
+<main class="wrap" id="main">
+
+<div class="mast">
+ <div class="mleft">
+  <div class="cl">REFERENCE MODEL</div>
+  <h1>Post-Quantum Cryptography Discovery &amp; Assessment</h1>
+  <div class="sl">CRYPTOGRAPHIC INVENTORY &nbsp;|&nbsp; MIGRATION READINESS &nbsp;|&nbsp; OFFICIAL UK YEARS, START-NOW WORK</div>
+  <nav class="rel" aria-label="Related GOV Assured tools">Related: <a href="https://kms.govassured.com/">Key management lifecycle</a> · <a href="https://infra.govassured.com/">Infrastructure discovery</a> · <a href="https://devsecops.govassured.com/">DevSecOps operating model</a> · <a href="https://www.govassured.com/apps">All GOV Assured apps</a></nav>
+ </div>
+ <div class="mright">
+  <a href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer" aria-label="GOV Assured on LinkedIn (opens in a new tab)" class="li">
+   %%LI%%GOV Assured on LinkedIn</a>
+  <div class="meta">v1.0 &nbsp;|&nbsp; December 2026<br>
+  Discover · Prioritise · Plan · Start now · Priority migrations · Complete<br>
+  pqc.govassured.com</div>
+ </div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Views">
+ <button class="tab" type="button" role="tab" id="tab-model" aria-controls="view-model" aria-selected="true">Crypto estate</button>
+ <button class="tab" type="button" role="tab" id="tab-news" aria-controls="view-news" aria-selected="false" tabindex="-1">Latest guidance</button>
+ <button class="tab" type="button" role="tab" id="tab-bpmn" aria-controls="view-bpmn" aria-selected="false" tabindex="-1">Migration process</button>
+ <button class="tab" type="button" role="tab" id="tab-dep" aria-controls="view-dep" aria-selected="false" tabindex="-1">Risk and dependencies</button>
+ <button class="tab" type="button" role="tab" id="tab-state" aria-controls="view-state" aria-selected="false" tabindex="-1">Current vs target</button>
+ <button class="tab" type="button" role="tab" id="tab-kit" aria-controls="view-kit" aria-selected="false" tabindex="-1">Assessment toolkit</button>
+</div>
+
+<div class="tabpanel" id="view-model" role="tabpanel" aria-labelledby="tab-model">
+<div class="tools">
+ <span class="tl">Colour by</span>
+ <button type="button" id="v-tool" aria-pressed="true">Layer</button>
+ <button type="button" id="v-risk" aria-pressed="false">Risk if not implemented</button>
+ <button type="button" id="v-state" aria-pressed="false">Assessed state</button>
+ <span class="tl tl2">Estate</span>
+ <button type="button" id="m-asis" aria-pressed="true">As-is</button>
+ <button type="button" id="m-tobe" aria-pressed="false">To-be</button>
+ <span class="hint">Select any item for what to check, the evidence to collect, common gaps, remediation and the risk of not having it. Official UK planning years are unchanged; start-now work is still expected.</span>
+</div>
+<p class="modesum" id="mode-sum" aria-live="polite"></p>
+
+<div class="dark">
+ <span class="h">WHY THIS ASSESSMENT, AND WHO NEEDS THE ANSWER</span>
+ <span class="m">Harvest-now, decrypt-later risk to long-lived data · official UK planning years (2028 discovery and plan, highest-priority migrations by 1 January 2031, complete by 2035) · start-now work on TLS, inventory, agility and roots of trust · evidence for assurance (NCSC CAF asset management and system security)</span>
+ <span class="s">Accountable: Service owner | Technical design authority | Cryptography or PKI owners | Security architecture | Information asset owners | Procurement and supplier managers</span>
+</div>
+
+<div class="dark">
+ <span class="h">ASSESSMENT ATTRIBUTES &nbsp;|&nbsp; WHAT EVERY IN-SCOPE COMPONENT SHOULD BE BY HANDOVER</span>
+ <div class="attrs" id="attrs"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">The cryptographic estate, in six layers</span>
+ <div class="domains l6" id="domains"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">What the assessment looks at, layer by layer</span>
+ <div class="plane" id="planes"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">The migration, end to end</span>
+ <div class="lifewrap">
+  <div class="loopwrap">
+   <div class="life p7" id="life"></div>
+   <div class="stages p7" id="stages"><span class="sl">MIGRATION PHASES</span></div>
+   <p class="loop">FEEDBACK LOOP — every gate that is not ready goes back through record, remediate, retest and re-check; new systems and official guidance updates reopen the plan</p>
+  </div>
+  <div class="cad" id="cad"><span class="h">GOVERNANCE CADENCE</span></div>
+ </div>
+</div>
+
+<div class="gpanel">
+ <div class="gh"><b>READINESS GATES — WHAT BLOCKS, WHAT WARNS</b>
+ <i>Decision points the assessment reports against, aligned to official UK years and to start-now work. Thresholds are illustrative opening positions; every bypass is a time-bound Design Authority exception. Last reviewed 4 December 2026.</i></div>
+ <div class="gates" id="gates"></div>
+</div>
+
+<div class="legend" id="legend"></div>
+</div><!-- /view-model -->
+
+
+<div class="tabpanel" id="view-news" role="tabpanel" aria-labelledby="tab-news" hidden>
+ <div class="cmphead">
+  <h2>Latest guidance / what changed</h2>
+  <p>Last reviewed 4 December 2026 (Europe/London). This page records official published advice. It does not invent earlier official UK deadlines, and it does not say that RSA, elliptic-curve cryptography, ML-KEM or ML-DSA have been broken in practice.</p>
+ </div>
+ <div class="newsgrid">
+  <article class="news">
+   <h3>The official UK years have not been replaced</h3>
+   <p>The NCSC's published milestones remain: discovery and an initial migration plan by <strong>2028</strong>; completion of the highest-priority migrations by <strong>1 January 2031</strong>; completion of remaining systems, services and products by <strong>2035</strong>, with a small tail of rarely used technologies that may take longer. On 1 December 2026 the NCSC said its advice was unchanged. On 2 December it told organisations to work to those same timelines, with a particular focus on the highest-priority actions by 1 January 2031, while taking a measured approach.</p>
+  </article>
+  <article class="news">
+   <h3>What official bodies are asking you to do now</h3>
+   <p>The change in early December 2026 is urgency of execution, not a new official year. Start discovery and the first plan now, rather than waiting for 2028. Turn on TLS 1.3 and the NCSC-recommended post-quantum TLS profiles where products already support them. Ask cloud providers and other suppliers what they offer. Treat firmware signatures and hardware roots of trust as early work. Improve cryptographic agility as part of the migration, not as a later add-on.</p>
+  </article>
+  <article class="news">
+   <h3>1–3 December 2026, in official terms</h3>
+   <ul>
+    <li><strong>1 December 2026, NCSC.</strong> A statement on recent theoretical research: it does not represent a threat to the standardised and deployed lattice algorithms ML-KEM and ML-DSA, and turning it into a practical attack would need resources far beyond any realistic future computer. Advice unchanged.</li>
+    <li><strong>2 December 2026, NCSC.</strong> A statement responding to a US National Security Agency advisory issued the same day. Work to the existing NCSC timelines; focus on the highest-priority actions by 1 January 2031; adopt recommended TLS profiles now; understand your cloud provider's PQC plans.</li>
+    <li><strong>3 December 2026, NIST.</strong> NIST remains confident in the security of its post-quantum standards, asks organisations to accelerate their planned transition (especially high-risk and critical systems), and says it will soon release a revised and more aggressive deprecation timeline. That revised timeline had not been published when this page was reviewed.</li>
+    <li><strong>3 December 2026, NCSC.</strong> A blog on cryptographic agility: the ability to adopt new algorithms and retire weaker ones without disrupting operations, including algorithms not considered at deployment. Practical steps include inventory, negotiable protocols, updatable libraries, and asking how cloud cryptographic options are changed.</li>
+   </ul>
+  </article>
+  <article class="news">
+   <h3>4 December 2026</h3>
+   <p>No new UK NCSC item dated 4 December 2026 was found during this review. A national cyber security centre in New Zealand published a statement the same day reminding organisations that a planned transition remains the appropriate course, against speculation that the risk is already immediate in the sense of abandoning that plan. This site does not link that statement in the sources list, which is limited to NCSC, NIST, Microsoft and CIS.</p>
+  </article>
+  <article class="news">
+   <h3>NIST standards and the promised deprecation update</h3>
+   <p>FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) were finalised in August 2024. NIST IR 8547, published in October 2026, says NIST will deprecate quantum-vulnerable public-key cryptography after 2030 and disallow it under NIST standards and guidelines after 2035. ML-KEM is at present the only approved public-key post-quantum key-establishment scheme in that report, with ML-KEM-768 recommended as the default parameter set. HQC, and a signature standard derived from FALCON, have been selected but were still in development when reviewed. Until NIST publishes the promised tighter deprecation timeline, IR 8547 remains the published baseline. This app will need a review when that document appears.</p>
+  </article>
+  <article class="news">
+   <h3>TLS, hybrids and what is not yet standardised</h3>
+   <p>NCSC TLS guidance (updated for PQC in October 2026, and still the current TLS guidance when reviewed) recommends hybrid post-quantum/traditional key agreement in TLS 1.3 as an interim measure, and also considers pure ML-KEM groups acceptable where implementations offer them. The standardised hybrid groups are X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. Only TLS 1.3 will receive PQC features. Post-quantum authentication in TLS and the public Web PKI is not yet a finished, widely deployed standard; keep current public authentication until that guidance is updated. Some Microsoft Azure and Windows platforms already offer hybrid or ML-KEM TLS groups; on current Windows Schannel builds described in Microsoft Learn, those groups may be present but disabled by default.</p>
+  </article>
+  <article class="news">
+   <h3>What this page is not saying</h3>
+   <p>It is not saying that a cryptographically relevant quantum computer exists today, or that official UK deadlines have already moved earlier than 2028, 2031 and 2035. It is not asking you to turn off classical public-web authentication, or to treat a promised NIST deprecation document as if it had already set new dates. Harvest-now, decrypt-later remains a reason to protect long-lived data now, inside the published high-priority frame. Commentary that "all cryptography is already broken, finish every migration this year" goes beyond what NCSC and NIST have published.</p>
+  </article>
+ </div>
+ <p class="kitnote">Sources for the official documents above are in the numbered list at the foot of this page. A 2 December 2026 US NSA advisory is discussed in the NCSC statement of the same day; this page follows the site rule of linking only NCSC, NIST, Microsoft and CIS in that list.</p>
+</div><!-- /view-news -->
+
+<div class="tabpanel" id="view-bpmn" role="tabpanel" aria-labelledby="tab-bpmn" hidden>
+ <div class="bwrap">
+  <div class="bcanvas">
+   <div class="bhead">
+    <h2>MIGRATION PROCESS (BPMN-STYLE)</h2>
+    <span class="hint" id="modehint">Select a step or gateway, or run a scenario to trace a path</span>
+   </div>
+   <div class="bscroll" tabindex="0" role="region" aria-label="Process diagram, scrolls sideways on small screens">
+    <svg class="bsvg" id="bpmn" viewBox="0 0 1260 700" role="group" aria-label="Post-quantum migration process: scope, discover, prioritise, plan, start-now work, priority migrations and completion, with readiness gateways"></svg>
+   </div>
+  </div>
+  <div class="brail">
+   <div class="bsec">
+    <div class="blab">Scenarios</div>
+    <div id="scen"></div>
+    <button class="clearbtn" id="clear" type="button">Clear selection</button>
+   </div>
+   <div class="bsec">
+    <div class="blab">How to read it</div>
+    <p class="bnote">Rounded boxes are tasks, diamonds are decisions, circles are start and end. Lanes show who does the work. Solid arrows are the normal flow, red arrows are the routes back when a gate fails, and dashed arrows are messages between the assessment and the Design Authority.</p>
+   </div>
+  </div>
+ </div>
+ <div class="detail" aria-live="polite">
+  <span class="d-code" id="d-code">Overview</span>
+  <h3 id="d-title">From scope to handover</h3>
+  <p id="d-desc">The work moves through seven phases, from scope and discovery to the 2035 completion path. Gateways include a living inventory, the start-now TLS path, and the 2031 priority list. Failed checks loop back through remediation and retest. Official UK years have not been replaced as of 4 December 2026.</p>
+  <div class="d-side">
+   <span class="d-code" id="d-side-label">Model reference</span>
+   <div class="chips" id="d-refs"><span class="chip">7 phases</span><span class="chip">7 readiness gates</span><span class="chip">Official years 2028 · 2031 · 2035</span></div>
+  </div>
+  <p class="d-note" id="d-note">Every not-ready outcome goes through the same loop: record, fix within the design, retest, re-check.</p>
+  <button type="button" class="dlink" id="d-link" hidden>Open full gate detail</button>
+ </div>
+</div><!-- /view-bpmn -->
+
+<div class="tabpanel" id="view-dep" role="tabpanel" aria-labelledby="tab-dep" hidden>
+ <div class="dbar">
+  <div>
+   <b>PQC DEPENDENCY MODEL</b>
+   <span class="dsub">Every branch is an AND gate: a layer needs all of its parts. Read it right to left: a living inventory, product support and procurement hold up TLS, PKI, signing, keys and the supply chain.
+   A box is scored by its weakest dependency and names it underneath.
+   <b class="inl">As-is</b> is the illustrative example estate; <b class="inl">to-be</b> is the position once the plan lands. Figures are not measurements.</span>
+  </div>
+  <div class="dlegend">
+   <span><span class="ochip int">INT</span> internal team</span>
+   <span><span class="ochip ext">EXT</span> supplier or managed service</span>
+   <span><span class="ochip shr">SHR</span> shared</span>
+   <span><i class="sw1"></i>&ge;93%</span>
+   <span><i class="sw2"></i>82–92%</span>
+   <span><i class="sw3"></i>70–81%</span>
+   <span><i class="sw4"></i>40–69%</span>
+   <span><i class="sw5"></i>&lt;40%</span>
+  </div>
+  <div class="dzoom">
+   <span class="dtop"><span id="dtoplab">Weakest link, as-is</span> <b id="dtop">&mdash;</b></span>
+   <button type="button" id="dmodeA" class="dmode" aria-pressed="true">As-is</button>
+   <button type="button" id="dmodeB" class="dmode" aria-pressed="false">To-be</button>
+   <button type="button" id="dzout" aria-label="Zoom out">&minus;</button>
+   <button type="button" id="dzin" aria-label="Zoom in">+</button>
+   <button type="button" id="dzfit">Fit width</button>
+  </div>
+ </div>
+ <p class="dfoot">Select any box for its detail, what it depends on and what depends on it, or hover to highlight its links.
+ Percentages are an illustrative way to show where the estate is held back, not a measurement.</p>
+ <div class="dwrap" id="dwrap" tabindex="0" role="region" aria-label="Dependency diagram, scrolls in both directions"><svg id="dsvg" role="group" aria-label="Dependency tree: PQC migration readiness depends on six layers, which depend on capabilities and shared foundations"></svg></div>
+</div><!-- /view-dep -->
+
+<div class="tabpanel" id="view-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+ <div class="cmphead">
+  <h2>Current vs target, layer by layer</h2>
+  <p>The as-found column is a made-up example estate, written the way findings read in a real report. The target column is what "done" looks like once the plan lands. Use the toggle to switch the estate map and dependency model between the two. You can also record your own assessment in the toolkit; it stays in this browser only.</p>
+  <div class="seg" role="group" aria-label="Estate state">
+   <button type="button" id="s-asis" aria-pressed="true">As-is</button>
+   <button type="button" id="s-tobe" aria-pressed="false">To-be</button>
+  </div>
+ </div>
+ <div id="statebody"></div>
+</div><!-- /view-state -->
+
+<div class="tabpanel" id="view-kit" role="tabpanel" aria-labelledby="tab-kit" hidden>
+ <div class="cmphead">
+  <h2>Assessment toolkit</h2>
+  <p>Templates, a browser-side self-assessment, and read-only discovery commands. Nothing here changes a system: every command lists, gets or reports. Run them with an account that has read rights only, agree it with the system owner first, and keep the output as evidence with the date and the account used. Assessment scores stay in this browser; nothing is sent anywhere.</p>
+ </div>
+ <div class="sec" id="assess-box">
+  <span class="lbl">Self-assessment in this browser</span>
+  <p class="kitnote">Set each item to gap, partial or meets target. The scores stay on this device (they are not sent anywhere) and are used by the printable report. Until you change an item, the page shows the illustrative example estate. You can also set a state from an item's detail view.</p>
+  <p class="modesum" id="assess-sum" aria-live="polite"></p>
+  <div id="assess-list"></div>
+  <p><button type="button" class="clearbtn" id="assess-reset">Reset to the illustrative example</button></p>
+ </div>
+ <div class="sec">
+  <span class="lbl">Downloads</span>
+  <div class="dlgrid">
+   <a class="dlcard" href="/downloads/crypto-inventory.csv" download><b>Cryptographic inventory</b><span>CSV template · one row per asset or service, with algorithms, data longevity, priority (start now, 2031 or 2035) and PQC support. Put no secret material in a shared copy</span><i>CSV</i></a>
+   <a class="dlcard" href="/downloads/crypto-bill-of-materials.template.json" download><b>CBOM-style inventory</b><span>JSON template for a cryptographic bill of materials: components, algorithms, longevity and priority. A practical template, not a copy of any other standard's schema</span><i>JSON</i></a>
+   <a class="dlcard" href="/downloads/findings-register.xlsx" download><b>Findings register</b><span>Excel workbook · one row per checklist item, with severity, state, owner and due-date columns, drop-down lists, a gates sheet and a sources sheet</span><i>XLSX</i></a>
+   <a class="dlcard" href="/downloads/findings-register.csv" download><b>Findings register</b><span>The same register as plain CSV for any tool or tracker</span><i>CSV</i></a>
+   <a class="dlcard" href="/downloads/assessment-report-template.docx" download><b>Assessment report template</b><span>Word document · executive summary, official planning years, readiness by layer, gate results, findings, plan and handover</span><i>DOCX</i></a>
+   <a class="dlcard" href="/report"><b>Printable report</b><span>The report as a web page, including any assessment you have recorded in this browser. Print it or save it as PDF</span><i>PAGE</i></a>
+   <a class="dlcard" href="/downloads/pqc-discovery-readonly.ps1" download><b>Discovery script</b><span>Read-only commands as PowerShell functions. Running the file only defines them; nothing runs until you call a function</span><i>PS1</i></a>
+  </div>
+ </div>
+ <div class="sec">
+  <span class="lbl">Read-only discovery commands</span>
+  <p class="kitnote">Replace values in angle brackets, such as &lt;dns-server&gt;, before running. Most commands need the module shown on the right (TLS, Az, or a local OpenSSH client). They are a starting point, not a complete scanner.</p>
+  <div id="kitcmds"></div>
+ </div>
+</div><!-- /view-kit -->
+
+<footer>
+<p>Framework references: NCSC timelines for migration to post-quantum cryptography, NCSC TLS guidance, NCSC statements of 1–3 December 2026, NIST FIPS 203–205, NIST IR 8547, Microsoft Learn (Azure and Windows TLS), CIS Controls. The model is vendor-neutral; Microsoft products are used as examples because they are common in UK public sector estates. Official UK planning years (2028, 1 January 2031, 2035) are quoted as published; start-now work is called out separately. Example findings, scores and gate thresholds are illustrative, not measurements of any estate. Last reviewed 4 December 2026. Codes S1–S%%NSRC%% refer to the Sources list below.</p>
+<details class="srcbox" id="sources" data-ga-keep>
+ <summary>Sources (%%NSRC%%)</summary>
+ <ol class="srclist">%%SOURCES%%</ol>
+</details>
+<p>Published by <a href="https://www.govassured.com/">GOV Assured</a> · Related: <a href="https://kms.govassured.com/">Key management lifecycle</a> · <a href="https://infra.govassured.com/">Infrastructure discovery</a> · <a href="https://devsecops.govassured.com/">DevSecOps operating model</a> · <a href="https://github.com/nusairi/govassure" target="_blank" rel="noopener noreferrer">GitHub (opens in a new tab)</a> · <a href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer">LinkedIn (opens in a new tab)</a></p>
+<p class="disc">This is not a government website and is not affiliated with or endorsed by NCSC, the Cabinet Office or any UK government department.</p>
+</footer>
+</main>
+
+<div class="back" id="back" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+ <div class="modal" id="modal">
+  <div class="mhead">
+   <button class="close" id="close" type="button" aria-label="Close">&times;</button>
+   <span class="k" id="mkind"></span>
+   <h2 id="mtitle"></h2>
+   <span class="s" id="msub"></span>
+  </div>
+  <div class="mbody">
+   <div><h3>What it is</h3><p id="mpurpose"></p></div>
+   <div><h3 id="mchkh">What to check</h3><ul class="chk" id="mchk"></ul></div>
+   <div><h3>Evidence to collect</h3><ul id="mev"></ul></div>
+   <div><h3>Common gaps</h3><ul class="gapl" id="mgap"></ul></div>
+   <div><h3>Remediation</h3><ul id="mfix"></ul></div>
+   <div id="mstate" class="mstate">
+    <div class="asbox"><h3>As found <small>(illustrative example)</small></h3><span id="mas-st"></span><p id="mas-f"></p></div>
+    <div class="tbbox"><h3>Target state</h3><span class="stb st-ok">Target</span><p id="mtb"></p></div>
+    <div id="m-assess" class="massess" hidden>
+     <h3>Set this item in my assessment</h3>
+     <p>Stored in this browser only.</p>
+     <div class="seg" role="group" aria-label="My assessment of this item">
+      <button type="button" id="a-gap" aria-pressed="false">Gap</button>
+      <button type="button" id="a-partial" aria-pressed="false">Partial</button>
+      <button type="button" id="a-ok" aria-pressed="false">Meets target</button>
+      <button type="button" id="a-clear" aria-pressed="false">Use the example</button>
+     </div>
+    </div>
+    <button type="button" class="dlink" id="mgate" hidden></button>
+   </div>
+   <div id="mthwrap" hidden><h3>Thresholds — what this gate actually does</h3><table class="th"><tbody id="mth"></tbody></table></div>
+   <div class="riskbox" id="mriskbox">
+    <div class="rh"><span class="sevchip" id="msev"></span><h3 class="m0">Risk if not implemented</h3></div>
+    <p id="mrisk"></p>
+   </div>
+   <div><h3>Discovery commands (read-only)</h3><div id="mps"></div></div>
+   <div><h3>References</h3><div class="refs" id="mrefs"></div></div>
+  </div>
+ </div>
+</div>
+
+<div class="back" id="dback" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+ <div class="modal">
+  <div class="mhead">
+   <button class="close" id="dm-close" type="button" aria-label="Close">&times;</button>
+   <div class="dmrow"><h2 id="dm-title"></h2><span class="dmpct" id="dm-pct"></span></div>
+   <span class="s"><span class="dmgate" id="dm-gate"></span> <span class="dmstate" id="dm-state"></span></span>
+  </div>
+  <div class="mbody">
+   <div><h3>What it is</h3><p id="dm-desc"></p></div>
+   <div><h3>Where it is held back</h3><p id="dm-weak"></p></div>
+   <div><h3>How it connects</h3><p id="dm-note"></p></div>
+   <div><h3>Key risk indicators &mdash; risk is rising</h3><div class="indic" id="dm-kri"></div></div>
+   <div><h3>Key control indicators &mdash; the control is operating</h3><div class="indic" id="dm-kci"></div></div>
+   <div><h3>Depends on</h3><div class="depwrap" id="dm-deps"></div></div>
+   <div><h3>Needed by</h3><div class="depwrap" id="dm-users"></div></div>
+   <div><h3>References</h3><div class="refs" id="dm-refs"></div></div>
+  </div>
+ </div>
+</div>
+
+<script src="/pqc-src.js?v=%%V:pqc-src.js%%"></script>
+<script src="/pqc-data.js?v=%%V:pqc-data.js%%"></script>
+<script src="/pqc.js?v=%%V:pqc.js%%"></script>
+<script src="/pqc-bpmn.js?v=%%V:pqc-bpmn.js%%"></script>
+<script src="/pqc-dep.js?v=%%V:pqc-dep.js%%"></script>
+</body>
+</html>
