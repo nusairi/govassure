@@ -38,6 +38,7 @@ body.state .cell.item[data-st="ok"]{background:#103a1c;border-color:#5cc06a;bord
 /* modal additions */
 .mbody ul.gapl li::marker{color:#e0605c}
 .mstate{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mstate[hidden]{display:none}
 .mstate .asbox,.mstate .tbbox{border:1px solid rgba(240,201,135,.32);border-radius:6px;padding:8px 10px;background:#0b2318}
 .mstate h3 small{font-weight:400;font-size:10.5px;color:#c0b6a0;text-transform:none;letter-spacing:0}
 .mstate p{margin:6px 0 0}

@@ -38,7 +38,7 @@ function Get-PqcTlsgroups {
   #>
   [CmdletBinding()]
   param()
-  Get-TlsEccCurve | Select-Object Name, Tls12, Tls13
+  Get-TlsEccCurve
 }
 
 function Get-PqcAzmintls {
@@ -61,13 +61,13 @@ function Get-PqcAzfront {
   .SYNOPSIS
     Front Door profiles and custom domains (Transport)
   .NOTES
-    Module: Az.FrontDoor
+    Module: Az.Cdn
     Use this as a starting list of profiles, then inspect each custom domain's TLS and key-exchange policy in the portal or with the cmdlets for your module version. The client-to-Front Door hop is separate from the origin hop. Read-only.
     Reference: https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy
   #>
   [CmdletBinding()]
   param([Parameter(Mandatory)][string]$ResourceGroupName)
-  Get-AzFrontDoorProfile -ResourceGroupName $ResourceGroupName |
+  Get-AzFrontDoorCdnProfile -ResourceGroupName $ResourceGroupName |
     Select-Object Name, ResourceGroupName, Location
 }
 
