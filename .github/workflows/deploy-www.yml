@@ -1,0 +1,57 @@
+name: Deploy www (manual)
+
+# Deploys www.govassured.com to its Azure Static Web App.
+#
+# NOT ACTIVE YET. It only runs when started by hand (workflow_dispatch) and
+# needs both of these before it can deploy anything:
+#   1. a GitHub environment named "production" with required reviewers, and
+#   2. the secret AZURE_STATIC_WEB_APPS_API_TOKEN_WWW on that environment
+#      (the SWA deployment token).
+# Without the secret the deploy step fails and nothing changes.
+#
+# Follow-up: replace the deployment token with OIDC (azure/login with a
+# federated credential) once the Azure side is set up.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "deploy" to confirm a production deploy'
+        required: true
+
+# Jobs below set their own permissions. The workflow token starts with none.
+permissions: {}
+
+concurrency:
+  group: deploy-www
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy www
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'deploy'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the deploy folder
+        shell: bash
+        run: bash scripts/build.sh "$GITHUB_WORKSPACE/_deploy"
+
+      # The SWA action runs in a container that only sees the workspace, so the
+      # deploy folder is built inside it.
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WWW }}
+          action: upload
+          app_location: _deploy/app
+          api_location: _deploy/api
+          skip_app_build: true
+          skip_api_build: true
