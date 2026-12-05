@@ -145,6 +145,24 @@
       "url": "https://framework.govassured.com"
     },
     {
+      "id": "infra",
+      "name": "Infrastructure Assessment",
+      "description": "A vendor-neutral reference model for discovering and assessing an infrastructure estate: identity, servers, networking, virtualisation, Microsoft 365 and monitoring, with readiness gates and read-only discovery commands.",
+      "category": "cyberassure",
+      "language": "HTML",
+      "repo": "govassure",
+      "url": "https://infra.govassured.com"
+    },
+    {
+      "id": "threatmodel",
+      "name": "Threat Modelling Lifecycle",
+      "description": "A community teaching lifecycle for current threat modelling practice: ten stages, a 2024–2026 what’s-new briefing, a worked example, and links to NCSC, NIST and OWASP. Not official guidance.",
+      "category": "cyberassure",
+      "language": "HTML",
+      "repo": "govassure",
+      "url": "https://threatmodel.govassured.com"
+    },
+    {
       "id": "theresilient",
       "name": "The Resilient",
       "description": "Landing page for a curated hub of free resilience, cyber security, and assurance tools for UK businesses, with a UK cyber threat dashboard and a ransomware and breach tracker.",

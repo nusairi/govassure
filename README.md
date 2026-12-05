@@ -6,6 +6,12 @@ The mark in `public/logo.jpg` is the official logo: a gold crown and serif wordm
 
 This repository is the website. The tools it lists are hosted on their own subdomains. Their source code is being moved into `apps/<name>/`, one app at a time; it is never published on `www`.
 
+## Licence
+
+The code in this repository is released under the [MIT Licence](LICENSE), as are the apps under `apps/<name>/` unless an app's own folder says otherwise. Bundled fonts keep their own licences (for example the OFL files in `apps/osi/`).
+
+Site text and data are published under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) unless stated otherwise. GOV.UK and Treasury data files are reused under OGL v3.0, and Parliament data under the Open Parliament Licence v3.0. Framework content referenced by the tools (for example NCSC, NIST and CIS material) remains the property of its publishers.
+
 ## Contact address
 
 `contact@govassured.com` in the contact section is a **placeholder**. Confirm the address before the site goes live.
