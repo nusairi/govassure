@@ -14,6 +14,6 @@ Source files: `src/data/*.js` (model data, concatenated to `src/pqc-data.js`), `
 The primary framing is act now / accelerate. Published official years (2028, 1 January 2031, 2035) are shown as outer limits that predate the 2 December 2026 advisory and are under review; the site does not invent earlier official deadlines. A weeks/months community planning horizon is clearly labelled as GOV Assured suggested guidance, not an official deadline.
 
 
-Tabs in this branch, in order: **Intro** (default landing: Why, What, When, first actions, and three self-hosted GIFs with static fallbacks), **Crypto estate**, **Latest guidance** (last reviewed 7 December 2026), **Migration lifecycle** (nine stages plus the existing process diagram; `#process` still opens this tab), **Risks and dependencies**, **Current vs target**, and **Toolkit**. GIFs are generated with `python3 tools/make-intro-gifs.py`.
+Tabs in this branch, in order: **Intro** (default landing: Why, What, When, first actions, and three self-hosted GIFs with static fallbacks), **Crypto estate**, **Latest guidance** (last reviewed 7 December 2026), **Migration lifecycle** (nine stages plus the existing process diagram; `#process` still opens this tab), **Risks and dependencies**, **Current vs target**, and **Toolkit**. The GIFs and static PNG fallbacks live in `src/intro-*.gif` and `src/intro-*.png`.
 
 Proposed public host, only after an explicit yes: `pqc.govassured.com`, same shared static-sites container pattern, `SITE=pqc`.
