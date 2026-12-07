@@ -1,0 +1,104 @@
+{
+  "reviewed": "2026-12-07",
+  "reviewed_label": "Last reviewed 7 December 2026",
+  "items": [
+    {
+      "date": "2026-12-04",
+      "source": "Google",
+      "headline": "Google Cloud sets out practical steps after the 2 December guidance",
+      "summary": "Hybrid PQC, cryptographic inventories and protecting data in transit are the first moves it highlights for enterprises.",
+      "url": "https://cloud.google.com/blog/products/identity-security/moving-to-post-quantum-cryptography-how-enterprises-can-prepare-now"
+    },
+    {
+      "date": "2026-12-04",
+      "source": "ANSSI",
+      "headline": "ANSSI urges a hybrid post-quantum migration for sensitive systems by 2030",
+      "summary": "France's cyber authority says recent AI-related cryptanalysis has no immediate practical impact, and calls for hybrid use and crypto-agility.",
+      "url": "https://cyber.gouv.fr/actualites/avis-de-lanssi-sur-avancees-permises-par-lia-et-leur-impact-sur-la-cryptographie/"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "Cloudflare",
+      "headline": "Cloudflare brings its plan to be fully post-quantum forward to 2027",
+      "summary": "The previous public target was 2029. The new date follows the US joint statement and work already under way on TLS.",
+      "url": "https://blog.cloudflare.com/project-quantum-leap/"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "NIST",
+      "headline": "NIST will release a tighter deprecation timeline and remains confident in its PQC standards",
+      "summary": "Organisations are told to accelerate the transition. The tighter official dates had not been published when this list was reviewed.",
+      "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "BSI",
+      "headline": "Germany's BSI advises a swift, consistent move to quantum-safe cryptography",
+      "summary": "It says there is no immediate, widespread threat to current standard methods, but inventories, risk assessment and migration should start now.",
+      "url": "https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261203_Umstieg_quantensichere_Kryptografie.html"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "ENISA",
+      "headline": "ENISA ACM v3 recommends hybrid post-quantum cryptography for long-lived confidentiality",
+      "summary": "The EU certification guidance on agreed cryptographic mechanisms was published on 3 December 2026.",
+      "url": "https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography_en"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "ASD",
+      "headline": "Australia's ASD: start the transition now and stay ready to change",
+      "summary": "Begin with critical systems, long-lived or highly sensitive data, and equipment that is hard to update, and keep an inventory.",
+      "url": "https://www.cyber.gov.au/blog/acting-now-on-post-quantum-cryptography"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "NCSC",
+      "headline": "NCSC: cryptographic agility is part of a post-quantum migration",
+      "summary": "The 3 December note explains why systems need a way to change algorithms as guidance and products move on.",
+      "url": "https://www.ncsc.gov.uk/blogs/cryptographic-agility-part-of-your-pqc-migration"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "NSA",
+      "headline": "NSA advises an immediate acceleration to post-quantum cryptography",
+      "summary": "Official wording says recent discoveries impact the security of some cryptographic systems currently in use, and singles out firmware and hardware roots of trust.",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "CISA",
+      "headline": "CISA, NSA and ONCD: no immediate widespread threat, but still accelerate",
+      "summary": "The joint US statement says recent advances are not an immediate and widespread threat, and still calls for digital infrastructure to be upgraded promptly.",
+      "url": "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "Industry",
+      "headline": "Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle back an accelerated move to NIST PQC",
+      "summary": "A joint industry statement supports US government guidance to adopt the NIST post-quantum standards as soon as possible.",
+      "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "AWS",
+      "headline": "AWS is accelerating post-quantum cryptography on its API endpoints and services",
+      "summary": "Amazon says a significant majority of API endpoints already support PQC and that it is speeding up the rest of the migration.",
+      "url": "https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "NCSC",
+      "headline": "NCSC advises urgent action in line with its published UK migration timelines",
+      "summary": "It points to recommended TLS profiles that can be adopted now, and to completing the highest-priority activities by 1 January 2031, a published year that predates the US advisory and is under review.",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography"
+    },
+    {
+      "date": "2026-12-01",
+      "source": "NCSC",
+      "headline": "NCSC: recent published theoretical research is not a practical threat to ML-KEM and ML-DSA",
+      "summary": "The 1 December statement is about the published research, not a detailed account of the unpublished disclosures announced the next day.",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research"
+    }
+  ]
+}

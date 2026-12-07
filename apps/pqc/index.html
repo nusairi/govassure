@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Post-Quantum Cryptography Discovery &amp; Assessment — reference model | GOV Assured</title>
-<meta name="description" content="A vendor-neutral reference model for discovering and assessing cryptography across an estate, planning an accelerated post-quantum migration, and recording evidence — with act-now work first, a dated view of the latest guidance, and published official years shown as outer limits under review.">
+<meta name="description" content="A plain-English starting point and a practitioner reference model for discovering cryptography across an estate, planning an accelerated post-quantum migration, and recording evidence — with act-now work first, and published official years shown as outer limits under review.">
 <meta name="author" content="GOV Assured">
 <link rel="canonical" href="https://pqc.govassured.com/">
 <meta name="theme-color" content="#021c17">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/ga-brand.css?v=bd173bf450" id="ga-brand">
 <link rel="stylesheet" href="/ga-theme.css?v=d0331a7aa7" id="ga-theme">
 <link rel="stylesheet" href="/ga-app.css?v=d0e1d11c1b" id="ga-app">
-<link rel="stylesheet" href="/pqc.css?v=6d042afa52">
+<link rel="stylesheet" href="/pqc.css?v=3bb77ba437">
 </head>
 <body><header><div class="ga-brandbar"><a class="ga-brandbar__home" href="https://www.govassured.com/"><img src="/ga-logo.png" width="95" height="30" alt="GOV Assured home"></a></div></header>
 <main class="wrap" id="main">
@@ -34,22 +34,251 @@
         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
    </svg>GOV Assured on LinkedIn</a>
-  <div class="meta">v1.1 &nbsp;|&nbsp; December 2026<br>
+  <div class="meta">v1.2 &nbsp;|&nbsp; December 2026<br>
   Discover now · Prioritise · Plan now · Act now · Accelerate · Complete remaining<br>
   pqc.govassured.com</div>
  </div>
 </div>
 
 <div class="tabs" role="tablist" aria-label="Views">
- <button class="tab" type="button" role="tab" id="tab-model" aria-controls="view-model" aria-selected="true">Crypto estate</button>
+ <button class="tab" type="button" role="tab" id="tab-intro" aria-controls="view-intro" aria-selected="true">Intro</button>
+ <button class="tab" type="button" role="tab" id="tab-model" aria-controls="view-model" aria-selected="false" tabindex="-1">Crypto estate</button>
  <button class="tab" type="button" role="tab" id="tab-news" aria-controls="view-news" aria-selected="false" tabindex="-1">Latest guidance</button>
- <button class="tab" type="button" role="tab" id="tab-bpmn" aria-controls="view-bpmn" aria-selected="false" tabindex="-1">Migration process</button>
- <button class="tab" type="button" role="tab" id="tab-dep" aria-controls="view-dep" aria-selected="false" tabindex="-1">Risk and dependencies</button>
+ <button class="tab" type="button" role="tab" id="tab-life" aria-controls="view-life" aria-selected="false" tabindex="-1">Migration lifecycle</button>
+ <button class="tab" type="button" role="tab" id="tab-dep" aria-controls="view-dep" aria-selected="false" tabindex="-1">Risks and dependencies</button>
  <button class="tab" type="button" role="tab" id="tab-state" aria-controls="view-state" aria-selected="false" tabindex="-1">Current vs target</button>
- <button class="tab" type="button" role="tab" id="tab-kit" aria-controls="view-kit" aria-selected="false" tabindex="-1">Assessment toolkit</button>
+ <button class="tab" type="button" role="tab" id="tab-kit" aria-controls="view-kit" aria-selected="false" tabindex="-1">Toolkit</button>
 </div>
 
-<div class="tabpanel" id="view-model" role="tabpanel" aria-labelledby="tab-model">
+
+<div class="tabpanel" id="view-intro" role="tabpanel" aria-labelledby="tab-intro">
+<div class="intro-layout">
+ <div class="intro-main">
+ <p class="intro-lede">Some of the maths that protects websites, signed software and private messages will not stay safe forever. You do not need to be a cryptographer to start the work. This page explains why it matters, what is changing, and when to act — in plain English.</p>
+
+ <section class="intro-sec" id="intro-why" aria-labelledby="why-h">
+  <h2 id="why-h">Why this matters</h2>
+  <p>A future quantum computer could break the public-key methods (such as RSA and elliptic-curve cryptography) that most organisations use to agree keys and to sign things. Attackers do not have to wait. They can copy encrypted traffic today and try to open it later. If that data must stay secret for years — medical records, legal files, long-term design secrets — the risk has already started. Official statements in early December 2026 also said recent discoveries impact the security of some cryptographic systems currently in use. They have not named the algorithms. The practical message is the same: do not treat this as a problem you can leave for later.</p>
+  <figure class="intro-fig">
+   <svg class="intro-svg" viewBox="0 0 960 260" role="img" aria-labelledby="intro-hn-title" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <title id="intro-hn-title">Harvest now, decrypt later: encrypted traffic is recorded today and can be opened years later by a quantum-capable adversary.</title>
+  <defs>
+    <g id="introHnLock">
+      <path d="M-7,-2 v-6 a7,7 0 0 1 14,0 v6" fill="none" stroke="#e2c35a" stroke-width="2.6"/>
+      <rect x="-10" y="-2" width="20" height="15" rx="3" fill="#C9A227"/>
+    </g>
+    <g id="introHnPacket">
+      <rect x="-24" y="-17" width="48" height="34" rx="6" fill="#1F5C45" stroke="#e2c35a" stroke-width="1.5"/>
+      <use href="#introHnLock" transform="translate(0,-3) scale(.8)"/>
+    </g>
+  </defs>
+  <text x="20" y="22" fill="#86998e" font-size="15" letter-spacing="1.5">TODAY</text>
+  <rect x="16" y="40" width="108" height="56" rx="10" fill="#11291f" stroke="#2e7d5f"/>
+  <text x="70" y="74" text-anchor="middle" fill="#eef3ef" font-size="17">Sender</text>
+  <rect x="336" y="40" width="108" height="56" rx="10" fill="#11291f" stroke="#2e7d5f"/>
+  <text x="390" y="74" text-anchor="middle" fill="#eef3ef" font-size="17">Recipient</text>
+  <line x1="124" y1="68" x2="336" y2="68" stroke="#2e7d5f" stroke-width="2"/>
+  <g class="hn-pkt"><use href="#introHnPacket" x="160" y="68"/></g>
+  <g class="hn-tap"><line x1="230" y1="78" x2="230" y2="160" stroke="#d98a6a" stroke-width="1.6" stroke-dasharray="4 5"/><circle cx="230" cy="68" r="4" fill="#d98a6a"/></g>
+  <g>
+    <path d="M172,170 v52 a58,13 0 0 0 116,0 v-52" fill="#132b21" stroke="#d98a6a" stroke-opacity=".7"/>
+    <ellipse cx="230" cy="170" rx="58" ry="13" fill="#173327" stroke="#d98a6a" stroke-opacity=".7"/>
+    <text x="300" y="214" fill="#b4c4bb" font-size="15">Recorded</text>
+    <text x="300" y="233" fill="#b4c4bb" font-size="15">and stored</text>
+  </g>
+  <g class="hn-copy"><use href="#introHnPacket" x="230" y="68"/></g>
+  <g class="hn-years">
+    <text x="560" y="104" text-anchor="middle" fill="#b4c4bb" font-size="17">Years pass</text>
+    <line x1="478" y1="126" x2="640" y2="126" stroke="#6a8a7a" stroke-width="4" stroke-linecap="round"/>
+    <rect class="hn-fill" x="478" y="124" width="162" height="4" rx="2" fill="#C9A227"/>
+    <path d="M642,118 l12,8 l-12,8" fill="none" stroke="#C9A227" stroke-width="2.4" stroke-linejoin="round"/>
+  </g>
+  <text x="680" y="22" fill="#86998e" font-size="15" letter-spacing="1.5">LATER</text>
+  <rect x="676" y="40" width="270" height="200" rx="14" fill="#11291f" stroke="#d98a6a" stroke-opacity=".55"/>
+  <text x="811" y="68" text-anchor="middle" fill="#eef3ef" font-size="16">Quantum-capable adversary</text>
+  <g class="hn-rec">
+    <rect x="702" y="88" width="218" height="128" rx="10" fill="#0b1f18" stroke="#24493a"/>
+    <g transform="translate(744,152) scale(1.9)"><g class="hn-shk"><path d="M-7,-2 v-6 a7,7 0 0 1 14,0 v6" fill="none" stroke="#e2c35a" stroke-width="2.6"/></g><rect x="-10" y="-2" width="20" height="15" rx="3" fill="#C9A227"/></g>
+    <g class="hn-cipher" fill="#3f5c50">
+      <rect x="786" y="114" width="112" height="9" rx="3"/>
+      <rect x="786" y="134" width="96" height="9" rx="3"/>
+      <rect x="786" y="154" width="108" height="9" rx="3"/>
+      <rect x="786" y="174" width="80" height="9" rx="3"/>
+    </g>
+    <g class="hn-plain">
+      <g fill="#e2c35a">
+        <rect x="786" y="114" width="112" height="9" rx="3"/>
+        <rect x="786" y="134" width="96" height="9" rx="3"/>
+        <rect x="786" y="154" width="108" height="9" rx="3"/>
+        <rect x="786" y="174" width="80" height="9" rx="3"/>
+      </g>
+      <text x="842" y="204" text-anchor="middle" fill="#e2c35a" font-size="14">Readable</text>
+    </g>
+  </g>
+</svg>
+   <ol class="beats" aria-hidden="true">
+    <li class="hn-b1">Encrypted traffic is sent today</li>
+    <li class="hn-b2">A copy is recorded and stored</li>
+    <li class="hn-b3">Years later, a quantum-capable adversary can open it</li>
+   </ol>
+   <figcaption>Harvest now, decrypt later: a copy taken today can outlive the protection that was on it.</figcaption>
+  </figure>
+ </section>
+
+ <section class="intro-sec" id="intro-what" aria-labelledby="what-h">
+  <h2 id="what-h">What is changing</h2>
+  <p>The fix is post-quantum cryptography: new standard methods designed to stay strong even if a large quantum computer arrives. For agreeing keys, the main published standard is ML-KEM. For signatures, the main published standards are ML-DSA and SLH-DSA. Everyday secret-key encryption such as AES, and everyday hashes such as SHA-256, are not the main problem, provided the keys are long enough. Many systems will move in two steps: first a hybrid path that uses a current method and a new one together, then a later step that no longer depends on the old public-key method alone.</p>
+  <figure class="intro-fig">
+   <svg class="intro-svg" viewBox="0 0 960 260" role="img" aria-labelledby="intro-lk-title" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <title id="intro-lk-title">Swapping a classical public-key lock for a TLS 1.3 hybrid path that uses a current method and a post-quantum method together.</title>
+  <defs>
+    <g id="introLkBody">
+      <path d="M-11,-4 v-10 a11,11 0 0 1 22,0 v10" fill="none" stroke="#e2c35a" stroke-width="3.2"/>
+      <rect x="-16" y="-4" width="32" height="24" rx="5" fill="#C9A227"/>
+    </g>
+  </defs>
+  <text x="20" y="22" fill="#86998e" font-size="15" letter-spacing="1.5">CLASSICAL</text>
+  <text x="700" y="22" fill="#86998e" font-size="15" letter-spacing="1.5">HYBRID</text>
+  <g class="lk-old">
+    <rect x="40" y="48" width="200" height="150" rx="14" fill="#11291f" stroke="#2e7d5f"/>
+    <g transform="translate(140,118) scale(2.2)"><use href="#introLkBody"/></g>
+    <text x="140" y="178" text-anchor="middle" fill="#eef3ef" font-size="16">RSA / elliptic-curve</text>
+  </g>
+  <g class="lk-plus">
+    <text x="300" y="128" text-anchor="middle" fill="#e2c35a" font-size="36">+</text>
+  </g>
+  <g class="lk-new">
+    <rect x="360" y="48" width="200" height="150" rx="14" fill="#11291f" stroke="#e2c35a"/>
+    <g transform="translate(460,118) scale(2.2)">
+      <path d="M-11,-4 v-10 a11,11 0 0 1 22,0 v10" fill="none" stroke="#8fdcb0" stroke-width="3.2"/>
+      <rect x="-16" y="-4" width="32" height="24" rx="5" fill="#2e7d5f" stroke="#8fdcb0" stroke-width="1"/>
+    </g>
+    <text x="460" y="178" text-anchor="middle" fill="#eef3ef" font-size="16">Post-quantum</text>
+  </g>
+  <g class="lk-join">
+    <path d="M80,214 C140,232 200,232 260,214" fill="none" stroke="#C9A227" stroke-width="2.2"/>
+    <path d="M380,214 C440,232 500,232 560,214" fill="none" stroke="#C9A227" stroke-width="2.2"/>
+    <rect x="620" y="70" width="310" height="126" rx="14" fill="#163a30" stroke="#C9A227"/>
+    <text x="775" y="118" text-anchor="middle" fill="#f0c987" font-size="18">TLS 1.3 hybrid key exchange</text>
+    <text x="775" y="148" text-anchor="middle" fill="#b4c4bb" font-size="15">Both methods are used together</text>
+    <text x="775" y="172" text-anchor="middle" fill="#b4c4bb" font-size="15">so both would have to be broken</text>
+  </g>
+</svg>
+   <ol class="beats" aria-hidden="true">
+    <li class="lk-b1">Today's public-key lock is still in use</li>
+    <li class="lk-b2">A post-quantum lock is added beside it</li>
+    <li class="lk-b3">TLS 1.3 hybrid uses both together</li>
+   </ol>
+   <figcaption>You are changing the lock, not abandoning the idea of a lock. Use published standards, not a home-made design.</figcaption>
+  </figure>
+ </section>
+
+ <section class="intro-sec" id="intro-when" aria-labelledby="when-h">
+  <h2 id="when-h">When to act</h2>
+  <p>Act now, and accelerate. Official UK years of 2028, 1 January 2031 and 2035, and the similar published US years, are <strong>outer limits that predate the 2 December 2026 advisories and are under review</strong>. They are not comfortable targets. Official bodies have promised a tighter deprecation timeline; it had not been published when this page was last reviewed on 7 December 2026. This site does not invent official deadlines.</p>
+  <p><strong>GOV Assured suggested planning horizon</strong> — this is community guidance, not an official deadline: finish a first inventory in <strong>weeks</strong>; turn on TLS 1.3 hybrid protection and move priority systems in <strong>months</strong>; put firmware signatures and hardware roots of trust first, because they are often hard or impossible to change after you buy the device. The dated official note is on the <a href="#guidance">Latest guidance</a> tab.</p>
+  <figure class="intro-fig">
+   <svg class="intro-svg" viewBox="0 0 960 230" role="img" aria-labelledby="intro-jy-title" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <title id="intro-jy-title">The nine-stage migration journey, with setting goals, discovery, prioritisation and TLS deployment highlighted as work to start now.</title>
+  <text x="20" y="28" fill="#86998e" font-size="15" letter-spacing="1.5">START NOW</text>
+  <path d="M40,110 L148,110 L256,110 L364,110 L472,110 L580,110 L688,110 L796,110 L904,110" fill="none" stroke="#24493a" stroke-width="4" stroke-linecap="round"/>
+  <path class="jy-progress" d="M40,110 L148,110 L256,110 L364,110 L472,110 L580,110 L688,110 L796,110 L904,110" fill="none" stroke="#C9A227" stroke-width="4" stroke-linecap="round"/>
+  <g class="jy-node jy-now" transform="translate(40,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">1</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Goals</text>
+  </g>
+  <g class="jy-node jy-now" transform="translate(148,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">2</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Discover</text>
+  </g>
+  <g class="jy-node jy-now" transform="translate(256,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">3</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Prioritise</text>
+  </g>
+  <g class="jy-node" transform="translate(364,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">4</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Design</text>
+  </g>
+  <g class="jy-node" transform="translate(472,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">5</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Build</text>
+  </g>
+  <g class="jy-node" transform="translate(580,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">6</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Test</text>
+  </g>
+  <g class="jy-node jy-now" transform="translate(688,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">7</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Deploy</text>
+  </g>
+  <g class="jy-node" transform="translate(796,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">8</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Monitor</text>
+  </g>
+  <g class="jy-node" transform="translate(904,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">9</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Retire</text>
+  </g>
+  <circle class="jy-marker" cx="40" cy="110" r="7" fill="#f0c987" stroke="#021c17" stroke-width="2"/>
+</svg>
+   <ol class="beats" aria-hidden="true">
+    <li class="jy-b1">Inventory in weeks</li>
+    <li class="jy-b2">TLS 1.3 hybrid and priority systems in months</li>
+    <li class="jy-b3">Firmware and roots of trust first</li>
+   </ol>
+   <figcaption>The journey has stages, but the first ones belong in weeks and months, not years. Open the <a href="#lifecycle">Migration lifecycle</a> tab for the full guide.</figcaption>
+  </figure>
+ </section>
+
+ <aside class="firstbox" id="first-steps">
+  <h2>What should I do first</h2>
+  <ol>
+   <li>Name someone who owns this work, and put it on the risk register this week.</li>
+   <li>Start a first inventory of where public-key cryptography is used — especially internet-facing services, certificates, and anything that signs firmware. Use the <a href="#estate">Crypto estate</a> map and the <a href="#toolkit">Toolkit</a>.</li>
+   <li>Turn on TLS 1.3 with the recommended hybrid post-quantum key exchange wherever your platform already supports it. That is work you can do now.</li>
+   <li>List firmware signatures and hardware roots of trust that cannot be changed easily, and raise them with suppliers.</li>
+   <li>Read the <a href="#lifecycle">Migration lifecycle</a> and pick the first wave of systems. Record what you find in the toolkit so you can show the work later.</li>
+  </ol>
+ </aside>
+
+ <nav class="intro-sec" aria-label="Where to go next">
+  <h2>Where to go next</h2>
+  <ul class="intro-next">
+   <li><a href="#estate">Crypto estate map</a></li>
+   <li><a href="#guidance">Latest official guidance</a></li>
+   <li><a href="#lifecycle">Nine-stage migration lifecycle</a></li>
+   <li><a href="#dependency">Risks and dependencies</a></li>
+   <li><a href="#current-vs-target">Current versus target</a></li>
+   <li><a href="#toolkit">Assessment toolkit</a></li>
+  </ul>
+  <p class="intro-note">A short public video that walks through why this work cannot wait is available on YouTube (<a href="https://www.youtube.com/watch?v=rTM95-gZtOs" target="_blank" rel="noopener noreferrer">opens in a new tab</a>). It is a third-party briefing, not official guidance. If anything in it conflicts with NCSC, NIST or other official sources, follow the official source.</p>
+ </nav>
+ </div>
+ <aside class="intro-news" id="pqc-news" aria-labelledby="pqc-news-h">
+<div class="pn-panel"><div class="pn-head"><h2 class="pn-h" id="pqc-news-h"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Latest PQC news</h2><span class="pn-src">Official and industry</span></div><div class="pn-body"><a class="pn-row" href="https://cloud.google.com/blog/products/identity-security/moving-to-post-quantum-cryptography-how-enterprises-can-prepare-now" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">Google Cloud sets out practical steps after the 2 December guidance</span><span class="pn-pill">Google</span></div><div class="pn-r-meta">4 Dec 2026</div><p class="pn-r-desc">Hybrid PQC, cryptographic inventories and protecting data in transit are the first moves it highlights for enterprises.</p></a><a class="pn-row" href="https://cyber.gouv.fr/actualites/avis-de-lanssi-sur-avancees-permises-par-lia-et-leur-impact-sur-la-cryptographie/" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">ANSSI urges a hybrid post-quantum migration for sensitive systems by 2030</span><span class="pn-pill">ANSSI</span></div><div class="pn-r-meta">4 Dec 2026</div><p class="pn-r-desc">France&#x27;s cyber authority says recent AI-related cryptanalysis has no immediate practical impact, and calls for hybrid use and crypto-agility.</p></a><a class="pn-row" href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">Cloudflare brings its plan to be fully post-quantum forward to 2027</span><span class="pn-pill">Cloudflare</span></div><div class="pn-r-meta">3 Dec 2026</div><p class="pn-r-desc">The previous public target was 2029. The new date follows the US joint statement and work already under way on TLS.</p></a><a class="pn-row" href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">NIST will release a tighter deprecation timeline and remains confident in its PQC standards</span><span class="pn-pill">NIST</span></div><div class="pn-r-meta">3 Dec 2026</div><p class="pn-r-desc">Organisations are told to accelerate the transition. The tighter official dates had not been published when this list was reviewed.</p></a><details class="pn-more"><summary>▸ View all news (14)</summary><a class="pn-row" href="https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261203_Umstieg_quantensichere_Kryptografie.html" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">Germany&#x27;s BSI advises a swift, consistent move to quantum-safe cryptography</span><span class="pn-pill">BSI</span></div><div class="pn-r-meta">3 Dec 2026</div><p class="pn-r-desc">It says there is no immediate, widespread threat to current standard methods, but inventories, risk assessment and migration should start now.</p></a><a class="pn-row" href="https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography_en" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">ENISA ACM v3 recommends hybrid post-quantum cryptography for long-lived confidentiality</span><span class="pn-pill">ENISA</span></div><div class="pn-r-meta">3 Dec 2026</div><p class="pn-r-desc">The EU certification guidance on agreed cryptographic mechanisms was published on 3 December 2026.</p></a><a class="pn-row" href="https://www.cyber.gov.au/blog/acting-now-on-post-quantum-cryptography" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">Australia&#x27;s ASD: start the transition now and stay ready to change</span><span class="pn-pill">ASD</span></div><div class="pn-r-meta">3 Dec 2026</div><p class="pn-r-desc">Begin with critical systems, long-lived or highly sensitive data, and equipment that is hard to update, and keep an inventory.</p></a><a class="pn-row" href="https://www.ncsc.gov.uk/blogs/cryptographic-agility-part-of-your-pqc-migration" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">NCSC: cryptographic agility is part of a post-quantum migration</span><span class="pn-pill">NCSC</span></div><div class="pn-r-meta">3 Dec 2026</div><p class="pn-r-desc">The 3 December note explains why systems need a way to change algorithms as guidance and products move on.</p></a><a class="pn-row" href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">NSA advises an immediate acceleration to post-quantum cryptography</span><span class="pn-pill">NSA</span></div><div class="pn-r-meta">2 Dec 2026</div><p class="pn-r-desc">Official wording says recent discoveries impact the security of some cryptographic systems currently in use, and singles out firmware and hardware roots of trust.</p></a><a class="pn-row" href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">CISA, NSA and ONCD: no immediate widespread threat, but still accelerate</span><span class="pn-pill">CISA</span></div><div class="pn-r-meta">2 Dec 2026</div><p class="pn-r-desc">The joint US statement says recent advances are not an immediate and widespread threat, and still calls for digital infrastructure to be upgraded promptly.</p></a><a class="pn-row" href="https://openai.com/index/joint-statement-post-quantum-cryptography/" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle back an accelerated move to NIST PQC</span><span class="pn-pill">Industry</span></div><div class="pn-r-meta">2 Dec 2026</div><p class="pn-r-desc">A joint industry statement supports US government guidance to adopt the NIST post-quantum standards as soon as possible.</p></a><a class="pn-row" href="https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">AWS is accelerating post-quantum cryptography on its API endpoints and services</span><span class="pn-pill">AWS</span></div><div class="pn-r-meta">2 Dec 2026</div><p class="pn-r-desc">Amazon says a significant majority of API endpoints already support PQC and that it is speeding up the rest of the migration.</p></a><a class="pn-row" href="https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">NCSC advises urgent action in line with its published UK migration timelines</span><span class="pn-pill">NCSC</span></div><div class="pn-r-meta">2 Dec 2026</div><p class="pn-r-desc">It points to recommended TLS profiles that can be adopted now, and to completing the highest-priority activities by 1 January 2031, a published year that predates the US advisory and is under review.</p></a><a class="pn-row" href="https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research" target="_blank" rel="noopener noreferrer"><div class="pn-r-top"><span class="pn-r-title">NCSC: recent published theoretical research is not a practical threat to ML-KEM and ML-DSA</span><span class="pn-pill">NCSC</span></div><div class="pn-r-meta">1 Dec 2026</div><p class="pn-r-desc">The 1 December statement is about the published research, not a detailed account of the unpublished disclosures announced the next day.</p></a></details></div><p class="pn-reviewed">Last reviewed 7 December 2026</p></div>
+ </aside>
+</div>
+</div>
+
+<div class="tabpanel" id="view-model" role="tabpanel" aria-labelledby="tab-model" hidden>
 <div class="tools">
  <span class="tl">Colour by</span>
  <button type="button" id="v-tool" aria-pressed="true">Layer</button>
@@ -97,7 +326,7 @@
 
 <div class="gpanel">
  <div class="gh"><b>READINESS GATES — WHAT BLOCKS, WHAT WARNS</b>
- <i>Decision points the assessment reports against, with act-now work first. Published official years are treated as outer limits under review. Thresholds are illustrative opening positions; every bypass is a time-bound Design Authority exception. Last reviewed 4 December 2026 (updated later the same day).</i></div>
+ <i>Decision points the assessment reports against, with act-now work first. Published official years are treated as outer limits under review. Thresholds are illustrative opening positions; every bypass is a time-bound Design Authority exception. Last reviewed 7 December 2026.</i></div>
  <div class="gates" id="gates"></div>
 </div>
 
@@ -108,7 +337,8 @@
 <div class="tabpanel" id="view-news" role="tabpanel" aria-labelledby="tab-news" hidden>
  <div class="cmphead">
   <h2>Latest guidance / what changed</h2>
-  <p>Last reviewed 4 December 2026 (updated later the same day, Europe/London). The primary message on this page is to act now and accelerate. Official statements say recent discoveries impact the security of some cryptographic systems currently in use. They have not named the algorithms, and they have not published new official UK years. This page does not invent official deadlines.</p>
+  <p>Last reviewed 7 December 2026 (Europe/London). The primary message on this page is to act now and accelerate. Official statements say recent discoveries impact the security of some cryptographic systems currently in use. They have not named the algorithms, and they have not published new official UK years. This page does not invent official deadlines.</p>
+  <p>Re-checked 7 December 2026: no new official NSA, NCSC, NIST, CISA or EU deprecation dates were published in the 5–7 December window. NIST’s tighter deprecation timeline had still not been published. The 3 December 2026 European certification guidance on agreed cryptographic mechanisms (hybrid post-quantum use for long-lived confidentiality) is noted here as context only; it is not listed in the Sources footer.</p>
  </div>
  <div class="newsgrid">
   <article class="news">
@@ -137,7 +367,7 @@
    <ul>
     <li><strong>1 December 2026, NCSC.</strong> A statement on recent published theoretical research: it does not represent a practical threat to the standardised and deployed lattice algorithms ML-KEM and ML-DSA. That statement is about the published research, not a detailed account of the unpublished disclosures announced the next day.</li>
     <li><strong>2 December 2026, NCSC.</strong> A statement responding to a US advisory issued the same day. The advisory discusses a threat to certain forms of cryptographic systems currently in use. The NCSC advised urgent action, pointed to its published timelines as the then-published UK years, and said organisations can adopt recommended TLS profiles now and should understand their cloud provider’s PQC plans.</li>
-    <li><strong>3 December 2026, NIST.</strong> Accelerate the planned transition, especially high-risk and critical systems. A tighter deprecation timeline is promised and had not yet been published.</li>
+    <li><strong>3 December 2026, NIST.</strong> Accelerate the planned transition, especially high-risk and critical systems. A tighter deprecation timeline is promised and had still not been published as of 7 December 2026.</li>
     <li><strong>3 December 2026, NCSC.</strong> A blog on cryptographic agility: inventory, negotiable protocols, updatable libraries, and asking how cloud cryptographic options are changed.</li>
    </ul>
   </article>
@@ -158,7 +388,58 @@
 </div><!-- /view-news -->
 
 
-<div class="tabpanel" id="view-bpmn" role="tabpanel" aria-labelledby="tab-bpmn" hidden>
+<div class="tabpanel" id="view-life" role="tabpanel" aria-labelledby="tab-life" hidden>
+ <div class="life-lead">
+  <h2>PQC migration lifecycle</h2>
+  <p>Nine stages, from setting goals to retiring old public-key cryptography. Monitoring feeds back into discovery as the estate and the standards change. Official years quoted here are published outer limits that predate the 2 December 2026 advisories and are under review. Near-term timing is the clearly labelled GOV Assured suggested planning horizon, which is community guidance, not an official deadline.</p>
+  <p>Select a stage for what to do, what to check, and what to avoid. The process diagram at the bottom is the same journey as a flow of work and decisions.</p>
+ </div>
+ <div id="life-app"></div>
+
+ <section class="life-sec" id="life-triage">
+  <h2>What to migrate first</h2>
+  <p>An illustrative way to sort the work, based on official prioritisation advice. It is not an official score. Raise a system up the list when the data must stay secret for years, when it faces the internet or sits in the field, when you do not control the cryptography, or when it includes a long-lived root of trust or firmware signing key.</p>
+  <div class="life-tablewrap">
+  <table>
+   <caption>Illustrative prompts for choosing the first wave</caption>
+   <thead><tr><th scope="col">Question</th><th scope="col">Lower urgency</th><th scope="col">Higher urgency</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">What the cryptography protects</th><td>Short-lived sessions</td><td>Long-lived secrets, or signatures that others will trust for years</td></tr>
+    <tr><th scope="row">How long the data must stay secret</th><td>Days to months</td><td>Several years, or a decade or more</td></tr>
+    <tr><th scope="row">Where it runs</th><td>A tightly held internal network</td><td>Internet-facing services, or operational and field devices</td></tr>
+    <tr><th scope="row">Who can change it</th><td>Commodity software you can configure now</td><td>Bespoke, embedded or supplier-controlled products</td></tr>
+    <tr><th scope="row">Roots of trust</th><td>Keys you can rotate in software</td><td>Firmware signatures and hardware roots of trust</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </section>
+
+ <section class="life-sec" id="life-algos">
+  <h2>Algorithms and protocol paths</h2>
+  <p>Use published standards. For key establishment, that is ML-KEM. For signatures, that is ML-DSA, with SLH-DSA or the stateful hash-based schemes where a long-lived firmware signature is needed. A hybrid path (a current method and a post-quantum method used together) is the usual way to move TLS now. AES with a 128-bit or larger key, and SHA-256 or stronger hashes, remain appropriate; they are not the main migration.</p>
+  <div class="life-tablewrap">
+  <table>
+   <caption>Starting points on common protocols</caption>
+   <thead><tr><th scope="col">Protocol</th><th scope="col">Act-now path</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">TLS</th><td>Adopt TLS 1.3 and prefer the recommended hybrid post-quantum key-exchange groups where your platform already offers them.</td></tr>
+    <tr><th scope="row">SSH</th><td>Enable a hybrid ML-KEM key exchange when your server and clients support it.</td></tr>
+    <tr><th scope="row">Certificates and mail</th><td>Plan issuance, size and validation for the new signature and key-establishment algorithms; do not let old-only certificates quietly renew.</td></tr>
+    <tr><th scope="row">VPN and IPsec</th><td>Follow supplier support for hybrid key exchange, and test middleboxes.</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </section>
+
+ <section class="life-sec" id="life-caf">
+  <h2>Mapping to the Cyber Assessment Framework</h2>
+  <p>The stages support several CAF objectives, especially governance and risk (A1, A2), asset management and supply chain (A3, A4), data and system security (B3, B4) and monitoring (C1). The mapping on each stage is a prompt for evidence, not a complete CAF assessment.</p>
+ </section>
+
+ <section class="life-process" id="life-process">
+  <h2>Process view</h2>
+  <p>The diagram below is the operational flow: phases, readiness gates, and the routes back when a gate is not met. It is the same programme as the nine stages, drawn as work and decisions.</p>
+
  <div class="bwrap">
   <div class="bcanvas">
    <div class="bhead">
@@ -192,7 +473,8 @@
   <p class="d-note" id="d-note">Every not-ready outcome goes through the same loop: record, fix within the design, retest, re-check.</p>
   <button type="button" class="dlink" id="d-link" hidden>Open full gate detail</button>
  </div>
-</div><!-- /view-bpmn -->
+</section>
+</div><!-- /view-life -->
 
 <div class="tabpanel" id="view-dep" role="tabpanel" aria-labelledby="tab-dep" hidden>
  <div class="dbar">
@@ -270,7 +552,7 @@
 </div><!-- /view-kit -->
 
 <footer>
-<p>Framework references: NCSC timelines for migration to post-quantum cryptography, NCSC TLS guidance, NCSC statements of 1–3 December 2026, NIST FIPS 203–205, NIST IR 8547, NIST 3 December 2026 statement, Microsoft Learn (Azure and Windows TLS), CIS Controls. The model is vendor-neutral; Microsoft products are used as examples because they are common in UK public sector estates. Published official years (2028, 1 January 2031, 2035) are shown as outer limits that predate the 2 December 2026 advisory and are under review; they are not comfortable targets. A shorter weeks-and-months horizon on this site is GOV Assured suggested planning guidance, not an official deadline. Example findings, scores and gate thresholds are illustrative, not measurements of any estate. Last reviewed 4 December 2026 (updated later the same day). Codes S1–S29 refer to the Sources list below.</p>
+<p>Framework references: NCSC timelines for migration to post-quantum cryptography, NCSC TLS guidance, NCSC statements of 1–3 December 2026, NIST FIPS 203–205, NIST IR 8547, NIST 3 December 2026 statement, Microsoft Learn (Azure and Windows TLS), CIS Controls. The model is vendor-neutral; Microsoft products are used as examples because they are common in UK public sector estates. Published official years (2028, 1 January 2031, 2035) are shown as outer limits that predate the 2 December 2026 advisory and are under review; they are not comfortable targets. A shorter weeks-and-months horizon on this site is GOV Assured suggested planning guidance, not an official deadline. Example findings, scores and gate thresholds are illustrative, not measurements of any estate. Last reviewed 7 December 2026. Codes S1–S29 refer to the Sources list below.</p>
 <details class="srcbox" id="sources" data-ga-keep>
  <summary>Sources (29)</summary>
  <ol class="srclist"><li id="src-1"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" target="_blank" rel="noopener noreferrer">NCSC: Timelines for migration to post-quantum cryptography</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-2"><a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data" target="_blank" rel="noopener noreferrer">NCSC: Using TLS to protect data</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-3"><a href="https://www.ncsc.gov.uk/blogs/post-quantum-updates-to-our-tls-guidance" target="_blank" rel="noopener noreferrer">NCSC: Post-quantum updates to our TLS guidance</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-4"><a href="https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography" target="_blank" rel="noopener noreferrer">NCSC: Advises urgent action on migration to post-quantum cryptography (2 December 2026)</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-5"><a href="https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research" target="_blank" rel="noopener noreferrer">NCSC: Statement on recent post-quantum cryptography research (1 December 2026)</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-6"><a href="https://www.ncsc.gov.uk/blogs/cryptographic-agility-part-of-your-pqc-migration" target="_blank" rel="noopener noreferrer">NCSC: Cryptographic agility — part of your PQC migration (3 December 2026)</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-7"><a href="https://www.ncsc.gov.uk/paper/next-steps-in-preparing-for-post-quantum-cryptography" target="_blank" rel="noopener noreferrer">NCSC: Next steps in preparing for post-quantum cryptography</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-8"><a href="https://www.ncsc.gov.uk/collection/cyber-assessment-framework" target="_blank" rel="noopener noreferrer">NCSC: Cyber Assessment Framework</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-9"><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener noreferrer">NIST: FIPS 203 — ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)</a> <span class="host">csrc.nist.gov</span></li><li id="src-10"><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener noreferrer">NIST: FIPS 204 — ML-DSA (Module-Lattice-Based Digital Signature Algorithm)</a> <span class="host">csrc.nist.gov</span></li><li id="src-11"><a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener noreferrer">NIST: FIPS 205 — SLH-DSA (Stateless Hash-Based Digital Signature Algorithm)</a> <span class="host">csrc.nist.gov</span></li><li id="src-12"><a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography/Post-Quantum-Cryptography-Standardization" target="_blank" rel="noopener noreferrer">NIST: Post-Quantum Cryptography standardization project</a> <span class="host">csrc.nist.gov</span></li><li id="src-13"><a href="https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption" target="_blank" rel="noopener noreferrer">NIST: HQC selected as an additional post-quantum encryption algorithm (11 March 2025)</a> <span class="host">www.nist.gov</span></li><li id="src-14"><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener noreferrer">NIST IR 8547: Transition to Post-Quantum Cryptography Standards (October 2026)</a> <span class="host">csrc.nist.gov</span></li><li id="src-15"><a href="https://csrc.nist.gov/pubs/sp/800/227/final" target="_blank" rel="noopener noreferrer">NIST SP 800-227: Recommendations for Key-Encapsulation Mechanisms</a> <span class="host">csrc.nist.gov</span></li><li id="src-16"><a href="https://csrc.nist.gov/pubs/sp/800/208/final" target="_blank" rel="noopener noreferrer">NIST SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes</a> <span class="host">csrc.nist.gov</span></li><li id="src-17"><a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" target="_blank" rel="noopener noreferrer">NIST: Statement on implications of recent research on cryptographic security (3 December 2026)</a> <span class="host">www.nist.gov</span></li><li id="src-18"><a href="https://learn.microsoft.com/en-us/azure/app-service/overview-tls" target="_blank" rel="noopener noreferrer">Microsoft Learn: TLS in Azure App Service (including post-quantum hybrid key exchange)</a> <span class="host">learn.microsoft.com</span></li><li id="src-19"><a href="https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Front Door TLS key exchange policy</a> <span class="host">learn.microsoft.com</span></li><li id="src-20"><a href="https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later" target="_blank" rel="noopener noreferrer">Microsoft Learn: TLS supported groups in Windows 11 24H2, Windows Server 2025 and later</a> <span class="host">learn.microsoft.com</span></li><li id="src-21"><a href="https://learn.microsoft.com/en-us/windows/win32/secauthn/tls-cipher-suites-in-windows-11" target="_blank" rel="noopener noreferrer">Microsoft Learn: TLS cipher suites in Windows 11</a> <span class="host">learn.microsoft.com</span></li><li id="src-22"><a href="https://learn.microsoft.com/en-us/powershell/module/tls/get-tlsciphersuite" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-TlsCipherSuite</a> <span class="host">learn.microsoft.com</span></li><li id="src-23"><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil" target="_blank" rel="noopener noreferrer">Microsoft Learn: certutil</a> <span class="host">learn.microsoft.com</span></li><li id="src-24"><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Key Vault overview</a> <span class="host">learn.microsoft.com</span></li><li id="src-25"><a href="https://learn.microsoft.com/en-us/azure/security/fundamentals/encryption-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure encryption overview</a> <span class="host">learn.microsoft.com</span></li><li id="src-26"><a href="https://learn.microsoft.com/en-us/azure/app-service/tls-minimum-version" target="_blank" rel="noopener noreferrer">Microsoft Learn: Minimum TLS versions for Azure App Service</a> <span class="host">learn.microsoft.com</span></li><li id="src-27"><a href="https://www.cisecurity.org/controls" target="_blank" rel="noopener noreferrer">CIS Controls</a> <span class="host">www.cisecurity.org</span></li><li id="src-28"><a href="https://www.cisecurity.org/controls/data-protection" target="_blank" rel="noopener noreferrer">CIS Controls: Data protection</a> <span class="host">www.cisecurity.org</span></li><li id="src-29"><a href="https://www.cisecurity.org/controls/secure-configuration-of-enterprise-assets-and-software" target="_blank" rel="noopener noreferrer">CIS Controls: Secure configuration of enterprise assets and software</a> <span class="host">www.cisecurity.org</span></li></ol>
@@ -342,7 +624,8 @@
 
 <script src="/pqc-src.js?v=81e6d4a391"></script>
 <script src="/pqc-data.js?v=78a2e9ca81"></script>
-<script src="/pqc.js?v=e90e00b165"></script>
+<script src="/pqc.js?v=ff4d142dc3"></script>
+<script src="/pqc-life.js?v=b8e2b29df4"></script>
 <script src="/pqc-bpmn.js?v=8636dde569"></script>
 <script src="/pqc-dep.js?v=b50a1d6b3e"></script>
 </body>
