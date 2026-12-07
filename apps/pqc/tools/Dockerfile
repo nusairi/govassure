@@ -8,8 +8,9 @@ ENV SITE=pqc
 COPY tools/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY tools/nginx/pqc.conf /etc/nginx/site/pqc.conf
 COPY app.css apple-touch-icon.png favicon.ico favicon.svg ga-404.css ga-404.html ga-app.css ga-brand.css ga-logo.png \
-     ga-theme.css icon-192.png icon-512.png index.html pqc-bpmn.js pqc-data.js pqc-dep.js pqc-src.js pqc.css \
-     pqc.js report.css report.html report.js robots.txt site.webmanifest sitemap.xml /sites/pqc/
+     ga-theme.css icon-192.png icon-512.png index.html intro-hndl.gif intro-hndl.png intro-journey.gif intro-journey.png \
+     intro-lock.gif intro-lock.png pqc-bpmn.js pqc-data.js pqc-dep.js pqc-life.js pqc-src.js pqc.css pqc.js \
+     report.css report.html report.js robots.txt site.webmanifest sitemap.xml /sites/pqc/
 COPY downloads /sites/pqc/downloads
 RUN chown -R nginx:nginx /etc/nginx/conf.d
 USER 101

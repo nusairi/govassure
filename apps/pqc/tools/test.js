@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const axe = require('./axe'); axe.load();
 const BASE = process.argv[2] || 'http://127.0.0.1:8132';
 const SHOTS = path.join(__dirname, '..', 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
-const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/];
+const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/, /^https:\/\/www\.youtube\.com\/watch\?v=rTM95-gZtOs$/];
 const R = { pages: {}, cells: 0, modalsChecked: 0, gates: 0, phases: 0, bpmnNodes: 0, scenarios: 0, depNodes: 0, tabs: {}, axe: {}, links: {}, downloads: {}, fails: [] };
 const fail = m => R.fails.push(m);
 (async () => {
@@ -51,6 +51,28 @@ const fail = m => R.fails.push(m);
   }
   const p = await page();
   await go(p, 'index', '/', 200); await linkCheck(p, 'index');
+  const intro = await p.evaluate(() => ({
+    tab: document.getElementById('tab-intro') && document.getElementById('tab-intro').getAttribute('aria-selected'),
+    vis: document.getElementById('view-intro') && !document.getElementById('view-intro').hidden,
+    why: !!document.getElementById('why-h'),
+    what: !!document.getElementById('what-h'),
+    when: !!document.getElementById('when-h'),
+    first: !!document.getElementById('first-steps'),
+    gifs: [...document.querySelectorAll('#view-intro img.motion-ok')].map(i => ({src: i.getAttribute('src'), alt: i.getAttribute('alt')})),
+    pngs: [...document.querySelectorAll('#view-intro img.motion-reduce')].map(i => ({src: i.getAttribute('src'), alt: i.getAttribute('alt')})),
+    estateHidden: !!document.getElementById('view-model').hidden
+  }));
+  R.intro = { tab: intro.tab, vis: intro.vis, gifs: intro.gifs.length, pngs: intro.pngs.length };
+  if (intro.tab !== 'true' || !intro.vis || !intro.estateHidden) fail('default tab is not Intro');
+  if (!intro.why || !intro.what || !intro.when) fail('intro missing Why/What/When headings');
+  if (!intro.first) fail('intro missing What should I do first');
+  if (intro.gifs.length !== 3 || intro.pngs.length !== 3) fail('intro motion images ' + intro.gifs.length + '/' + intro.pngs.length);
+  if (intro.gifs.some(i => !i.alt) || intro.pngs.some(i => !i.alt)) fail('intro image missing alt');
+  if (intro.gifs.some(i => !/\/intro-.*\.gif/.test(i.src)) || intro.pngs.some(i => !/\/intro-.*\.png/.test(i.src))) fail('intro images not self-hosted');
+  await p.screenshot({ path: path.join(SHOTS, '00-intro.png'), fullPage: true });
+  // estate map
+  await p.goto(BASE + '/#estate', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
+  if (!(await p.evaluate(() => !document.getElementById('view-model').hidden))) fail('estate tab not visible');
   await p.screenshot({ path: path.join(SHOTS, '01-estate-map.png'), fullPage: true });
   // every clickable cell in the estate map opens the detail panel with content
   const cells = await p.$$eval('#view-model .cell[data-i]', e => e.length); R.cells = cells;
@@ -74,7 +96,7 @@ const fail = m => R.fails.push(m);
     R.modalsChecked++;
   }
   // focus returns to the original cell after following the gate link inside an item dialog
-  { const idx = await p.$$eval('#view-model .cell.item', cs => cs.findIndex(c => c.dataset.i && true)); await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  { const idx = await p.$$eval('#view-model .cell.item', cs => cs.findIndex(c => c.dataset.i && true)); await p.goto(BASE + '/#estate', { waitUntil: 'networkidle' });
     const cell = p.locator('#view-model .cell.item').nth(0); await cell.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(50);
     if (await p.isVisible('#mgate')) { await p.click('#mgate'); await p.waitForTimeout(50); }
     await p.keyboard.press('Escape'); await p.waitForTimeout(50);
@@ -85,7 +107,7 @@ const fail = m => R.fails.push(m);
   const tgt = await p.evaluate(() => ({ open: document.getElementById('sources').open, hash: location.hash, modal: document.getElementById('back').classList.contains('on') }));
   if (tgt.modal || !/^#src-\d+$/.test(tgt.hash)) fail('ref link navigation ' + JSON.stringify(tgt));
   R.refNav = tgt;
-  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.goto(BASE + '/#estate', { waitUntil: 'networkidle' });
   // colour toggles
   await p.click('#v-risk'); if (!(await p.evaluate(() => document.body.classList.contains('risk')))) fail('risk toggle');
   await p.screenshot({ path: path.join(SHOTS, '03-risk-if-not-implemented.png'), fullPage: false, clip: { x: 0, y: 0, width: 1440, height: 1500 } }).catch(async () => p.screenshot({ path: path.join(SHOTS, '03-risk-if-not-implemented.png') }));
@@ -99,22 +121,36 @@ const fail = m => R.fails.push(m);
   R.asisTobe = { asis, tobe }; if (!asis[1] || tobe[1] !== 24 || tobe[2] !== 'true') fail('as-is/to-be sync ' + JSON.stringify(R.asisTobe));
   await p.click('#m-asis'); await p.click('#v-tool');
   // tabs with the keyboard
-  await p.focus('#tab-model'); 
-  for (const [id, view] of [['tab-news', 'view-news'], ['tab-bpmn', 'view-bpmn'], ['tab-dep', 'view-dep'], ['tab-state', 'view-state'], ['tab-kit', 'view-kit']]) {
+  await p.focus('#tab-intro');
+  for (const [id, view] of [['tab-model', 'view-model'], ['tab-news', 'view-news'], ['tab-life', 'view-life'], ['tab-dep', 'view-dep'], ['tab-state', 'view-state'], ['tab-kit', 'view-kit']]) {
     await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100);
     const s = await p.evaluate(([id, view]) => ({ focus: document.activeElement.id, sel: document.getElementById(id).getAttribute('aria-selected'), vis: !document.getElementById(view).hidden, hash: location.hash }), [id, view]);
     R.tabs[id] = s; if (s.focus !== id || s.sel !== 'true' || !s.vis) fail('keyboard tab ' + id);
   }
   // visible focus ring on a cell
-  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.goto(BASE + '/#estate', { waitUntil: 'networkidle' });
   await p.focus('#view-model .cell.item'); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab');
   const ring = await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + ' ' + s.outlineWidth; });
   R.focusRing = ring; if (/none|0px/.test(ring)) fail('focus ring ' + ring);
   await p.keyboard.press('Enter'); await p.waitForTimeout(80);
   if (!(await p.evaluate(() => document.getElementById('back').classList.contains('on')))) fail('Enter does not open modal');
   await p.keyboard.press('Escape');
-  // process view
+  // lifecycle + process view (#process remains an alias)
+  await p.goto(BASE + '/#lifecycle', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
+  const life = await p.evaluate(() => ({
+    vis: !document.getElementById('view-life').hidden,
+    steps: document.querySelectorAll('#life-app .life-step').length,
+    detail: (document.getElementById('life-detail') || {}).innerText || '',
+    aliasHashNeeded: true
+  }));
+  R.lifecycle = { steps: life.steps, vis: life.vis };
+  if (!life.vis) fail('lifecycle tab not visible');
+  if (life.steps !== 9) fail('lifecycle stages ' + life.steps);
+  if (!/outer limits/i.test(life.detail) || !/suggested planning horizon/i.test(life.detail)) fail('lifecycle missing outer-limits / community horizon');
+  await p.screenshot({ path: path.join(SHOTS, '18-lifecycle.png'), fullPage: true });
   await p.goto(BASE + '/#process', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
+  if (!(await p.evaluate(() => !document.getElementById('view-life').hidden))) fail('#process alias did not open lifecycle');
+  await p.locator('#life-process').scrollIntoViewIfNeeded();
   await p.screenshot({ path: path.join(SHOTS, '06-process-bpmn.png'), fullPage: true });
   const bn = await p.$$eval('#bpmn .bnode', e => e.length); R.bpmnNodes = bn;
   for (let i = 0; i < bn; i++) {
@@ -177,7 +213,7 @@ const fail = m => R.fails.push(m);
   await p.screenshot({ path: path.join(SHOTS, '13-toolkit.png'), fullPage: true });
   await p.goto(BASE + '/#guidance', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
   const news = await p.evaluate(() => ({ vis: !document.getElementById('view-news').hidden, text: document.getElementById('view-news').innerText }));
-  R.guidance = { visible: news.vis, hasDate: /4 December 2026/.test(news.text), hasYears: /2028/.test(news.text) && /2031/.test(news.text) && /2035/.test(news.text), hasOuterLimits: /outer limits/i.test(news.text) && /under review/i.test(news.text), hasCommunityHorizon: /suggested planning horizon/i.test(news.text) && /not an official deadline/i.test(news.text), hasActNow: /act now/i.test(news.text) && /accelerate/i.test(news.text), hasDiscoveriesInUse: /impact the security of some cryptographic systems currently in use/i.test(news.text), mentionsUnpublished: /not yet published|has not published|had not been published/i.test(news.text) };
+  R.guidance = { visible: news.vis, hasDate: /7 December 2026/.test(news.text), hasYears: /2028/.test(news.text) && /2031/.test(news.text) && /2035/.test(news.text), hasOuterLimits: /outer limits/i.test(news.text) && /under review/i.test(news.text), hasCommunityHorizon: /suggested planning horizon/i.test(news.text) && /not an official deadline/i.test(news.text), hasActNow: /act now/i.test(news.text) && /accelerate/i.test(news.text), hasDiscoveriesInUse: /impact the security of some cryptographic systems currently in use/i.test(news.text), mentionsUnpublished: /not yet published|has not published|had not been published/i.test(news.text) };
   if (!news.vis) fail('guidance tab not visible');
   if (!R.guidance.hasDate) fail('guidance missing last-reviewed date');
   if (!R.guidance.hasYears) fail('guidance missing official UK years');
@@ -215,19 +251,21 @@ const fail = m => R.fails.push(m);
   // mobile
   const mob = await page(390, 844);
   await go(mob, 'mobile', '/', 200);
-  await mob.screenshot({ path: path.join(SHOTS, '15-mobile-estate-map.png'), fullPage: false });
+  await mob.screenshot({ path: path.join(SHOTS, '15-mobile-intro.png'), fullPage: false });
+  await mob.goto(BASE + '/#estate', { waitUntil: 'networkidle' }); await mob.waitForTimeout(200);
+  await mob.screenshot({ path: path.join(SHOTS, '15b-mobile-estate-map.png'), fullPage: false });
   await mob.click('#view-model .cell.item >> nth=0'); await mob.waitForTimeout(100);
   await mob.screenshot({ path: path.join(SHOTS, '16-mobile-item-detail.png') });
   const ov = await mob.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); R.mobileOverflowPx = ov; if (ov > 2) fail('mobile horizontal overflow ' + ov);
   // axe at desktop and mobile, each view and open dialogs
   for (const [label, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
     const a = await page(w, h, true); const res = {};
-    for (const [v, hash] of [['estate', ''], ['guidance', '#guidance'], ['process', '#process'], ['dependency', '#dependency'], ['current-vs-target', '#current-vs-target'], ['toolkit', '#toolkit']]) {
+    for (const [v, hash] of [['intro', ''], ['estate', '#estate'], ['guidance', '#guidance'], ['lifecycle', '#lifecycle'], ['dependency', '#dependency'], ['current-vs-target', '#current-vs-target'], ['toolkit', '#toolkit']]) {
       await a.goto(BASE + '/' + hash, { waitUntil: 'networkidle' }); await a.waitForTimeout(200);
       await a.evaluate(() => { const d = document.getElementById('sources'); if (d) d.open = true; document.querySelectorAll('details').forEach(x => x.open = true); });
       res[v] = await axe.scan(a);
     }
-    await a.goto(BASE + '/', { waitUntil: 'networkidle' }); await a.click('#view-model .cell.item >> nth=0'); await a.waitForTimeout(100); res['item-dialog'] = await axe.scan(a, '#back');
+    await a.goto(BASE + '/#estate', { waitUntil: 'networkidle' }); await a.waitForTimeout(200); await a.click('#view-model .cell.item >> nth=0'); await a.waitForTimeout(100); res['item-dialog'] = await axe.scan(a, '#back');
     await a.goto(BASE + '/#dependency', { waitUntil: 'networkidle' }); await a.locator('#dsvg .dnode').nth(10).focus(); await a.keyboard.press('Enter'); await a.waitForTimeout(100); res['dep-dialog'] = await axe.scan(a, '#dback');
     await a.goto(BASE + '/report', { waitUntil: 'networkidle' }); res['report'] = await axe.scan(a);
     await a.goto(BASE + '/no-such-page', { waitUntil: 'networkidle' }); res['404'] = await axe.scan(a);

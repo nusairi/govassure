@@ -127,14 +127,14 @@ function paintState(){ var w=byId("statebody"); if(!w) return; w.innerHTML="";
   groups.forEach(function(g){ var det=el("details","kgrp"); if(g==="Transport"||g==="Inventory") det.open=true; var sm=el("summary",null,g+"  ("+PS.filter(function(c){return c.g===g;}).length+" commands)"); det.appendChild(sm);
     var box=el("div","kgrid"); PS.filter(function(c){return c.g===g;}).forEach(function(c){ box.appendChild(cmdBlock(c,false)); }); det.appendChild(box); w.appendChild(det); }); })();
 /* tabs */
-var tabs=[["tab-model","view-model"],["tab-news","view-news"],["tab-bpmn","view-bpmn"],["tab-dep","view-dep"],["tab-state","view-state"],["tab-kit","view-kit"]];
-var HASH={"#estate":"tab-model","#guidance":"tab-news","#process":"tab-bpmn","#dependency":"tab-dep","#current-vs-target":"tab-state","#toolkit":"tab-kit"};
+var tabs=[["tab-intro","view-intro"],["tab-model","view-model"],["tab-news","view-news"],["tab-life","view-life"],["tab-dep","view-dep"],["tab-state","view-state"],["tab-kit","view-kit"]];
+var HASH={"#intro":"tab-intro","#estate":"tab-model","#guidance":"tab-news","#lifecycle":"tab-life","#process":"tab-life","#dependency":"tab-dep","#current-vs-target":"tab-state","#toolkit":"tab-kit"};
 function showTab(id){ tabs.forEach(function(o){ var sel=o[0]===id; byId(o[0]).setAttribute("aria-selected",String(sel)); byId(o[0]).tabIndex=sel?0:-1; byId(o[1]).hidden=!sel; }); if(window.__depFit) window.__depFit(); }
 tabs.forEach(function(t,i){ var b=byId(t[0]);
-  b.addEventListener("click",function(){ showTab(t[0]); var h=Object.keys(HASH).filter(function(k){return HASH[k]===t[0];})[0]; if(history.replaceState) history.replaceState(null,"",h); });
+  b.addEventListener("click",function(){ showTab(t[0]); var h=t[0]==="tab-life"?"#lifecycle":(t[0]==="tab-intro"?"#intro":Object.keys(HASH).filter(function(k){return HASH[k]===t[0] && k!=="#process";})[0]); if(history.replaceState) history.replaceState(null,"",h||"#intro"); });
   b.addEventListener("keydown",function(ev){ var j=null; if(ev.key==="ArrowRight") j=(i+1)%tabs.length; else if(ev.key==="ArrowLeft") j=(i+tabs.length-1)%tabs.length; else if(ev.key==="Home") j=0; else if(ev.key==="End") j=tabs.length-1;
     if(j!==null){ ev.preventDefault(); byId(tabs[j][0]).focus(); byId(tabs[j][0]).click(); } }); });
-function fromHash(){ if(HASH[location.hash]) showTab(HASH[location.hash]); }
+function fromHash(){ if(HASH[location.hash]) showTab(HASH[location.hash]); else if(!location.hash || location.hash==="#") showTab("tab-intro"); }
 function setItemAssess(id,st){ var m=loadAssess(); if(!st) delete m[id]; else m[id]=st; saveAssess(m); setMode(MODE); }
 function paintAssess(){ var w=byId("assess-list"), s=byId("assess-sum"); if(!w) return; w.innerHTML=""; var all=[];
   X.layers.forEach(function(L){ all=all.concat(L.items);
