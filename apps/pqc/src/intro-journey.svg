@@ -1,0 +1,61 @@
+<svg class="intro-svg" viewBox="0 0 960 230" role="img" aria-labelledby="intro-jy-title" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <title id="intro-jy-title">The nine-stage migration journey, with setting goals, discovery, prioritisation and TLS deployment highlighted as work to start now.</title>
+  <text x="20" y="28" fill="#86998e" font-size="15" letter-spacing="1.5">START NOW</text>
+  <path d="M40,110 L148,110 L256,110 L364,110 L472,110 L580,110 L688,110 L796,110 L904,110" fill="none" stroke="#24493a" stroke-width="4" stroke-linecap="round"/>
+  <path class="jy-progress" d="M40,110 L148,110 L256,110 L364,110 L472,110 L580,110 L688,110 L796,110 L904,110" fill="none" stroke="#C9A227" stroke-width="4" stroke-linecap="round"/>
+  <g class="jy-node jy-now" transform="translate(40,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">1</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Goals</text>
+  </g>
+  <g class="jy-node jy-now" transform="translate(148,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">2</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Discover</text>
+  </g>
+  <g class="jy-node jy-now" transform="translate(256,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">3</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Prioritise</text>
+  </g>
+  <g class="jy-node" transform="translate(364,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">4</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Design</text>
+  </g>
+  <g class="jy-node" transform="translate(472,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">5</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Build</text>
+  </g>
+  <g class="jy-node" transform="translate(580,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">6</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Test</text>
+  </g>
+  <g class="jy-node jy-now" transform="translate(688,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">7</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Deploy</text>
+  </g>
+  <g class="jy-node" transform="translate(796,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">8</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Monitor</text>
+  </g>
+  <g class="jy-node" transform="translate(904,110)">
+    <circle class="jy-ring" r="22" fill="none" stroke="#C9A227" stroke-width="2"/>
+    <circle class="jy-disc" r="16" fill="#0e2a1f" stroke="#3f7a61" stroke-width="2"/>
+    <text y="5" text-anchor="middle" fill="#f0c987" font-size="14" font-weight="700">9</text>
+    <text y="48" text-anchor="middle" fill="#eef3ef" font-size="13">Retire</text>
+  </g>
+  <circle class="jy-marker" cx="40" cy="110" r="7" fill="#f0c987" stroke="#021c17" stroke-width="2"/>
+</svg>

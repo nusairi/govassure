@@ -36,8 +36,8 @@ const fail = m => R.fails.push(m);
     if (!R.pages[name].cspHeader) fail(name + ' CSP header not strict: ' + hdr);
   }
   async function linkCheck(p, name) {
-    const ls = await p.$$eval('a[href]', as => as.map(a => ({ h: a.href, t: a.getAttribute('target'), r: a.getAttribute('rel') || '', src: !!a.closest('.srclist') })));
-    const out = { internal: 0, govassured: 0, allowed: [], sources: 0 };
+    const ls = await p.$$eval('a[href]', as => as.map(a => ({ h: a.href, t: a.getAttribute('target'), r: a.getAttribute('rel') || '', src: !!a.closest('.srclist'), news: !!a.closest('.intro-news') })));
+    const out = { internal: 0, govassured: 0, allowed: [], sources: 0, news: 0 };
     for (const l of ls) {
       const u = new URL(l.h);
       if (u.origin === new URL(BASE).origin) { out.internal++; continue; }
@@ -45,6 +45,7 @@ const fail = m => R.fails.push(m);
       const okAttrs = l.t === '_blank' && /\bnoopener\b/.test(l.r) && /\bnoreferrer\b/.test(l.r);
       if (!okAttrs) fail(name + ' outside link attrs ' + l.h);
       if (l.src) { out.sources++; continue; }
+      if (l.news) { out.news = (out.news || 0) + 1; continue; }
       if (!ALLOWED_OUT.some(r => r.test(l.h))) fail(name + ' outside link not allowed ' + l.h); else out.allowed.push(l.h);
     }
     R.links[name] = out;
@@ -58,17 +59,29 @@ const fail = m => R.fails.push(m);
     what: !!document.getElementById('what-h'),
     when: !!document.getElementById('when-h'),
     first: !!document.getElementById('first-steps'),
-    gifs: [...document.querySelectorAll('#view-intro img.motion-ok')].map(i => ({src: i.getAttribute('src'), alt: i.getAttribute('alt')})),
-    pngs: [...document.querySelectorAll('#view-intro img.motion-reduce')].map(i => ({src: i.getAttribute('src'), alt: i.getAttribute('alt')})),
+    svgs: [...document.querySelectorAll('#view-intro svg.intro-svg')].map(s => (s.querySelector('title') || {}).textContent || ''),
+    gifs: document.querySelectorAll('#view-intro img[src*=".gif"], #view-intro img[src*="intro-"]').length,
+    beats: document.querySelectorAll('#view-intro ol.beats').length,
+    news: !!document.getElementById('pqc-news'),
+    newsRows: document.querySelectorAll('#pqc-news a.pn-row').length,
+    newsVisible: document.querySelectorAll('#pqc-news .pn-body > a.pn-row').length,
+    newsMore: (document.querySelector('#pqc-news details.pn-more summary') || {}).textContent || '',
+    reviewed: (document.querySelector('#pqc-news .pn-reviewed') || {}).textContent || '',
+    stale: /\b(today|yesterday|\d+\s+days?\s+ago)\b/i.test((document.querySelector('#pqc-news') || {}).innerText || ''),
     estateHidden: !!document.getElementById('view-model').hidden
   }));
-  R.intro = { tab: intro.tab, vis: intro.vis, gifs: intro.gifs.length, pngs: intro.pngs.length };
+  R.intro = { tab: intro.tab, vis: intro.vis, svgs: intro.svgs.length, news: intro.newsRows, visible: intro.newsVisible };
   if (intro.tab !== 'true' || !intro.vis || !intro.estateHidden) fail('default tab is not Intro');
   if (!intro.why || !intro.what || !intro.when) fail('intro missing Why/What/When headings');
   if (!intro.first) fail('intro missing What should I do first');
-  if (intro.gifs.length !== 3 || intro.pngs.length !== 3) fail('intro motion images ' + intro.gifs.length + '/' + intro.pngs.length);
-  if (intro.gifs.some(i => !i.alt) || intro.pngs.some(i => !i.alt)) fail('intro image missing alt');
-  if (intro.gifs.some(i => !/\/intro-.*\.gif/.test(i.src)) || intro.pngs.some(i => !/\/intro-.*\.png/.test(i.src))) fail('intro images not self-hosted');
+  if (intro.svgs.length !== 3) fail('intro svg count ' + intro.svgs.length);
+  if (intro.svgs.some(t => !t)) fail('intro svg missing title');
+  if (intro.gifs) fail('intro still has raster images');
+  if (intro.beats !== 3) fail('intro beat captions ' + intro.beats);
+  if (!intro.news || intro.newsRows < 8 || intro.newsVisible < 3 || intro.newsVisible > 5) fail('intro news panel ' + JSON.stringify({rows: intro.newsRows, vis: intro.newsVisible}));
+  if (!/▸ View all news \(\d+\)/.test(intro.newsMore)) fail('intro news expander ' + intro.newsMore);
+  if (!/Last reviewed 7 December 2026/.test(intro.reviewed)) fail('intro news last reviewed ' + intro.reviewed);
+  if (intro.stale) fail('intro news has stale relative dates');
   await p.screenshot({ path: path.join(SHOTS, '00-intro.png'), fullPage: true });
   // estate map
   await p.goto(BASE + '/#estate', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
@@ -251,7 +264,7 @@ const fail = m => R.fails.push(m);
   // mobile
   const mob = await page(390, 844);
   await go(mob, 'mobile', '/', 200);
-  await mob.screenshot({ path: path.join(SHOTS, '15-mobile-intro.png'), fullPage: false });
+  await mob.screenshot({ path: path.join(SHOTS, '15-mobile-intro.png'), fullPage: true });
   await mob.goto(BASE + '/#estate', { waitUntil: 'networkidle' }); await mob.waitForTimeout(200);
   await mob.screenshot({ path: path.join(SHOTS, '15b-mobile-estate-map.png'), fullPage: false });
   await mob.click('#view-model .cell.item >> nth=0'); await mob.waitForTimeout(100);
