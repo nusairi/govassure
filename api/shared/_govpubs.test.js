@@ -147,7 +147,7 @@ ok("filter: bad input", filterPublications(null, now).length === 0);
   const c1 = {}, c2 = {};
   await fn(c1, {}); await fn(c2, {});
   ok("adapter: govpubs bypasses per-instance cache", calls === 2 && c2.res.headers["X-Cache"] === "BYPASS" && c2.res.headers["Cache-Control"] === "no-store");
-  const fn2 = adapt("kev", fake);
+  const fn2 = adapt("cisa-alerts", fake); // a feed that still uses the per-instance cache
   const c3 = {}, c4 = {};
   await fn2(c3, {}); await fn2(c4, {});
   ok("adapter: other feeds still cached per instance", calls === 3 && c4.res.headers["X-Cache"] === "HIT");

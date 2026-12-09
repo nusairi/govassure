@@ -11,9 +11,9 @@ const NOW = Date.parse("2026-12-09T12:00:00Z");
 const day = (n) => new Date(NOW - n * 86400000).toUTCString();
 const L = (p) => "https://www.ncsc.gov.uk/" + p;
 
-ok("reads all five official NCSC feeds plus Action Fraud",
+ok("reads all five official NCSC feeds and nothing else (Action Fraud was dropped: 403 or hangs, never produced items)",
   ["news", "report", "blog-post", "guidance", "all"].every((f) => SOURCES.some((s) => s.url === `https://www.ncsc.gov.uk/api/1/services/v1/${f}-rss-feed.xml`)) &&
-  SOURCES.some((s) => /actionfraud/.test(s.url)) && SOURCES.length === 6);
+  !SOURCES.some((s) => /actionfraud/.test(s.url)) && SOURCES.length === 5);
 ok("window is 90 days and the cap sits well above what NCSC publishes in that time", MAX_AGE_DAYS === 90 && MAX_ITEMS >= 100);
 
 ok("source label comes from the NCSC page type",
@@ -51,7 +51,6 @@ let broken = false;
 global.fetch = async (url) => {
   if (/news-rss/.test(url) && broken) return { ok: false, text: async () => "" };
   if (/news-rss/.test(url)) return { ok: true, text: async () => feed("Alert: news item", "news/a", new Date().toUTCString()) };
-  if (/actionfraud/.test(url)) return { ok: false, text: async () => "" };
   return { ok: true, text: async () => feed("Report item", "report/b", new Date().toUTCString()) };
 };
 (async () => {
@@ -64,7 +63,7 @@ global.fetch = async (url) => {
   broken = true;
   const b = await call();
   ok("a failed feed keeps its last good items, so the list does not shrink", a.items.length === 2 && b.items.length === 2);
-  ok("one failing source (Action Fraud) does not hide the others", b.items.some((i) => i.title === "Report item"));
+  ok("one failing source does not hide the others", b.items.some((i) => i.title === "Report item"));
   global.fetch = realFetch;
 
   // Adapter: advisories is always rebuilt, never served from a per-instance cache.

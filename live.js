@@ -74,13 +74,14 @@
     if (i >= lastMonthStart) return { key: "lastmonth", label: "Last month" };
     return { key: p.year + "-" + p.month, label: MONTHS[p.month - 1] + " " + p.year };
   }
-  function groupedList(items, rowFn, label, now) {
+  function groupedList(items, rowFn, label, now, dateKey) {
+    dateKey = dateKey || "date";
     var rows = items.map(rowFn);
     var head = rows.slice(0, 3).join("");
     if (rows.length <= 3) return head;
     var groups = [], byKey = {};
     for (var k = 3; k < items.length; k++) {
-      var per = periodOf(items[k].date, now || new Date());
+      var per = periodOf(items[k][dateKey], now || new Date());
       var g = byKey[per.key];
       if (!g) { g = byKey[per.key] = { key: per.key, label: per.label, rows: [] }; groups.push(g); }
       g.rows.push(rows[k]);
@@ -91,10 +92,12 @@
     }).join("");
   }
   // Re-render a grouped list without closing the groups the reader has opened.
-  function renderGrouped(el, items, rowFn, label) {
+  function renderGrouped(el, items, rowFn, label, prefix, dateKey) {
+    prefix = prefix || "";
     var open = {};
     Array.prototype.forEach.call(el.querySelectorAll("details[open][data-g]"), function (d) { open[d.getAttribute("data-g")] = true; });
-    el.innerHTML = groupedList(items, rowFn, label);
+    var fresh = prefix + groupedList(items, rowFn, label, null, dateKey);
+    el.innerHTML = fresh;
     Array.prototype.forEach.call(el.querySelectorAll("details[data-g]"), function (d) { if (open[d.getAttribute("data-g")]) d.open = true; });
   }
   function safe(url) { return typeof url === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(url); }
@@ -132,12 +135,13 @@
         '<line x1="0" y1="60.5" x2="300" y2="60.5"></line></svg><div class="lv-trend-l"><span>30 days ago</span><span>today</span></div>';
     }
     if (!data.items || !data.items.length) { el.innerHTML = top || ""; if (!top) empty(el, data.error || "No KEV entries available."); return; }
-    el.innerHTML = top + list(data.items.map(function (v) {
+    // Newest 3 stay visible; the rest (up to 90 days) sit in collapsible groups by the date CISA added them.
+    renderGrouped(el, data.items, function (v) {
       return item("div", "lv-row", v.url,
         '<div class="lv-r-top"><span class="lv-r-title">' + esc(v.cveID) + " — " + esc(v.vendor) + " " + esc(v.product) + "</span>" +
         (v.ransomware ? '<span class="lv-pill lv-pill-ransom">ransomware</span>' : '<span class="lv-pill lv-pill-crit">exploited</span>') + "</div>" +
         '<div class="lv-r-meta">Added ' + esc(fmtDate(v.dateAdded)) + (v.dueDate ? " · patch by " + esc(fmtDate(v.dueDate)) : "") + "</div>");
-    }), "KEV entries");
+    }, "KEV entries", top, "dateAdded");
   }).catch(function () { empty(byId("kev-body"), "KEV feed unavailable."); empty(byId("featured-wrap"), "KEV feed unavailable."); });
 
   // UK cyber news: panel and ticker

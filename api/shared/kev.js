@@ -2,19 +2,50 @@
 const safeUrl = require("./_url");
 const CVE_RE = /^CVE-\d{4}-\d{4,}$/;
 const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
+const DAY = 86400000;
+const MAX_AGE_DAYS = 90;
 
-module.exports = async (req, res) => {
-  res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
+// The catalogue is one ~2 MB JSON file on CISA's CDN. Each fetch is conditional (If-None-Match), so an
+// unchanged catalogue costs a small 304 rather than a fresh download. If CISA fails or answers badly, the
+// last good copy this instance saw is served for up to 6 hours, so the card does not go blank and two
+// instances do not disagree because one of them hit a failure.
+const KEEP_MS = 6 * 3600 * 1000;
+let lastGood = null;
+async function fetchCatalogue(timeoutMs = 6000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 9000);
-    const r = await fetch(KEV_URL, {
-      signal: ctrl.signal,
-      headers: { "User-Agent": "www.govassured.com-dashboard/1.0", Accept: "application/json" },
-    });
-    clearTimeout(t);
+    const headers = { "User-Agent": "www.govassured.com-dashboard/1.0", Accept: "application/json" };
+    if (lastGood && lastGood.etag) headers["If-None-Match"] = lastGood.etag;
+    const r = await fetch(KEV_URL, { signal: ctrl.signal, headers });
+    if (r.status === 304 && lastGood) { lastGood.at = Date.now(); return { data: lastGood.data, stale: false }; }
     if (!r.ok) throw new Error("KEV upstream " + r.status);
     const data = await r.json();
+    if (!Array.isArray(data.vulnerabilities) || !data.vulnerabilities.length) throw new Error("KEV upstream empty");
+    lastGood = { at: Date.now(), etag: r.headers && r.headers.get ? r.headers.get("etag") : null, data };
+    return { data, stale: false };
+  } catch (e) {
+    if (lastGood && Date.now() - lastGood.at < KEEP_MS) return { data: lastGood.data, stale: true };
+    throw e;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// Entries CISA added in the last 90 days, newest first, not counting the featured one (shown above the card).
+function recentItems(vulns, featuredId, now = Date.now()) {
+  // Compare calendar days, so an entry added on the day 90 days ago is kept whatever the time of day.
+  const cutoff = new Date(now - MAX_AGE_DAYS * DAY).toISOString().slice(0, 10);
+  return vulns
+    .filter((v) => v.cveID !== featuredId && /^\d{4}-\d{2}-\d{2}$/.test(v.dateAdded || "") && v.dateAdded >= cutoff)
+    .slice(0, 400);
+}
+
+module.exports = async (req, res) => {
+  // Rebuilt on every request (the adapter does not cache "kev" per instance); CISA answers 304 when unchanged.
+  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=1800");
+  try {
+    const { data } = await fetchCatalogue();
 
     const vulns = (data.vulnerabilities || [])
       .map((v) => ({
@@ -40,10 +71,9 @@ module.exports = async (req, res) => {
 
     // Exclude the featured CVE from the list so it isn't shown twice.
     const featuredId = featured ? featured.cveID : null;
-    const items = vulns.filter((v) => v.cveID !== featuredId).slice(0, 12);
+    const items = recentItems(vulns, featuredId);
 
     // Last-30-days trend from CISA dateAdded (UTC days, oldest first).
-    const DAY = 86400000;
     const today = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
     const trend = [];
     for (let i = 29; i >= 0; i--) trend.push({ date: new Date(today - i * DAY).toISOString().slice(0, 10), count: 0 });
@@ -63,3 +93,5 @@ module.exports = async (req, res) => {
     res.status(200).json({ error: "KEV feed temporarily unavailable", items: [], featured: null });
   }
 };
+
+Object.assign(module.exports, { MAX_AGE_DAYS, recentItems, fetchCatalogue, _reset: () => { lastGood = null; } });
