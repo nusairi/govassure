@@ -8,7 +8,7 @@
 // Requests that arrive while a rebuild is already running share its result, so a burst of visitors
 // costs one set of upstream calls per instance, not one each. The upstream sources are CDN-cached
 // (GOV.UK sends max-age=300), so this is light on them.
-const NO_INSTANCE_CACHE = new Set(["govpubs", "news"]);
+const NO_INSTANCE_CACHE = new Set(["govpubs", "news", "advisories"]);
 const cache = new Map();
 const inflight = new Map();
 

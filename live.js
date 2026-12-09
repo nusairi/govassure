@@ -299,13 +299,14 @@
     var el = byId("adv-body");
     if (!data.items || !data.items.length) return empty(el, data.error || "No advisories available.");
     // Severity badges only if the source supplies a rating (NCSC/Action Fraud RSS currently give none).
-    el.innerHTML = list(data.items.map(function (a) {
+    // Newest 3 stay visible; the rest (up to 90 days) sit in collapsible groups by period.
+    renderGrouped(el, data.items, function (a) {
       return item("div", "lv-row", a.url,
         '<div class="lv-r-top"><span class="lv-r-title">' + esc(a.title) + "</span>" +
         (a.severity ? '<span class="lv-pill lv-pill-crit">' + esc(a.severity) + "</span>" : "") +
         '<span class="lv-pill lv-pill-date">' + esc(a.source || "NCSC") + "</span></div>" +
         (a.date ? '<div class="lv-r-meta">' + esc(fmtDate(a.date)) + "</div>" : ""));
-    }), "advisories");
+    }, "advisories");
   }).catch(function () { empty(byId("adv-body"), "Advisory feed unavailable."); });
 
   // Government and Parliament publications (our own /api/govpubs: GOV.UK Search API, Commons/Lords Library, POST, Committees API)
