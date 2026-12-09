@@ -259,6 +259,8 @@ function committeesUrl(now) {
   return "https://committees-api.parliament.uk/api/Publications?" + q.toString();
 }
 
+let lastGood = null; // last result built with the GOV.UK source present (per instance; fallback only)
+
 const LICENCES = [
   { name: "Open Government Licence v3.0", url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" },
   { name: "Open Parliament Licence v3.0", url: "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/" },
@@ -280,12 +282,24 @@ const handler = async (req, res) => {
     ];
     const items = filterPublications(candidates, now);
     const anySource = !!gov || !!com || feeds.some((f) => f && f.length);
+    // GOV.UK is the main source; if its search call failed or timed out, do not publish a list without it.
+    // Serve the last complete result from this instance (marked stale) instead.
+    if (!gov && lastGood) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({ ...lastGood, stale: true });
+    }
     if (!anySource) {
       res.setHeader("Cache-Control", "s-maxage=60");
       return res.status(200).json({ updated: new Date().toISOString(), available: false, error: "Publications unavailable", items: [], licences: LICENCES });
     }
-    res.status(200).json({ updated: new Date().toISOString(), available: true, items, licences: LICENCES });
+    const payload = { updated: new Date().toISOString(), available: true, items, licences: LICENCES };
+    if (gov) lastGood = payload;
+    res.status(200).json(payload);
   } catch (e) {
+    if (lastGood) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({ ...lastGood, stale: true });
+    }
     res.setHeader("Cache-Control", "s-maxage=60");
     res.status(200).json({ updated: new Date().toISOString(), available: false, error: "Publications unavailable", items: [], licences: LICENCES });
   }

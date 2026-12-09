@@ -133,6 +133,41 @@ ok("filter: bad input", filterPublications(null, now).length === 0);
   ok("handler: one source up -> items, 15 min cache", res.o.available === true && res.o.items.length === 1 && res.o.items[0].source === "Cabinet Office" && res.h["Cache-Control"].startsWith("s-maxage=900"));
   ok("handler: licences provided", res.o.licences.length === 2 && res.o.licences.every((l) => /^https:\/\/www\.(nationalarchives\.gov\.uk|parliament\.uk)\//.test(l.url)));
   global.fetch = real;
+
+  // Per-instance cache bypass: SWA spreads requests over several instances, so /api/govpubs is never cached.
+  const adapt = require("./adapter.js");
+  let calls = 0;
+  const fake = async (req, res) => { calls++; res.setHeader("Cache-Control", "s-maxage=900"); res.status(200).json({ n: calls }); };
+  const fn = adapt("govpubs", fake);
+  const c1 = {}, c2 = {};
+  await fn(c1, {}); await fn(c2, {});
+  ok("adapter: govpubs bypasses per-instance cache", calls === 2 && c2.res.headers["X-Cache"] === "BYPASS" && c2.res.headers["Cache-Control"] === "no-store");
+  const fn2 = adapt("news", fake);
+  const c3 = {}, c4 = {};
+  await fn2(c3, {}); await fn2(c4, {});
+  ok("adapter: other feeds still cached per instance", calls === 3 && c4.res.headers["X-Cache"] === "HIT");
+
+  // GOV.UK search failing after a good run: keep the last good list instead of dropping GOV.UK items.
+  const json = (o) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
+  const govOk = { results: [{ title: "National Cyber Action Plan", link: "/government/publications/national-cyber-action-plan", public_timestamp: new Date().toISOString(), organisations: [{ slug: "cabinet-office" }], display_type: "Policy paper" }] };
+  const comOk = { items: [{ id: 1, description: "Digital inclusion inquiry report", publicationStartDate: new Date().toISOString(), committee: { id: 2, name: "Test Committee" }, type: { name: "Report" } }] };
+  global.fetch = async (url) => {
+    const u = String(url);
+    if (u.startsWith("https://www.gov.uk/api/search.json")) return json(govOk);
+    if (u.startsWith("https://committees-api.parliament.uk/")) return json(comOk);
+    throw new Error("down");
+  };
+  await g({}, res);
+  ok("handler: good run includes GOV.UK item", res.o.items.some((i) => i.title === "National Cyber Action Plan") && !res.o.stale);
+  global.fetch = async (url) => {
+    const u = String(url);
+    if (u.startsWith("https://committees-api.parliament.uk/")) return json(comOk);
+    throw new Error("down");
+  };
+  await g({}, res);
+  ok("handler: GOV.UK down -> last good list kept, marked stale", res.o.stale === true && res.o.items.some((i) => i.title === "National Cyber Action Plan") && res.h["Cache-Control"] === "no-store");
+  global.fetch = real;
+
   if (failed) { console.error(failed + " failed"); process.exit(1); }
   console.log("ALL-TESTS-PASSED");
 })();
