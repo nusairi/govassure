@@ -1,5 +1,5 @@
 // Unit tests for the UK cyber-threat news filter and collector. Run: node api/shared/_news.test.js
-const { isCyberNews, canonicalUrl, collectNews, PRESS, OFFICIAL, GENERAL, MAX_ITEMS } = require("./news.js");
+const { isCyberNews, canonicalUrl, collectNews, PRESS, OFFICIAL, GENERAL, MAX_ITEMS, HEAD_ITEMS, PER_DAY, MAX_AGE_DAYS } = require("./news.js");
 
 let failed = 0;
 function ok(name, cond) {
@@ -15,7 +15,7 @@ ok("general sources include BBC politics, BBC UK, GOV.UK and The Guardian",
   GENERAL.some((s) => s.source === "BBC" && /\/uk\/rss/.test(s.url)) &&
   GENERAL.some((s) => s.source === "GOV.UK" && /gov\.uk/.test(s.url)) &&
   GENERAL.some((s) => s.source === "The Guardian"));
-ok("panel still caps at 12 items", MAX_ITEMS === 12);
+ok("panel keeps up to 60 items, the newest 12 always", MAX_ITEMS === 60 && HEAD_ITEMS === 12 && PER_DAY === 5 && MAX_AGE_DAYS === 14);
 
 const yes = [
   { title: "Department for Work and Pensions takes some services offline after 'cyber incident'" },
@@ -81,6 +81,23 @@ ok("collectNews lists newest first",
   out[0].title.includes("cyber incident") && out[1].title.includes("Temporary disruption"));
 ok("collectNews stripped the BBC tracking query",
   out[0].url === "https://www.bbc.co.uk/news/articles/c8wy5p6pv2e2o");
+
+// Depth: many stories a day for three weeks -> newest 12 kept, then at most 5 per day for 14 days, 60 in all.
+const NOW = Date.parse("2026-12-09T12:00:00Z");
+const many = [];
+for (let d = 0; d < 21; d++) {
+  for (let k = 0; k < 15; k++) {
+    many.push({ title: `Story ${d}-${k}`, link: `https://www.theregister.com/security/s${d}-${k}/`, date: new Date(NOW - d * 86400000 - k * 3600000).toISOString(), source: "The Register" });
+  }
+}
+const deep = collectNews(many, MAX_ITEMS, NOW);
+ok("depth: capped at 60", deep.length === 60);
+ok("depth: newest 12 are the 12 newest stories", deep.slice(0, 12).every((x, i) => x.title === `Story 0-${i}`));
+const perDayCount = {};
+deep.slice(12).forEach((x) => { const k = x.date.slice(0, 10); perDayCount[k] = (perDayCount[k] || 0) + 1; });
+ok("depth: older stories reach back several days (at most 5 per day beyond the head)", Object.keys(perDayCount).length >= 8);
+ok("depth: nothing older than 14 days", collectNews(many.filter((x) => NOW - Date.parse(x.date) > 15 * 86400000).concat(many.slice(0, 12)), MAX_ITEMS, NOW).length === 12);
+ok("depth: undated items beyond the head are dropped", collectNews(many.slice(0, 12).concat([{ title: "Undated", link: "https://www.theregister.com/x/", source: "The Register" }]), MAX_ITEMS, NOW).length === 12);
 
 if (failed) {
   console.error(failed + " failed");

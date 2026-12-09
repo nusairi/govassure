@@ -111,6 +111,12 @@ a.lv-link:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .lv-trend-l{display:flex;justify-content:space-between;font-size:.72rem;color:#b3a993;padding:.15rem 1rem .5rem;border-bottom:1px solid rgba(240,201,135,.14)}
 .lv-more summary{cursor:pointer;padding:.7rem 1rem;color:var(--gold);font-weight:700;font-size:.88rem}
 .lv-more summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+/* Period groups in the news and publications cards (newest 3 stay visible above them) */
+.lv-period{border-top:1px solid rgba(240,201,135,.14)}
+.lv-period summary{display:flex;align-items:center;gap:.4rem;min-height:44px;padding:.55rem 1rem}
+.lv-period summary .lv-count{color:#b3a993;font-weight:400}
+.lv-period[open] summary{border-bottom:1px solid rgba(240,201,135,.14);background:rgba(240,201,135,.05)}
+.lv-period .lv-row:last-child{border-bottom:0}
 .lv-apps-row{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
 .lv-apps-row .section-intro{margin-bottom:0}
 @media (max-width:560px){.lv-featured-slot{min-height:600px}}

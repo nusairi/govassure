@@ -5,16 +5,16 @@
 //    Open Government Licence v3.0.
 //  - UK Parliament: House of Commons Library, House of Lords Library and POST research feeds (RSS),
 //    and the Committees API (reports, special reports, government responses). Open Parliament Licence v3.0.
-// Items are filtered by phrases in the title, last 30 days, deduplicated, newest first, max 10.
+// Items are filtered by phrases in the title, last 90 days, deduplicated, newest first, max 30.
 // Plain text only; links must be https on www.gov.uk or *.parliament.uk.
 
-const { fetchFeed } = require("./_rss");
+const { fetchFeedKeep } = require("./_rss");
 const safeUrl = require("./_url");
 
 const UA = "www.govassured.com-dashboard/1.0";
-const MAX_AGE_MS = 30 * 24 * 3600 * 1000;
-const MAX_ITEMS = 10;
-const MAX_GOV = 7;
+const MAX_AGE_MS = 90 * 24 * 3600 * 1000;
+const MAX_ITEMS = 30;
+const MAX_GOV = 20; // of MAX_ITEMS; the rest is kept for Parliament so the card stays a mix
 
 // GOV.UK organisations (slug -> pill label).
 const ORGS = {
@@ -130,7 +130,7 @@ function allowedUrl(u) {
 // ---- Normalisers (each returns { title, source, kind, date, url, extra } candidates) ----
 
 function fromGovUk(json) {
-  const rows = json && Array.isArray(json.results) ? json.results.slice(0, 300) : [];
+  const rows = json && Array.isArray(json.results) ? json.results.slice(0, 600) : [];
   return rows.map((r) => {
     if (!r || typeof r !== "object") return null;
     const orgs = Array.isArray(r.organisations) ? r.organisations : [];
@@ -224,17 +224,24 @@ function filterPublications(candidates, now = Date.now()) {
   return pick.sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, MAX_ITEMS).map(({ house, ...rest }) => rest);
 }
 
-async function fetchJson(url, timeoutMs = 8000) {
+// A source that fails or times out falls back to the last good answer this instance saw for the same key
+// (up to 6 hours old), so one slow upstream call cannot drop that source's items from the list.
+const KEEP_MS = 6 * 3600 * 1000;
+const lastJson = new Map();
+async function fetchJson(url, key, timeoutMs = 8000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": UA, Accept: "application/json" } });
-    if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) return null;
+    if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) throw new Error("bad response");
     const body = await r.text();
-    if (body.length > 3_000_000) return null;
-    return JSON.parse(body);
+    if (body.length > 3_000_000) throw new Error("too large");
+    const json = JSON.parse(body);
+    lastJson.set(key, { at: Date.now(), json });
+    return json;
   } catch {
-    return null;
+    const prev = lastJson.get(key);
+    return prev && Date.now() - prev.at < KEEP_MS ? prev.json : null;
   } finally {
     clearTimeout(t);
   }
@@ -248,18 +255,16 @@ function govUkUrl(now) {
   q.append("filter_content_purpose_supergroup[]", "research_and_statistics");
   q.append("filter_public_timestamp", "from:" + from);
   q.append("order", "-public_timestamp");
-  q.append("count", "200");
+  q.append("count", "500");
   ["title", "link", "public_timestamp", "organisations", "display_type", "description"].forEach((f) => q.append("fields[]", f));
   return "https://www.gov.uk/api/search.json?" + q.toString();
 }
 function committeesUrl(now) {
   const from = new Date(now - MAX_AGE_MS).toISOString().slice(0, 10);
-  const q = new URLSearchParams({ StartDate: from, Take: "200" });
+  const q = new URLSearchParams({ StartDate: from, Take: "300" });
   COMMITTEE_TYPES.forEach((t) => q.append("PublicationTypeIds", String(t)));
   return "https://committees-api.parliament.uk/api/Publications?" + q.toString();
 }
-
-let lastGood = null; // last result built with the GOV.UK source present (per instance; fallback only)
 
 const LICENCES = [
   { name: "Open Government Licence v3.0", url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" },
@@ -271,9 +276,9 @@ const handler = async (req, res) => {
   const now = Date.now();
   try {
     const [gov, com, ...feeds] = await Promise.all([
-      fetchJson(govUkUrl(now)),
-      fetchJson(committeesUrl(now)),
-      ...PARLIAMENT_FEEDS.map((f) => fetchFeed(f.url, f.source).catch(() => [])),
+      fetchJson(govUkUrl(now), "govuk"),
+      fetchJson(committeesUrl(now), "committees"),
+      ...PARLIAMENT_FEEDS.map((f) => fetchFeedKeep(f.url, f.source).catch(() => [])),
     ]);
     const candidates = [
       ...fromGovUk(gov),
@@ -282,24 +287,12 @@ const handler = async (req, res) => {
     ];
     const items = filterPublications(candidates, now);
     const anySource = !!gov || !!com || feeds.some((f) => f && f.length);
-    // GOV.UK is the main source; if its search call failed or timed out, do not publish a list without it.
-    // Serve the last complete result from this instance (marked stale) instead.
-    if (!gov && lastGood) {
-      res.setHeader("Cache-Control", "no-store");
-      return res.status(200).json({ ...lastGood, stale: true });
-    }
     if (!anySource) {
       res.setHeader("Cache-Control", "s-maxage=60");
       return res.status(200).json({ updated: new Date().toISOString(), available: false, error: "Publications unavailable", items: [], licences: LICENCES });
     }
-    const payload = { updated: new Date().toISOString(), available: true, items, licences: LICENCES };
-    if (gov) lastGood = payload;
-    res.status(200).json(payload);
+    res.status(200).json({ updated: new Date().toISOString(), available: true, items, licences: LICENCES });
   } catch (e) {
-    if (lastGood) {
-      res.setHeader("Cache-Control", "no-store");
-      return res.status(200).json({ ...lastGood, stale: true });
-    }
     res.setHeader("Cache-Control", "s-maxage=60");
     res.status(200).json({ updated: new Date().toISOString(), available: false, error: "Publications unavailable", items: [], licences: LICENCES });
   }

@@ -9,7 +9,7 @@
 // published. BBC, The Guardian and GOV.UK are general feeds, so only cyber-relevant
 // items are kept (plus official GOV.UK notices of a department service incident).
 
-const { fetchFeed } = require("./_rss");
+const { fetchFeedKeep } = require("./_rss");
 const safeUrl = require("./_url");
 
 const PRESS = [
@@ -34,7 +34,13 @@ const GENERAL = [
   { url: "https://www.gov.uk/search/news-and-communications.atom", source: "GOV.UK" },
 ];
 
-const MAX_ITEMS = 12;
+// The newest HEAD_ITEMS are always kept (they feed the ticker and the top of the card). Older stories are
+// kept for up to MAX_AGE_DAYS, at most PER_DAY per calendar day so one busy day cannot use up the whole
+// list, and MAX_ITEMS in total. The card groups the older ones by week and month.
+const MAX_ITEMS = 60;
+const HEAD_ITEMS = 12;
+const PER_DAY = 5;
+const MAX_AGE_DAYS = 14;
 
 // Tracking params that news RSS links often append; stripped so the same story dedupes
 // and the public URL stays clean.
@@ -137,9 +143,9 @@ function canonicalUrl(u) {
 }
 
 // items: already tagged with source and optionally filtered. Returns the payload list.
-function collectNews(items, limit = MAX_ITEMS) {
+function collectNews(items, limit = MAX_ITEMS, now = Date.now()) {
   const seen = new Set();
-  return (Array.isArray(items) ? items : [])
+  const sorted = (Array.isArray(items) ? items : [])
     .filter((i) => i && i.title && i.link)
     .map((i) => ({ title: i.title, url: canonicalUrl(i.link), date: i.date || "", source: i.source || "News" }))
     .filter((i) => {
@@ -149,14 +155,31 @@ function collectNews(items, limit = MAX_ITEMS) {
       seen.add(key);
       return true;
     })
-    .sort((a, b) => ts(b.date) - ts(a.date))
-    .slice(0, limit);
+    .sort((a, b) => ts(b.date) - ts(a.date));
+  const head = Math.min(HEAD_ITEMS, limit);
+  const perDay = new Map();
+  const out = [];
+  for (const i of sorted) {
+    const t = ts(i.date);
+    if (out.length >= head) {
+      if (!t || now - t > MAX_AGE_DAYS * 86400000) continue;
+      const day = new Date(t).toISOString().slice(0, 10);
+      if ((perDay.get(day) || 0) >= PER_DAY) continue;
+    }
+    if (t) {
+      const day = new Date(t).toISOString().slice(0, 10);
+      perDay.set(day, (perDay.get(day) || 0) + 1);
+    }
+    out.push(i);
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 async function fetchNews() {
-  const press = PRESS.map((s) => fetchFeed(s.url, s.source).catch(() => []));
-  const official = OFFICIAL.map((s) => fetchFeed(s.url, s.source).catch(() => []));
-  const general = GENERAL.map((s) => fetchFeed(s.url, s.source).catch(() => []));
+  const press = PRESS.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
+  const official = OFFICIAL.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
+  const general = GENERAL.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
   const [pressRows, officialRows, generalRows] = await Promise.all([
     Promise.all(press),
     Promise.all(official),
@@ -188,6 +211,9 @@ Object.assign(module.exports, {
   OFFICIAL,
   GENERAL,
   MAX_ITEMS,
+  HEAD_ITEMS,
+  PER_DAY,
+  MAX_AGE_DAYS,
   isCyberNews,
   canonicalUrl,
   collectNews,
