@@ -14,7 +14,9 @@ const SOURCES = [
   { url: NCSC + "blog-post-rss-feed.xml", source: "NCSC Blog" },
   { url: NCSC + "guidance-rss-feed.xml", source: "NCSC Guidance" },
   { url: NCSC + "all-rss-feed.xml", source: "NCSC" },
-  { url: "https://www.actionfraud.police.uk/feeds/alerts", source: "Action Fraud" },
+  // Action Fraud sits behind a bot filter and often answers 403 or not at all, so it gets a short timeout:
+  // the card must not wait on it (the response is rebuilt on every request).
+  { url: "https://www.actionfraud.police.uk/feeds/alerts", source: "Action Fraud", timeout: 2000 },
 ];
 
 const MAX_AGE_DAYS = 90;
@@ -69,7 +71,7 @@ function collectAdvisories(items, now = Date.now()) {
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=1800");
   try {
-    const results = await Promise.all(SOURCES.map((s) => fetchFeedKeep(s.url, s.source)));
+    const results = await Promise.all(SOURCES.map((s) => fetchFeedKeep(s.url, s.source, s.timeout)));
     const items = collectAdvisories(results.flat());
     if (!items.length) res.setHeader("Cache-Control", "s-maxage=60");
     res.status(200).json({ updated: new Date().toISOString(), items });
