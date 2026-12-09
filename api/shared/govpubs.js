@@ -207,7 +207,10 @@ function filterPublications(candidates, now = Date.now()) {
     .map((c) => {
       const title = clean(c.title, 160);
       // Committee report titles are often "5th Report - <topic>"; the inquiry title also counts as a title.
-      const match = isTechTitle(title, clean(c.extra, 400)) || (c.titleExtra ? isTechTitle(clean(c.titleExtra, 200)) : false);
+      // GOV.UK descriptions often mention cyber in passing (e.g. "Economic security: behavioural evidence
+      // stocktake"), so GOV.UK items must match on the title. Parliament briefings keep the description match.
+      const govUkItem = typeof c.url === "string" && /^https:\/\/www\.gov\.uk\//i.test(c.url);
+      const match = isTechTitle(title, govUkItem ? "" : clean(c.extra, 400)) || (c.titleExtra ? isTechTitle(clean(c.titleExtra, 200)) : false);
       return { title, source: clean(c.source, 24) || "GOV.UK", kind: clean(c.kind, 110), url: allowedUrl(c.url), ts: Date.parse(c.date), match };
     })
     .filter((c) => c.title && c.url && c.match && !isNaN(c.ts) && c.ts <= now + 24 * 3600 * 1000 && now - c.ts <= MAX_AGE_MS)
