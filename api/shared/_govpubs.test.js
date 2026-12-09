@@ -193,3 +193,9 @@ ok("filter: bad input", filterPublications(null, now).length === 0);
   if (failed) { console.error(failed + " failed"); process.exit(1); }
   console.log("ALL-TESTS-PASSED");
 })();
+
+// December 2026 coverage gaps found in the audit: new business-department slug, DCMS, e-commerce wording,
+// and Library RSS feeds that only list 10 items per page.
+ok("orgs: BIST (new slug) and DCMS included", g.ORGS["department-for-business-innovation-science-and-trade"] === "BIST" && g.ORGS["department-for-digital-culture-media-and-sport"] === "DCMS");
+ok("keywords: electronic commerce / e-commerce", g.isTechTitle("Agreement on electronic commerce: International Agreements Committee report") && g.isTechTitle("6th Report - Scrutiny of International Agreements: Agreement on Electronic Commerce", "E-Commerce Agreement"));
+ok("keywords: still drops unrelated", !g.isTechTitle("Budget 2026 and Finance Bill 2026-27") && !g.isTechTitle("Loot boxes in video games"));

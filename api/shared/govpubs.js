@@ -29,13 +29,19 @@ const ORGS = {
   "information-commissioner-s-office": "ICO",
   "ofcom": "Ofcom",
   "department-for-business-and-trade": "DBT",
+  // The business department's newer slug (Department for Business, Innovation, Science and Trade).
+  "department-for-business-innovation-science-and-trade": "BIST",
+  "department-for-digital-culture-media-and-sport": "DCMS",
   "government-communications-headquarters": "GCHQ",
 };
 
+// The Library RSS feeds list only their latest 10 items. The Commons Library publishes about 7 a day, so
+// its first page covers barely a day and relevant briefings fall off within hours. Each feed is read page by
+// page (?paged=N) until it reaches past the 90-day window or maxPages.
 const PARLIAMENT_FEEDS = [
-  { url: "https://commonslibrary.parliament.uk/feed/", source: "Commons Library", kind: "Research briefing" },
-  { url: "https://lordslibrary.parliament.uk/feed/", source: "Lords Library", kind: "Research briefing" },
-  { url: "https://post.parliament.uk/feed/", source: "POST", kind: "Research briefing" },
+  { url: "https://commonslibrary.parliament.uk/feed/", source: "Commons Library", kind: "Research briefing", maxPages: 10 },
+  { url: "https://lordslibrary.parliament.uk/feed/", source: "Lords Library", kind: "Research briefing", maxPages: 4 },
+  { url: "https://post.parliament.uk/feed/", source: "POST", kind: "Research briefing", maxPages: 1 },
 ];
 
 // Committees API publication types: 1 Report, 2 Special Report, 12 Government Response.
@@ -83,6 +89,8 @@ const POSITIVE = [
   /\binvestigatory\s+powers\s+(?:act|bill|commissioner|tribunal)\b/i,
   /\bspyware\b/i,
   /\bGOV\.UK\b/,
+  /\be-?commerce\b/i,
+  /\belectronic\s+commerce\b/i,
 ];
 // Strong terms that may also be matched in a description (where broad words like "data" are too noisy).
 const STRONG = [/\bcyber\w*/i, /\bartificial\s+intelligence\b/i, /\bAI\b/, /\bfacial\s+recognition\b/i, /\bransomware\b/i, /\bnetwork\s+and\s+information\s+systems\b/i];
@@ -271,6 +279,20 @@ const LICENCES = [
   { name: "Open Parliament Licence v3.0", url: "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/" },
 ];
 
+async function fetchPagedFeed(feed, now) {
+  const max = feed.maxPages || 1;
+  const all = [];
+  for (let p = 1; p <= max; p++) {
+    const url = p === 1 ? feed.url : feed.url + "?paged=" + p;
+    const items = await fetchFeedKeep(url, feed.source).catch(() => []);
+    if (!items.length) break;
+    all.push(...items);
+    const oldest = Math.min(...items.map((i) => Date.parse(i.date) || Infinity));
+    if (now - oldest > MAX_AGE_MS) break;
+  }
+  return all;
+}
+
 const handler = async (req, res) => {
   res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
   const now = Date.now();
@@ -278,7 +300,7 @@ const handler = async (req, res) => {
     const [gov, com, ...feeds] = await Promise.all([
       fetchJson(govUkUrl(now), "govuk"),
       fetchJson(committeesUrl(now), "committees"),
-      ...PARLIAMENT_FEEDS.map((f) => fetchFeedKeep(f.url, f.source).catch(() => [])),
+      ...PARLIAMENT_FEEDS.map((f) => fetchPagedFeed(f, now)),
     ]);
     const candidates = [
       ...fromGovUk(gov),
