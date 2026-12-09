@@ -1,34 +1,59 @@
 // Adapts the Vercel-style (req, res) handlers to Azure Functions (v3 programming model, no dependencies).
 // Responses are cached in memory per instance for the handler's s-maxage, like the original server.js.
+//
+// Static Web Apps runs the managed API on several instances and spreads requests across them, so each
+// instance's cache can hold a snapshot taken at a different time. That makes a feed appear to change
+// between refreshes (a new publication shows, then disappears). Functions listed here are therefore
+// always rebuilt from their sources and never served from, or stored in, the per-instance cache.
+// Requests that arrive while a rebuild is already running share its result, so a burst of visitors
+// costs one set of upstream calls per instance, not one each. The upstream sources are CDN-cached
+// (GOV.UK sends max-age=300), so this is light on them.
+const NO_INSTANCE_CACHE = new Set(["govpubs", "news", "advisories", "kev"]);
 const cache = new Map();
+const inflight = new Map();
 
 module.exports = function adapt(name, handler) {
   return async function (context, req) {
+    const useCache = !NO_INSTANCE_CACHE.has(name);
+    if (!useCache) {
+      let p = inflight.get(name);
+      if (!p) {
+        p = build(name, handler, req, false).finally(() => inflight.delete(name));
+        inflight.set(name, p);
+      }
+      context.res = await p;
+      return;
+    }
     const hit = cache.get(name);
     if (hit && hit.exp > Date.now()) {
       context.res = { status: hit.status, headers: { ...hit.headers, "X-Cache": "HIT" }, body: hit.body };
       return;
     }
-    const headers = {};
-    let status = 200;
-    let body = "";
-    const res = {
-      setHeader: (k, v) => { headers[k] = v; },
-      status: (s) => { status = s; return res; },
-      json: (obj) => {
-        body = JSON.stringify(obj);
-        headers["Content-Type"] = "application/json; charset=utf-8";
-      },
-    };
-    try {
-      await handler({ query: req.query || {}, headers: req.headers || {} }, res);
-    } catch (e) {
-      status = 500;
-      body = JSON.stringify({ error: "Feed error", items: [] });
-      headers["Content-Type"] = "application/json; charset=utf-8";
-    }
-    const m = /s-maxage=(\d+)/.exec(headers["Cache-Control"] || "");
-    if (m && status === 200) cache.set(name, { exp: Date.now() + Number(m[1]) * 1000, status, headers: { ...headers }, body });
-    context.res = { status, headers: { ...headers, "X-Cache": "MISS" }, body };
+    context.res = await build(name, handler, req, true);
   };
 };
+
+async function build(name, handler, req, useCache) {
+  const headers = {};
+  let status = 200;
+  let body = "";
+  const res = {
+    setHeader: (k, v) => { headers[k] = v; },
+    status: (s) => { status = s; return res; },
+    json: (obj) => {
+      body = JSON.stringify(obj);
+      headers["Content-Type"] = "application/json; charset=utf-8";
+    },
+  };
+  try {
+    await handler({ query: (req && req.query) || {}, headers: (req && req.headers) || {} }, res);
+  } catch (e) {
+    status = 500;
+    body = JSON.stringify({ error: "Feed error", items: [] });
+    headers["Content-Type"] = "application/json; charset=utf-8";
+  }
+  const m = /s-maxage=(\d+)/.exec(headers["Cache-Control"] || "");
+  if (useCache && m && status === 200) cache.set(name, { exp: Date.now() + Number(m[1]) * 1000, status, headers: { ...headers }, body });
+  if (!useCache) headers["Cache-Control"] = "no-store";
+  return { status, headers: { ...headers, "X-Cache": useCache ? "MISS" : "BYPASS" }, body };
+}

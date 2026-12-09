@@ -5,16 +5,16 @@
 //    Open Government Licence v3.0.
 //  - UK Parliament: House of Commons Library, House of Lords Library and POST research feeds (RSS),
 //    and the Committees API (reports, special reports, government responses). Open Parliament Licence v3.0.
-// Items are filtered by phrases in the title, last 30 days, deduplicated, newest first, max 10.
+// Items are filtered by phrases in the title, last 90 days, deduplicated, newest first, max 30.
 // Plain text only; links must be https on www.gov.uk or *.parliament.uk.
 
-const { fetchFeed } = require("./_rss");
+const { fetchFeedKeep } = require("./_rss");
 const safeUrl = require("./_url");
 
 const UA = "www.govassured.com-dashboard/1.0";
-const MAX_AGE_MS = 30 * 24 * 3600 * 1000;
-const MAX_ITEMS = 10;
-const MAX_GOV = 7;
+const MAX_AGE_MS = 90 * 24 * 3600 * 1000;
+const MAX_ITEMS = 30;
+const MAX_GOV = 20; // of MAX_ITEMS; the rest is kept for Parliament so the card stays a mix
 
 // GOV.UK organisations (slug -> pill label).
 const ORGS = {
@@ -29,13 +29,19 @@ const ORGS = {
   "information-commissioner-s-office": "ICO",
   "ofcom": "Ofcom",
   "department-for-business-and-trade": "DBT",
+  // The business department's newer slug (Department for Business, Innovation, Science and Trade).
+  "department-for-business-innovation-science-and-trade": "BIST",
+  "department-for-digital-culture-media-and-sport": "DCMS",
   "government-communications-headquarters": "GCHQ",
 };
 
+// The Library RSS feeds list only their latest 10 items. The Commons Library publishes about 7 a day, so
+// its first page covers barely a day and relevant briefings fall off within hours. Each feed is read page by
+// page (?paged=N) until it reaches past the 90-day window or maxPages.
 const PARLIAMENT_FEEDS = [
-  { url: "https://commonslibrary.parliament.uk/feed/", source: "Commons Library", kind: "Research briefing" },
-  { url: "https://lordslibrary.parliament.uk/feed/", source: "Lords Library", kind: "Research briefing" },
-  { url: "https://post.parliament.uk/feed/", source: "POST", kind: "Research briefing" },
+  { url: "https://commonslibrary.parliament.uk/feed/", source: "Commons Library", kind: "Research briefing", maxPages: 10 },
+  { url: "https://lordslibrary.parliament.uk/feed/", source: "Lords Library", kind: "Research briefing", maxPages: 4 },
+  { url: "https://post.parliament.uk/feed/", source: "POST", kind: "Research briefing", maxPages: 1 },
 ];
 
 // Committees API publication types: 1 Report, 2 Special Report, 12 Government Response.
@@ -83,6 +89,8 @@ const POSITIVE = [
   /\binvestigatory\s+powers\s+(?:act|bill|commissioner|tribunal)\b/i,
   /\bspyware\b/i,
   /\bGOV\.UK\b/,
+  /\be-?commerce\b/i,
+  /\belectronic\s+commerce\b/i,
 ];
 // Strong terms that may also be matched in a description (where broad words like "data" are too noisy).
 const STRONG = [/\bcyber\w*/i, /\bartificial\s+intelligence\b/i, /\bAI\b/, /\bfacial\s+recognition\b/i, /\bransomware\b/i, /\bnetwork\s+and\s+information\s+systems\b/i];
@@ -130,7 +138,7 @@ function allowedUrl(u) {
 // ---- Normalisers (each returns { title, source, kind, date, url, extra } candidates) ----
 
 function fromGovUk(json) {
-  const rows = json && Array.isArray(json.results) ? json.results.slice(0, 300) : [];
+  const rows = json && Array.isArray(json.results) ? json.results.slice(0, 600) : [];
   return rows.map((r) => {
     if (!r || typeof r !== "object") return null;
     const orgs = Array.isArray(r.organisations) ? r.organisations : [];
@@ -199,7 +207,10 @@ function filterPublications(candidates, now = Date.now()) {
     .map((c) => {
       const title = clean(c.title, 160);
       // Committee report titles are often "5th Report - <topic>"; the inquiry title also counts as a title.
-      const match = isTechTitle(title, clean(c.extra, 400)) || (c.titleExtra ? isTechTitle(clean(c.titleExtra, 200)) : false);
+      // GOV.UK descriptions often mention cyber in passing (e.g. "Economic security: behavioural evidence
+      // stocktake"), so GOV.UK items must match on the title. Parliament briefings keep the description match.
+      const govUkItem = typeof c.url === "string" && /^https:\/\/www\.gov\.uk\//i.test(c.url);
+      const match = isTechTitle(title, govUkItem ? "" : clean(c.extra, 400)) || (c.titleExtra ? isTechTitle(clean(c.titleExtra, 200)) : false);
       return { title, source: clean(c.source, 24) || "GOV.UK", kind: clean(c.kind, 110), url: allowedUrl(c.url), ts: Date.parse(c.date), match };
     })
     .filter((c) => c.title && c.url && c.match && !isNaN(c.ts) && c.ts <= now + 24 * 3600 * 1000 && now - c.ts <= MAX_AGE_MS)
@@ -224,17 +235,24 @@ function filterPublications(candidates, now = Date.now()) {
   return pick.sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, MAX_ITEMS).map(({ house, ...rest }) => rest);
 }
 
-async function fetchJson(url, timeoutMs = 8000) {
+// A source that fails or times out falls back to the last good answer this instance saw for the same key
+// (up to 6 hours old), so one slow upstream call cannot drop that source's items from the list.
+const KEEP_MS = 6 * 3600 * 1000;
+const lastJson = new Map();
+async function fetchJson(url, key, timeoutMs = 8000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": UA, Accept: "application/json" } });
-    if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) return null;
+    if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) throw new Error("bad response");
     const body = await r.text();
-    if (body.length > 3_000_000) return null;
-    return JSON.parse(body);
+    if (body.length > 3_000_000) throw new Error("too large");
+    const json = JSON.parse(body);
+    lastJson.set(key, { at: Date.now(), json });
+    return json;
   } catch {
-    return null;
+    const prev = lastJson.get(key);
+    return prev && Date.now() - prev.at < KEEP_MS ? prev.json : null;
   } finally {
     clearTimeout(t);
   }
@@ -248,13 +266,13 @@ function govUkUrl(now) {
   q.append("filter_content_purpose_supergroup[]", "research_and_statistics");
   q.append("filter_public_timestamp", "from:" + from);
   q.append("order", "-public_timestamp");
-  q.append("count", "200");
+  q.append("count", "500");
   ["title", "link", "public_timestamp", "organisations", "display_type", "description"].forEach((f) => q.append("fields[]", f));
   return "https://www.gov.uk/api/search.json?" + q.toString();
 }
 function committeesUrl(now) {
   const from = new Date(now - MAX_AGE_MS).toISOString().slice(0, 10);
-  const q = new URLSearchParams({ StartDate: from, Take: "200" });
+  const q = new URLSearchParams({ StartDate: from, Take: "300" });
   COMMITTEE_TYPES.forEach((t) => q.append("PublicationTypeIds", String(t)));
   return "https://committees-api.parliament.uk/api/Publications?" + q.toString();
 }
@@ -264,14 +282,47 @@ const LICENCES = [
   { name: "Open Parliament Licence v3.0", url: "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/" },
 ];
 
+// The whole rebuild shares one time budget, well inside the 30 s Azure Functions limit (host.json). Pages
+// are fetched in small parallel waves, not one after another, and every request is cut off at the
+// budget. A request that is cut off (or fails) falls back to its last good copy, so when an upstream is
+// slow the list still comes back from what was already known instead of timing out. Paging stops as
+// soon as a page reaches back past the 90-day window.
+const BUDGET_MS = 8000;
+const WAVE = 3;
+async function fetchPagedFeed(feed, now, until = Date.now() + BUDGET_MS) {
+  const max = feed.maxPages || 1;
+  // Past the budget a request gets 1 ms: it is cut off at once and answers from its last good copy.
+  const left = () => Math.max(1, until - Date.now());
+  const urlOf = (p) => (p === 1 ? feed.url : feed.url + "?paged=" + p);
+  const all = [];
+  const pastWindow = (items) => now - Math.min(...items.map((i) => Date.parse(i.date) || Infinity)) > MAX_AGE_MS;
+  // Page 1 alone first: most feeds (Lords, POST) need nothing more, and it tells us whether to go on.
+  let first = await fetchFeedKeep(urlOf(1), feed.source, left()).catch(() => []);
+  if (!first.length) return all;
+  all.push(...first);
+  let done = pastWindow(first);
+  for (let p = 2; p <= max && !done; p += WAVE) {
+    const pages = [];
+    for (let q = p; q < p + WAVE && q <= max; q++) pages.push(q);
+    const got = await Promise.all(pages.map((q) => fetchFeedKeep(urlOf(q), feed.source, left()).catch(() => [])));
+    for (const items of got) {
+      if (!items.length) { done = true; break; }
+      all.push(...items);
+      if (pastWindow(items)) { done = true; break; }
+    }
+  }
+  return all;
+}
+
 const handler = async (req, res) => {
   res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
   const now = Date.now();
+  const until = now + BUDGET_MS;
   try {
     const [gov, com, ...feeds] = await Promise.all([
-      fetchJson(govUkUrl(now)),
-      fetchJson(committeesUrl(now)),
-      ...PARLIAMENT_FEEDS.map((f) => fetchFeed(f.url, f.source).catch(() => [])),
+      fetchJson(govUkUrl(now), "govuk", BUDGET_MS),
+      fetchJson(committeesUrl(now), "committees", BUDGET_MS),
+      ...PARLIAMENT_FEEDS.map((f) => fetchPagedFeed(f, now, until)),
     ]);
     const candidates = [
       ...fromGovUk(gov),
@@ -292,4 +343,4 @@ const handler = async (req, res) => {
 };
 
 module.exports = handler;
-Object.assign(module.exports, { isTechTitle, filterPublications, fromGovUk, fromCommittees, fromFeed, allowedUrl, ORGS, LICENCES });
+Object.assign(module.exports, { BUDGET_MS, fetchPagedFeed, isTechTitle, filterPublications, fromGovUk, fromCommittees, fromFeed, allowedUrl, ORGS, LICENCES });

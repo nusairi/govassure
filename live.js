@@ -51,6 +51,55 @@
     if (rows.length <= 3) return head;
     return head + '<details class="lv-more"><summary>View all ' + esc(label) + " (" + rows.length + ")</summary>" + rows.slice(3).join("") + "</details>";
   }
+  // Longer feeds (news, publications): newest 3 stay visible, older rows sit in collapsible groups by period.
+  // Native details/summary, so it works with the keyboard and screen readers and needs no inline script or style.
+  var LONDON = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "numeric", day: "numeric" });
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function dayParts(t) {
+    var o = {};
+    LONDON.formatToParts(t).forEach(function (p) { if (p.type !== "literal") o[p.type] = Number(p.value); });
+    return o;
+  }
+  function dayIndex(p) { return Math.floor(Date.UTC(p.year, p.month - 1, p.day) / 86400000); }
+  function periodOf(d, now) {
+    var t = new Date(d);
+    if (isNaN(t)) return { key: "older", label: "Earlier" };
+    var n = dayParts(now), p = dayParts(t), i = dayIndex(p), today = dayIndex(n);
+    var weekStart = today - ((new Date(Date.UTC(n.year, n.month - 1, n.day)).getUTCDay() + 6) % 7);
+    var monthStart = Math.floor(Date.UTC(n.year, n.month - 1, 1) / 86400000);
+    var lastMonthStart = Math.floor(Date.UTC(n.year, n.month - 2, 1) / 86400000);
+    if (i >= weekStart) return { key: "week", label: "This week" };
+    if (i >= weekStart - 7) return { key: "lastweek", label: "Last week" };
+    if (i >= monthStart) return { key: "month", label: "Earlier this month" };
+    if (i >= lastMonthStart) return { key: "lastmonth", label: "Last month" };
+    return { key: p.year + "-" + p.month, label: MONTHS[p.month - 1] + " " + p.year };
+  }
+  function groupedList(items, rowFn, label, now, dateKey) {
+    dateKey = dateKey || "date";
+    var rows = items.map(rowFn);
+    var head = rows.slice(0, 3).join("");
+    if (rows.length <= 3) return head;
+    var groups = [], byKey = {};
+    for (var k = 3; k < items.length; k++) {
+      var per = periodOf(items[k][dateKey], now || new Date());
+      var g = byKey[per.key];
+      if (!g) { g = byKey[per.key] = { key: per.key, label: per.label, rows: [] }; groups.push(g); }
+      g.rows.push(rows[k]);
+    }
+    return head + groups.map(function (g) {
+      return '<details class="lv-more lv-period" data-g="' + esc(label + ":" + g.key) + '"><summary>' + esc(g.label) +
+        ' <span class="lv-count">(' + g.rows.length + ")</span></summary>" + g.rows.join("") + "</details>";
+    }).join("");
+  }
+  // Re-render a grouped list without closing the groups the reader has opened.
+  function renderGrouped(el, items, rowFn, label, prefix, dateKey) {
+    prefix = prefix || "";
+    var open = {};
+    Array.prototype.forEach.call(el.querySelectorAll("details[open][data-g]"), function (d) { open[d.getAttribute("data-g")] = true; });
+    var fresh = prefix + groupedList(items, rowFn, label, null, dateKey);
+    el.innerHTML = fresh;
+    Array.prototype.forEach.call(el.querySelectorAll("details[data-g]"), function (d) { if (open[d.getAttribute("data-g")]) d.open = true; });
+  }
   function safe(url) { return typeof url === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(url); }
 
   // CISA KEV
@@ -86,12 +135,13 @@
         '<line x1="0" y1="60.5" x2="300" y2="60.5"></line></svg><div class="lv-trend-l"><span>30 days ago</span><span>today</span></div>';
     }
     if (!data.items || !data.items.length) { el.innerHTML = top || ""; if (!top) empty(el, data.error || "No KEV entries available."); return; }
-    el.innerHTML = top + list(data.items.map(function (v) {
+    // Newest 3 stay visible; the rest (up to 90 days) sit in collapsible groups by the date CISA added them.
+    renderGrouped(el, data.items, function (v) {
       return item("div", "lv-row", v.url,
         '<div class="lv-r-top"><span class="lv-r-title">' + esc(v.cveID) + " — " + esc(v.vendor) + " " + esc(v.product) + "</span>" +
         (v.ransomware ? '<span class="lv-pill lv-pill-ransom">ransomware</span>' : '<span class="lv-pill lv-pill-crit">exploited</span>') + "</div>" +
         '<div class="lv-r-meta">Added ' + esc(fmtDate(v.dateAdded)) + (v.dueDate ? " · patch by " + esc(fmtDate(v.dueDate)) : "") + "</div>");
-    }), "KEV entries");
+    }, "KEV entries", top, "dateAdded");
   }).catch(function () { empty(byId("kev-body"), "KEV feed unavailable."); empty(byId("featured-wrap"), "KEV feed unavailable."); });
 
   // UK cyber news: panel and ticker
@@ -112,21 +162,26 @@
     get("/api/news").then(function (data) {
       var items = data.items || [];
       var el = byId("news-body");
+      var sig = items.map(function (a) { return a.title + " " + (a.url || ""); }).join("|");
+      if (sig === lastSig && items.length) return; // nothing new: leave the card as the reader has it
       if (!items.length) {
         empty(el, data.error || "No recent UK cyber news found.");
       } else {
-        el.innerHTML = list(items.map(function (a) {
+        renderGrouped(el, items, function (a) {
           return item("div", "lv-row", a.url,
             '<div class="lv-r-top"><span class="lv-r-title">' + esc(a.title) + "</span>" +
             '<span class="lv-pill lv-pill-news">' + esc(a.source || "News") + "</span></div>" +
             (a.date ? '<div class="lv-r-meta">' + esc(fmtDate(a.date)) + " · " + esc(daysAgo(a.date)) + "</div>" : ""));
-        }), "news");
+        }, "news");
       }
-      var sig = items.map(function (a) { return a.title + " " + (a.url || ""); }).join("|");
-      if (sig !== lastSig) { buildTicker(items); lastSig = sig; }
+      if (sig !== lastSig) { buildTicker(items.slice(0, 12)); lastSig = sig; }
     }).catch(function () {
+      // A failed refresh keeps the list the reader already has (it is only a little stale). When there is
+      // none yet, say so, and reset the signature so the next good response always repaints the card.
+      if (lastSig) return;
       empty(byId("news-body"), "News feed unavailable.");
-      if (!lastSig) buildTicker(null);
+      buildTicker(null);
+      lastSig = "";
     });
   }
   loadNews();
@@ -252,27 +307,28 @@
     var el = byId("adv-body");
     if (!data.items || !data.items.length) return empty(el, data.error || "No advisories available.");
     // Severity badges only if the source supplies a rating (NCSC/Action Fraud RSS currently give none).
-    el.innerHTML = list(data.items.map(function (a) {
+    // Newest 3 stay visible; the rest (up to 90 days) sit in collapsible groups by period.
+    renderGrouped(el, data.items, function (a) {
       return item("div", "lv-row", a.url,
         '<div class="lv-r-top"><span class="lv-r-title">' + esc(a.title) + "</span>" +
         (a.severity ? '<span class="lv-pill lv-pill-crit">' + esc(a.severity) + "</span>" : "") +
         '<span class="lv-pill lv-pill-date">' + esc(a.source || "NCSC") + "</span></div>" +
         (a.date ? '<div class="lv-r-meta">' + esc(fmtDate(a.date)) + "</div>" : ""));
-    }), "advisories");
+    }, "advisories");
   }).catch(function () { empty(byId("adv-body"), "Advisory feed unavailable."); });
 
   // Government and Parliament publications (our own /api/govpubs: GOV.UK Search API, Commons/Lords Library, POST, Committees API)
   get("/api/govpubs").then(function (data) {
     var el = byId("pubs-body");
     if (!data || !data.available) return empty(el, "Publications unavailable.");
-    if (!data.items || !data.items.length) return empty(el, "No IT-related publications in the last 30 days.");
-    el.innerHTML = list(data.items.map(function (p) {
+    if (!data.items || !data.items.length) return empty(el, "No IT-related publications in the last 90 days.");
+    renderGrouped(el, data.items, function (p) {
       var parl = /^https:\/\/([a-z0-9-]+\.)*parliament\.uk\//i.test(p.url || "");
       return item("div", "lv-row", p.url,
         '<div class="lv-r-top"><span class="lv-r-title">' + esc(p.title) + "</span>" +
         '<span class="lv-pill ' + (parl ? "lv-pill-grp" : "lv-pill-news") + '">' + esc(p.source || (parl ? "Parliament" : "GOV.UK")) + "</span></div>" +
         '<div class="lv-r-meta">' + (p.kind ? esc(p.kind) + " · " : "") + esc(fmtDate(p.date)) + "</div>");
-    }), "publications");
+    }, "publications");
     (data.licences || []).forEach(function (l, k) {
       var span = byId(k === 0 ? "pubs-ogl" : "pubs-opl");
       if (span && /^https:\/\/www\.(nationalarchives\.gov\.uk|parliament\.uk)\/[^\s"'<>]*$/.test(l.url || "")) {

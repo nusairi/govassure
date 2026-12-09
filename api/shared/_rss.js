@@ -66,4 +66,16 @@ async function fetchFeed(url, source, timeoutMs = 6000) {
   }
 }
 
-module.exports = { parseFeed, fetchFeed, decode };
+// Like fetchFeed, but a feed that fails (fetchFeed returns []) falls back to the last non-empty result
+// this instance saw for the same URL, for up to 6 hours. Without this a brief upstream failure silently
+// drops that source's items, and the list differs from the one served a moment earlier by another instance.
+const KEEP_MS = 6 * 3600 * 1000;
+const lastFeed = new Map();
+async function fetchFeedKeep(url, source, timeoutMs) {
+  const items = await fetchFeed(url, source, timeoutMs);
+  if (items.length) { lastFeed.set(url, { at: Date.now(), items }); return items; }
+  const prev = lastFeed.get(url);
+  return prev && Date.now() - prev.at < KEEP_MS ? prev.items : items;
+}
+
+module.exports = { parseFeed, fetchFeed, fetchFeedKeep, decode };
