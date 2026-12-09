@@ -282,16 +282,34 @@ const LICENCES = [
   { name: "Open Parliament Licence v3.0", url: "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/" },
 ];
 
-async function fetchPagedFeed(feed, now) {
+// The whole rebuild shares one time budget, well inside the 30 s Azure Functions limit (host.json). Pages
+// are fetched in small parallel waves, not one after another, and every request is cut off at the
+// budget. A request that is cut off (or fails) falls back to its last good copy, so when an upstream is
+// slow the list still comes back from what was already known instead of timing out. Paging stops as
+// soon as a page reaches back past the 90-day window.
+const BUDGET_MS = 8000;
+const WAVE = 3;
+async function fetchPagedFeed(feed, now, until = Date.now() + BUDGET_MS) {
   const max = feed.maxPages || 1;
+  // Past the budget a request gets 1 ms: it is cut off at once and answers from its last good copy.
+  const left = () => Math.max(1, until - Date.now());
+  const urlOf = (p) => (p === 1 ? feed.url : feed.url + "?paged=" + p);
   const all = [];
-  for (let p = 1; p <= max; p++) {
-    const url = p === 1 ? feed.url : feed.url + "?paged=" + p;
-    const items = await fetchFeedKeep(url, feed.source).catch(() => []);
-    if (!items.length) break;
-    all.push(...items);
-    const oldest = Math.min(...items.map((i) => Date.parse(i.date) || Infinity));
-    if (now - oldest > MAX_AGE_MS) break;
+  const pastWindow = (items) => now - Math.min(...items.map((i) => Date.parse(i.date) || Infinity)) > MAX_AGE_MS;
+  // Page 1 alone first: most feeds (Lords, POST) need nothing more, and it tells us whether to go on.
+  let first = await fetchFeedKeep(urlOf(1), feed.source, left()).catch(() => []);
+  if (!first.length) return all;
+  all.push(...first);
+  let done = pastWindow(first);
+  for (let p = 2; p <= max && !done; p += WAVE) {
+    const pages = [];
+    for (let q = p; q < p + WAVE && q <= max; q++) pages.push(q);
+    const got = await Promise.all(pages.map((q) => fetchFeedKeep(urlOf(q), feed.source, left()).catch(() => [])));
+    for (const items of got) {
+      if (!items.length) { done = true; break; }
+      all.push(...items);
+      if (pastWindow(items)) { done = true; break; }
+    }
   }
   return all;
 }
@@ -299,11 +317,12 @@ async function fetchPagedFeed(feed, now) {
 const handler = async (req, res) => {
   res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
   const now = Date.now();
+  const until = now + BUDGET_MS;
   try {
     const [gov, com, ...feeds] = await Promise.all([
-      fetchJson(govUkUrl(now), "govuk"),
-      fetchJson(committeesUrl(now), "committees"),
-      ...PARLIAMENT_FEEDS.map((f) => fetchPagedFeed(f, now)),
+      fetchJson(govUkUrl(now), "govuk", BUDGET_MS),
+      fetchJson(committeesUrl(now), "committees", BUDGET_MS),
+      ...PARLIAMENT_FEEDS.map((f) => fetchPagedFeed(f, now, until)),
     ]);
     const candidates = [
       ...fromGovUk(gov),
@@ -324,4 +343,4 @@ const handler = async (req, res) => {
 };
 
 module.exports = handler;
-Object.assign(module.exports, { isTechTitle, filterPublications, fromGovUk, fromCommittees, fromFeed, allowedUrl, ORGS, LICENCES });
+Object.assign(module.exports, { BUDGET_MS, fetchPagedFeed, isTechTitle, filterPublications, fromGovUk, fromCommittees, fromFeed, allowedUrl, ORGS, LICENCES });

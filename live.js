@@ -176,8 +176,12 @@
       }
       if (sig !== lastSig) { buildTicker(items.slice(0, 12)); lastSig = sig; }
     }).catch(function () {
+      // A failed refresh keeps the list the reader already has (it is only a little stale). When there is
+      // none yet, say so, and reset the signature so the next good response always repaints the card.
+      if (lastSig) return;
       empty(byId("news-body"), "News feed unavailable.");
-      if (!lastSig) buildTicker(null);
+      buildTicker(null);
+      lastSig = "";
     });
   }
   loadNews();

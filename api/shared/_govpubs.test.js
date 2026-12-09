@@ -121,7 +121,7 @@ ok("filter: fills with GOV.UK when no Parliament items", filterPublications(lots
 ok("filter: bad input", filterPublications(null, now).length === 0);
 
 // Handler: all upstreams down -> clean unavailable payload
-(async () => {
+const mainDone = (async () => {
   const real = global.fetch;
   global.fetch = async () => { throw new Error("down"); };
   const res = { h: {}, setHeader(k, v) { this.h[k] = v; }, status(s) { this.s = s; return this; }, json(o) { this.o = o; } };
@@ -199,3 +199,46 @@ ok("filter: bad input", filterPublications(null, now).length === 0);
 ok("orgs: BIST (new slug) and DCMS included", g.ORGS["department-for-business-innovation-science-and-trade"] === "BIST" && g.ORGS["department-for-digital-culture-media-and-sport"] === "DCMS");
 ok("keywords: electronic commerce / e-commerce", g.isTechTitle("Agreement on electronic commerce: International Agreements Committee report") && g.isTechTitle("6th Report - Scrutiny of International Agreements: Agreement on Electronic Commerce", "E-Commerce Agreement"));
 ok("keywords: still drops unrelated", !g.isTechTitle("Budget 2026 and Finance Bill 2026-27") && !g.isTechTitle("Loot boxes in video games"));
+
+// Paged Library feeds must stay inside the function time limit (review finding): small parallel waves,
+// a shared time budget, last-good pages when an upstream is slow, and no paging past the 90-day window.
+// Runs after the tests above, which replace global.fetch too.
+mainDone.then(async () => {
+  const real = global.fetch;
+  const DAY = 86400000;
+  const rssPage = (n, ageDays) => `<rss><channel><item><title>Page ${n} AI briefing</title><link>https://commonslibrary.parliament.uk/research-briefings/p${n}/</link><pubDate>${new Date(Date.now() - ageDays * DAY).toUTCString()}</pubDate><description>d</description></item></channel></rss>`;
+  const pageOf = (u) => { const m = /paged=(\d+)/.exec(String(u)); return m ? Number(m[1]) : 1; };
+  const xml = (body) => new Response(body, { status: 200, headers: { "content-type": "application/rss+xml" } });
+  const mk = (tag) => ({ url: "https://commonslibrary.parliament.uk/feed/?t=" + tag, source: "Commons Library", kind: "Research briefing", maxPages: 10 });
+
+  // 1. Pages reach back past the window at page 4: pages 5 to 10 are never requested.
+  const asked = new Set();
+  let live = 0, peak = 0;
+  global.fetch = async (u) => {
+    const p = pageOf(u); asked.add(p);
+    live++; peak = Math.max(peak, live);
+    await new Promise((r) => setTimeout(r, 20));
+    live--;
+    return xml(rssPage(p, p * 30)); // page 3 is 90 days old, page 4 is past the window
+  };
+  const items = await g.fetchPagedFeed(mk("a"), Date.now());
+  ok("paging: stops once a page reaches past the 90-day window", Math.max(...asked) <= 4 && items.length >= 3);
+  ok("paging: pages are fetched in parallel waves, not one by one", peak >= 3);
+
+  // 2. Warm every page into the last-good store, then make the upstream hang. The rebuild must finish
+  // inside its budget (a few hundred ms here), not walk ten 6 s timeouts, and still return the old pages.
+  global.fetch = async (u) => xml(rssPage(pageOf(u), pageOf(u))); // all pages inside the window: no early stop
+  const feed = mk("b");
+  const warm = await g.fetchPagedFeed(feed, Date.now());
+  ok("paging: all 10 pages are read when the window is not reached", warm.length === 10);
+  global.fetch = (u, opt) => new Promise((_, rej) => { opt.signal.addEventListener("abort", () => rej(new Error("aborted"))); });
+  const t0 = Date.now();
+  const stale = await g.fetchPagedFeed(feed, Date.now(), Date.now() + 600);
+  const took = Date.now() - t0;
+  ok("paging: an upstream that hangs does not hold the rebuild past its budget (was ~60 s)", took < 2500);
+  ok("paging: when the budget runs out the last good pages are returned", stale.length === 10);
+  ok("budget: the whole rebuild is well inside the 30 s function limit", g.BUDGET_MS <= 10000);
+
+  global.fetch = real;
+  if (failed) { console.error(failed + " failed (paging)"); process.exit(1); }
+});
