@@ -19,9 +19,9 @@ HUB_FILES=(index.html 404.html apps/index.html app.js styles.css live.js live.cs
            architect-templates.js architect-templates.css
            architect-patterns.css
            architect-beginners.css architect-beginners.js
-           start-journey.css start-journey.js
+           start-journey.css start-journey.js news-page.js news-page.css
            security-vendor-origins.css security-vendor-origins.js)
-HUB_DIRS=(data public govmap architect security-vendor-origins start)
+HUB_DIRS=(data public govmap architect security-vendor-origins news start)
 
 rm -rf "$out" && mkdir -p "$out/app"
 for f in "${HUB_FILES[@]}"; do

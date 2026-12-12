@@ -28,6 +28,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SERVED = [
     "index.html",
     "apps/index.html",
+    "news/index.html",
+    "news-page.js",
+    "news-page.css",
     "live.js",
     "live.css",
     "404.html",

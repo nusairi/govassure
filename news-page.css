@@ -1,0 +1,23 @@
+/* GOV Assured news page. Reuses the live-card look (live.css) and the apps-page controls (styles.css). */
+.np{padding:2rem 0 1rem}
+.np-crumbs ol{display:flex;gap:.5rem;list-style:none;margin:0 0 .75rem;padding:0;font-size:.9rem;color:var(--ink-soft)}
+.np-crumbs li+li::before{content:"/";margin-right:.5rem;color:var(--ink-soft)}
+.np-crumbs a{color:var(--gold)}
+.np-controls{margin-bottom:.5rem}
+.np-set-h{margin:0 0 .4rem;font-size:.92rem;font-weight:700}
+.np-chip[aria-pressed="true"]::before{content:"\2713\00a0"}
+.np-clear-row{min-height:0}
+.np-clear{border-style:dashed}
+.np-panel{margin:0 0 1rem}
+.np-list{list-style:none;margin:0;padding:0}
+.np-item{position:relative;padding:.8rem .9rem;border-bottom:1px solid var(--line);border-left:6px solid transparent;scroll-margin-top:5rem}
+.np-item:last-child{border-bottom:0}
+.np-title{font-weight:700;line-height:1.35;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+a.np-title:hover{color:var(--gold)}
+a.np-title:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:3px}
+.np-snip{margin:.35rem 0 0;font-size:.9rem;line-height:1.45;color:var(--ink-soft)}
+.np-hit{border-left-color:var(--gold);background:rgba(240,201,135,.12);outline:3px solid var(--gold);outline-offset:-3px}
+.np-flag{display:inline-block;margin:0 0 .4rem;padding:.1rem .55rem;border:2px solid var(--gold);border-radius:999px;font-size:.78rem;font-weight:700;color:var(--gold)}
+.np-flag::before{content:"\25B6\00a0";font-size:.7rem}
+.np-period>summary{min-height:2.75rem}
+@media (max-width:640px){.np{padding-top:1.25rem}.np-item{padding:.75rem .6rem}}

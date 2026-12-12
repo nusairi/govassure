@@ -9,6 +9,7 @@
 // published. BBC, The Guardian and GOV.UK are general feeds, so only cyber-relevant
 // items are kept (plus official GOV.UK notices of a department service incident).
 
+const crypto = require("crypto");
 const { fetchFeedKeep } = require("./_rss");
 const safeUrl = require("./_url");
 
@@ -44,6 +45,10 @@ const MAX_ITEMS = 60;
 const HEAD_ITEMS = 12;
 const PER_DAY = 5;
 const MAX_AGE_DAYS = 14;
+
+// The dedicated /news/ page asks for ?view=all: the same feeds (no extra upstream calls), but a longer
+// window and no per-day cap, with a short snippet where the feed gives one. The homepage card is unchanged.
+const ALL_VIEW = { limit: 300, maxAgeDays: 30, perDay: 100, head: 0, summary: true };
 
 // Tracking params that news RSS links often append; stripped so the same story dedupes
 // and the public URL stays clean.
@@ -145,29 +150,63 @@ function canonicalUrl(u) {
   }
 }
 
+// Some feeds double-escape punctuation in titles and descriptions (e.g. "&#8217;"), which survives the
+// parser's single decode. Turn leftover character references into text (the page escapes it on output).
+const NAMED = { hellip: "…", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", amp: "&", quot: '"', apos: "'", nbsp: " " };
+function plain(s) {
+  return String(s == null ? "" : s)
+    .replace(/&#(\d{1,6});|&#x([0-9a-f]{1,5});/gi, (m, d, h) => {
+      const c = d ? Number(d) : parseInt(h, 16);
+      return c >= 32 && c < 0x110000 && c !== 60 && c !== 62 && !(c >= 0xd800 && c <= 0xdfff) ? String.fromCodePoint(c) : "";
+    })
+    .replace(/&([a-z]+);/gi, (m, n) => (Object.prototype.hasOwnProperty.call(NAMED, n.toLowerCase()) ? NAMED[n.toLowerCase()] : m));
+}
+
+// A short stable id for a story (first 10 hex of a SHA-1 of its canonical URL), used for /news/#<id> links.
+function newsId(url) {
+  return crypto.createHash("sha1").update(String(url || "").replace(/\/$/, "")).digest("hex").slice(0, 10);
+}
+
+// A short plain-text snippet from the feed's own description, or "" when it only repeats the headline.
+function snippet(item) {
+  let t = plain(item.summary).replace(/\s+/g, " ").trim();
+  t = t.replace(/\s*The post .{0,200} appeared first on .{0,80}\.?$/i, "").replace(/\s*(?:\[…\]|\[\.\.\.\]|…)\s*$/, "").trim();
+  const title = String(item.title || "").trim().toLowerCase();
+  if (!t || t.toLowerCase() === title || t.toLowerCase().startsWith(title)) return "";
+  if (t.length > 200) t = t.slice(0, 200).replace(/\s+\S*$/, "") + "…";
+  return t;
+}
+
 // items: already tagged with source and optionally filtered. Returns the payload list.
-function collectNews(items, limit = MAX_ITEMS, now = Date.now()) {
+function collectNews(items, limit = MAX_ITEMS, now = Date.now(), opts = {}) {
+  const maxAgeDays = opts.maxAgeDays || MAX_AGE_DAYS;
+  const perDayCap = opts.perDay || PER_DAY;
   const seen = new Set();
   const sorted = (Array.isArray(items) ? items : [])
     .filter((i) => i && i.title && i.link)
-    .map((i) => ({ title: i.title, url: canonicalUrl(i.link), date: i.date || "", source: i.source || "News" }))
+    .map((i) => {
+      const o = { title: plain(i.title), url: canonicalUrl(i.link), date: i.date || "", source: i.source || "News" };
+      if (opts.summary) { const sn = snippet(i); if (sn) o.summary = sn; }
+      return o;
+    })
     .filter((i) => {
       if (!i.url) return false;
       const key = i.url.replace(/\/$/, "");
       if (seen.has(key)) return false;
       seen.add(key);
+      i.id = newsId(i.url);
       return true;
     })
     .sort((a, b) => ts(b.date) - ts(a.date));
-  const head = Math.min(HEAD_ITEMS, limit);
+  const head = Math.min(opts.head === undefined ? HEAD_ITEMS : opts.head, limit);
   const perDay = new Map();
   const out = [];
   for (const i of sorted) {
     const t = ts(i.date);
     if (out.length >= head) {
-      if (!t || now - t > MAX_AGE_DAYS * 86400000) continue;
+      if (!t || now - t > maxAgeDays * 86400000) continue;
       const day = new Date(t).toISOString().slice(0, 10);
-      if ((perDay.get(day) || 0) >= PER_DAY) continue;
+      if ((perDay.get(day) || 0) >= perDayCap) continue;
     }
     if (t) {
       const day = new Date(t).toISOString().slice(0, 10);
@@ -179,7 +218,7 @@ function collectNews(items, limit = MAX_ITEMS, now = Date.now()) {
   return out;
 }
 
-async function fetchNews() {
+async function fetchNews(view) {
   const press = PRESS.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
   const official = OFFICIAL.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
   const general = GENERAL.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
@@ -193,14 +232,14 @@ async function fetchNews() {
     ...officialRows.flat(),
     ...generalRows.flat().filter((i) => isCyberNews(i, { allowOrgIncidents: i.source === "GOV.UK" })),
   ];
-  return collectNews(items);
+  return view === "all" ? collectNews(items, ALL_VIEW.limit, Date.now(), ALL_VIEW) : collectNews(items);
 }
 
 module.exports = async (req, res) => {
   // 2 minutes: near-live for breaking UK incidents, still cheap on the existing SWA function.
   res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=600");
   try {
-    const items = await fetchNews();
+    const items = await fetchNews(req && req.query && req.query.view === "all" ? "all" : "");
     if (!items.length) res.setHeader("Cache-Control", "s-maxage=60");
     res.status(200).json({ updated: new Date().toISOString(), items });
   } catch (e) {
@@ -219,6 +258,10 @@ Object.assign(module.exports, {
   MAX_AGE_DAYS,
   isCyberNews,
   canonicalUrl,
+  ALL_VIEW,
+  newsId,
+  plain,
+  snippet,
   collectNews,
   fetchNews,
 });

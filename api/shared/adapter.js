@@ -16,10 +16,13 @@ module.exports = function adapt(name, handler) {
   return async function (context, req) {
     const useCache = !NO_INSTANCE_CACHE.has(name);
     if (!useCache) {
-      let p = inflight.get(name);
+      // Requests share a rebuild only with requests for the same view (the /news/ page asks for ?view=all,
+      // a longer list built from the same feeds), so a page view never hands the homepage card the long list.
+      const key = name + (req && req.query && req.query.view === "all" ? ":all" : "");
+      let p = inflight.get(key);
       if (!p) {
-        p = build(name, handler, req, false).finally(() => inflight.delete(name));
-        inflight.set(name, p);
+        p = build(name, handler, req, false).finally(() => inflight.delete(key));
+        inflight.set(key, p);
       }
       context.res = await p;
       return;
