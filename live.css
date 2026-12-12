@@ -138,6 +138,7 @@ a.lv-link:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .lv-cisa-panel{margin-top:1rem}
 /* News leads the dashboard, above the latest exploited vulnerability and the KEV card. */
 .lv-news-panel{margin:0 0 1rem}
+.lv-uk-grid,.lv-kev-panel{margin:0 0 1rem}
 .lv-cisa-panel .lv-r-title{overflow-wrap:anywhere}
 .lv-cves{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}
 .lv-pill-cve{background:#123d2c;color:#8fdcb0}
