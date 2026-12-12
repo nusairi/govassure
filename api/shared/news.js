@@ -12,6 +12,8 @@
 const crypto = require("crypto");
 const { fetchFeedKeep } = require("./_rss");
 const safeUrl = require("./_url");
+const { fetchIco } = require("./ico");
+const { extractIncident, groupIncidents } = require("./incidents");
 
 const PRESS = [
   { url: "https://www.infosecurity-magazine.com/rss/news/", source: "Infosecurity Magazine" },
@@ -48,7 +50,7 @@ const MAX_AGE_DAYS = 14;
 
 // The dedicated /news/ page asks for ?view=all: the same feeds (no extra upstream calls), but a longer
 // window and no per-day cap, with a short snippet where the feed gives one. The homepage card is unchanged.
-const ALL_VIEW = { limit: 300, maxAgeDays: 30, perDay: 100, head: 0, summary: true };
+const ALL_VIEW = { limit: 300, maxAgeDays: 30, perDay: 100, head: 0, summary: true, incidents: true };
 
 // Tracking params that news RSS links often append; stripped so the same story dedupes
 // and the public URL stays clean.
@@ -187,6 +189,11 @@ function collectNews(items, limit = MAX_ITEMS, now = Date.now(), opts = {}) {
     .map((i) => {
       const o = { title: plain(i.title), url: canonicalUrl(i.link), date: i.date || "", source: i.source || "News" };
       if (opts.summary) { const sn = snippet(i); if (sn) o.summary = sn; }
+      if (opts.incidents) {
+        // Tracker: an ICO enforcement entry names its organisation as its title; anything else is read from the headline only.
+        if (i.ico && i.ico.kind === "enforcement") o.incident = { org: i.ico.org, type: "ico", action: i.ico.action, confidence: 1 };
+        else { const inc = extractIncident(o.title); if (inc) o.incident = { org: inc.org, type: inc.type, confidence: inc.confidence }; }
+      }
       return o;
     })
     .filter((i) => {
@@ -219,6 +226,7 @@ function collectNews(items, limit = MAX_ITEMS, now = Date.now(), opts = {}) {
 }
 
 async function fetchNews(view) {
+  const icoItems = fetchIco().catch(() => []);
   const press = PRESS.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
   const official = OFFICIAL.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
   const general = GENERAL.map((s) => fetchFeedKeep(s.url, s.source).catch(() => []));
@@ -230,6 +238,7 @@ async function fetchNews(view) {
   const items = [
     ...pressRows.flat(),
     ...officialRows.flat(),
+    ...(await icoItems),
     ...generalRows.flat().filter((i) => isCyberNews(i, { allowOrgIncidents: i.source === "GOV.UK" })),
   ];
   return view === "all" ? collectNews(items, ALL_VIEW.limit, Date.now(), ALL_VIEW) : collectNews(items);
@@ -239,9 +248,12 @@ module.exports = async (req, res) => {
   // 2 minutes: near-live for breaking UK incidents, still cheap on the existing SWA function.
   res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=600");
   try {
-    const items = await fetchNews(req && req.query && req.query.view === "all" ? "all" : "");
+    const all = !!(req && req.query && req.query.view === "all");
+    const items = await fetchNews(all ? "all" : "");
     if (!items.length) res.setHeader("Cache-Control", "s-maxage=60");
-    res.status(200).json({ updated: new Date().toISOString(), items });
+    const body = { updated: new Date().toISOString(), items };
+    if (all) body.incidents = groupIncidents(items);
+    res.status(200).json(body);
   } catch (e) {
     res.setHeader("Cache-Control", "s-maxage=60");
     res.status(200).json({ error: "News feed temporarily unavailable", items: [] });

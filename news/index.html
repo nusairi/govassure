@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UK cyber security news — GOV Assured</title>
-  <meta name="description" content="Recent UK cyber security news from specialist security press, official sources and UK news, grouped by period, with filters by source and search. Each story links to the original article.">
+  <meta name="description" content="UK cyber security news front page: top stories, latest incidents, topic sections, official and UK headlines, trending topics and a searchable archive. Every story links to the original article.">
   <link rel="canonical" href="https://www.govassured.com/news/">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
   <meta name="author" content="GOV Assured">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GOV Assured">
   <meta property="og:title" content="UK cyber security news — GOV Assured">
-  <meta property="og:description" content="Recent UK cyber security news from specialist security press, official sources and UK news, grouped by period, with filters by source and search. Each story links to the original article.">
+  <meta property="og:description" content="UK cyber security news front page: top stories, latest incidents, topic sections, official and UK headlines, trending topics and a searchable archive. Every story links to the original article.">
   <meta property="og:url" content="https://www.govassured.com/news/">
   <meta property="og:image" content="https://www.govassured.com/public/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -20,14 +20,14 @@
   <meta property="og:image:alt" content="GOV Assured. A gold crown above a gold serif wordmark on a dark green field.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="UK cyber security news — GOV Assured">
-  <meta name="twitter:description" content="Recent UK cyber security news from specialist security press, official sources and UK news, grouped by period, with filters by source and search. Each story links to the original article.">
+  <meta name="twitter:description" content="UK cyber security news front page: top stories, latest incidents, topic sections, official and UK headlines, trending topics and a searchable archive. Every story links to the original article.">
   <meta name="twitter:image" content="https://www.govassured.com/public/og.jpg">
   <link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
   <link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
   <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
   <link rel="stylesheet" href="/live.css?v=e6bf18eb4c">
-  <link rel="stylesheet" href="/news-page.css?v=cbf0798c26">
+  <link rel="stylesheet" href="/news-page.css?v=7f69c065a0">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -54,7 +54,7 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="directory np" id="news" aria-labelledby="news-title">
+    <section class="np" id="news" aria-labelledby="news-title">
       <div class="wrap">
         <nav class="np-crumbs" aria-label="Breadcrumb">
           <ol>
@@ -62,31 +62,76 @@
             <li aria-current="page">News</li>
           </ol>
         </nav>
-        <h1 id="news-title" class="section-title lv-apps-h1">UK cyber security news</h1>
-        <p class="section-intro">
-          The latest cyber security news from specialist security press, official sources and UK news, newest first and grouped by period. Each story opens the original article in a new tab. We only link out; we do not republish articles.
-        </p>
+        <header class="np-head">
+          <p class="np-kicker">Community cyber news desk</p>
+          <h1 id="news-title" class="section-title np-h1">UK cyber security news</h1>
+          <p class="section-intro">
+            What is happening in cyber security right now: specialist security press, official sources and UK news, picked up automatically and sorted by topic. Every story opens the original article in a new tab. We only link out; we do not republish articles.
+          </p>
+        </header>
 
-        <div class="controls np-controls">
-          <form class="search" role="search" id="np-form">
-            <label for="np-search">Search news</label>
+        <div class="np-find">
+          <form class="search np-search" role="search" id="np-form">
+            <label for="np-search">Search all stories</label>
             <input id="np-search" name="q" type="search" placeholder="Title, source or keyword" autocomplete="off" enterkeyhint="search">
           </form>
-          <div class="np-set">
-            <p class="np-set-h" id="np-type-h">Type</p>
-            <div class="filters" role="group" aria-labelledby="np-type-h" id="np-types"></div>
+          <div class="np-trend" id="np-trend-wrap" hidden>
+            <h2 class="np-h2 np-h2--sm" id="np-trend-h"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></svg> Trending this week</h2>
+            <div class="np-chips" id="np-trending" role="group" aria-labelledby="np-trend-h"></div>
           </div>
-          <div class="np-set">
-            <p class="np-set-h" id="np-src-h">Source</p>
-            <div class="filters" role="group" aria-labelledby="np-src-h" id="np-sources"></div>
-          </div>
-          <div class="np-clear-row"><button type="button" class="filter np-clear" id="np-clear" hidden>Clear filters and search</button></div>
+          <nav class="np-topicnav" id="np-topicnav" aria-label="Jump to a topic" hidden></nav>
         </div>
 
-        <p class="result-count" id="np-count" role="status" aria-live="polite"></p>
-        <div class="lv-panel np-panel"><div id="np-list" class="np-list-wrap"><div class="lv-note">Loading news…</div></div></div>
+        <div class="np-statusbar">
+          <p class="result-count" id="np-count" role="status" aria-live="polite"></p>
+          <button type="button" class="filter np-clear" id="np-clear" hidden>Clear filters and search</button>
+        </div>
 
-        <p class="lv-foot" id="np-foot">Sources: Infosecurity Magazine, The Register, BleepingComputer, The Hacker News, Graham Cluley, Computer Weekly, SC Media, NCSC, BBC, The Guardian and GOV.UK. Headlines and short descriptions come from each source&#39;s public feed and every item opens the original article in a new tab. Feeds are refreshed automatically. Not exhaustive; for guidance only.</p>
+        <div id="np-root">
+          <div id="np-mag">
+            <section class="np-sec" aria-labelledby="np-top-h">
+              <h2 class="np-h2" id="np-top-h">Top stories</h2>
+              <div id="np-hero" class="np-hero"><p class="lv-note">Loading news…</p></div>
+            </section>
+            <div id="np-incidents"></div>
+            <div class="np-cols">
+              <aside class="np-latest" aria-labelledby="np-latest-h">
+                <h2 class="np-h2 np-h2--sm" id="np-latest-h"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Latest</h2>
+                <ol class="np-rail" id="np-latest"></ol>
+              </aside>
+              <div class="np-main">
+                <div id="np-official"></div>
+                <div id="np-topics"></div>
+                <div id="np-uk"></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="np-sec np-archive-sec" aria-labelledby="np-all-h">
+            <details class="np-archive" id="np-archive">
+              <summary><h2 class="np-h2 np-h2--sm" id="np-all-h">All stories <span class="lv-count" id="np-all-count"></span></h2><span class="np-sum-hint">Every story from the last 30 days, grouped by period, with filters and search</span></summary>
+              <div class="np-archive-body">
+                <div class="controls np-controls">
+                  <div class="np-set">
+                    <p class="np-set-h" id="np-type-h">Type</p>
+                    <div class="filters" role="group" aria-labelledby="np-type-h" id="np-types"></div>
+                  </div>
+                  <div class="np-set">
+                    <p class="np-set-h" id="np-topic-h">Topic</p>
+                    <div class="filters" role="group" aria-labelledby="np-topic-h" id="np-topics-f"></div>
+                  </div>
+                  <div class="np-set">
+                    <p class="np-set-h" id="np-src-h">Source</p>
+                    <div class="filters" role="group" aria-labelledby="np-src-h" id="np-sources"></div>
+                  </div>
+                </div>
+                <div class="lv-panel np-panel"><div id="np-list" class="np-list-wrap"></div></div>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <p class="lv-foot" id="np-foot">Sources: Infosecurity Magazine, The Register, BleepingComputer, The Hacker News, Graham Cluley, Computer Weekly, SC Media, NCSC, the ICO, BBC, The Guardian and GOV.UK. Headlines and short descriptions come from each source&#39;s public feed and every item opens the original article in a new tab. Incident names and types are read from headlines only, and ICO enforcement entries use the organisation named by the ICO. Topics and trends are worked out from the headlines and descriptions by keyword, so they are a guide, not a rating. Feeds are refreshed automatically. Not exhaustive; for guidance only. Contains public sector information from the Information Commissioner&#39;s Office licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>.</p>
       </div>
     </section>
   </main>
@@ -112,6 +157,6 @@
     <p class="noscript wrap">The news list needs JavaScript to load <code>/api/news</code>.</p>
   </noscript>
 
-  <script src="/news-page.js?v=d78300989c" defer></script>
+  <script src="/news-page.js?v=32521e6093" defer></script>
 </body>
 </html>
