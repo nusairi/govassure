@@ -13,7 +13,7 @@ const crypto = require("crypto");
 const { fetchFeedKeep } = require("./_rss");
 const safeUrl = require("./_url");
 const { fetchIco } = require("./ico");
-const { extractIncident, groupIncidents } = require("./incidents");
+const { verifyWithSummary, extractIncident, groupIncidents } = require("./incidents");
 
 const PRESS = [
   { url: "https://www.infosecurity-magazine.com/rss/news/", source: "Infosecurity Magazine" },
@@ -192,7 +192,7 @@ function collectNews(items, limit = MAX_ITEMS, now = Date.now(), opts = {}) {
       if (opts.incidents) {
         // Tracker: an ICO enforcement entry names its organisation as its title; anything else is read from the headline only.
         if (i.ico && i.ico.kind === "enforcement") o.incident = { org: i.ico.org, type: "ico", action: i.ico.action, confidence: 1 };
-        else { const inc = extractIncident(o.title); if (inc) o.incident = { org: inc.org, type: inc.type, confidence: inc.confidence }; }
+        else { const inc = verifyWithSummary(extractIncident(o.title), snippet(i)); if (inc) o.incident = { org: inc.org, type: inc.type, confidence: inc.confidence }; }
       }
       return o;
     })

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UK cyber security news — GOV Assured</title>
-  <meta name="description" content="UK cyber security news front page: top stories, latest incidents, topic sections, official and UK headlines, trending topics and a searchable archive. Every story links to the original article.">
+  <meta name="description" content="UK cyber security news from specialist press, the NCSC, the ICO, GOV.UK and UK news: top stories, recent incidents and topics, with links to the original articles.">
   <link rel="canonical" href="https://www.govassured.com/news/">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
   <meta name="author" content="GOV Assured">
@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
   <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
   <link rel="stylesheet" href="/live.css?v=e6bf18eb4c">
-  <link rel="stylesheet" href="/news-page.css?v=7f69c065a0">
+  <link rel="stylesheet" href="/news-page.css?v=b60838e768">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,50 +64,70 @@
         </nav>
         <header class="np-head">
           <p class="np-kicker">Community cyber news desk</p>
-          <h1 id="news-title" class="section-title np-h1">UK cyber security news</h1>
-          <p class="section-intro">
-            What is happening in cyber security right now: specialist security press, official sources and UK news, picked up automatically and sorted by topic. Every story opens the original article in a new tab. We only link out; we do not republish articles.
-          </p>
+          <h1 id="news-title" class="section-title np-h1" tabindex="-1">UK cyber security news</h1>
+          <p class="section-intro">Top stories, recent incidents and news by topic from security press, official sources and UK news. Every story opens the original article in a new tab; we only link out.</p>
         </header>
 
-        <div class="np-find">
-          <form class="search np-search" role="search" id="np-form">
-            <label for="np-search">Search all stories</label>
-            <input id="np-search" name="q" type="search" placeholder="Title, source or keyword" autocomplete="off" enterkeyhint="search">
-          </form>
-          <div class="np-trend" id="np-trend-wrap" hidden>
-            <h2 class="np-h2 np-h2--sm" id="np-trend-h"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></svg> Trending this week</h2>
-            <div class="np-chips" id="np-trending" role="group" aria-labelledby="np-trend-h"></div>
+        <div class="np-bar" id="np-bar">
+          <div class="np-bar-in">
+            <nav class="np-secnav" id="np-secnav" aria-label="On this page">
+              <ul>
+                <li><a href="#np-top" data-sec="np-top">Top stories</a></li>
+                <li><a href="#np-incidents" data-sec="np-incidents">Incidents</a></li>
+                <li><a href="#np-topics" data-sec="np-topics">Topics</a></li>
+                <li><a href="#np-official" data-sec="np-official">Official</a></li>
+                <li><a href="#np-uk" data-sec="np-uk">UK</a></li>
+                <li><a href="#np-archive-sec" data-sec="np-archive-sec">All stories</a></li>
+              </ul>
+            </nav>
+            <div class="np-tools">
+              <button type="button" class="np-tool" id="np-browse-btn" aria-expanded="false" aria-controls="np-browse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h10M4 17h6"/></svg><span class="np-tool-t">Browse by topic</span></button>
+              <button type="button" class="np-tool" id="np-search-btn" aria-expanded="false" aria-controls="np-search-pop"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><span class="np-tool-t np-tool-t--sr">Search news</span></button>
+            </div>
           </div>
-          <nav class="np-topicnav" id="np-topicnav" aria-label="Jump to a topic" hidden></nav>
-        </div>
-
-        <div class="np-statusbar">
-          <p class="result-count" id="np-count" role="status" aria-live="polite"></p>
-          <button type="button" class="filter np-clear" id="np-clear" hidden>Clear filters and search</button>
+          <div class="np-pop" id="np-search-pop" hidden>
+            <form class="search np-search" role="search" id="np-form">
+              <label for="np-search">Search news</label>
+              <div class="np-search-row">
+                <input id="np-search" name="q" type="search" placeholder="Title, source or keyword" autocomplete="off" enterkeyhint="search">
+                <button type="button" class="filter" id="np-search-close">Close</button>
+              </div>
+            </form>
+          </div>
+          <div class="np-pop" id="np-browse" hidden>
+            <div class="np-trend" id="np-trend-wrap" hidden>
+              <p class="np-set-h" id="np-trend-h">Trending this week</p>
+              <div class="np-chips" id="np-trending" role="group" aria-labelledby="np-trend-h"></div>
+            </div>
+            <nav class="np-topicnav" id="np-topicnav" aria-label="Jump to a topic" hidden></nav>
+          </div>
+          <div class="np-active is-idle" id="np-active">
+            <p class="result-count" id="np-count" role="status" aria-live="polite"></p>
+            <button type="button" class="filter np-clear" id="np-clear" hidden>Clear search and filters</button>
+          </div>
         </div>
 
         <div id="np-root">
           <div id="np-mag">
-            <section class="np-sec" aria-labelledby="np-top-h">
+            <section class="np-sec" id="np-top" tabindex="-1" aria-labelledby="np-top-h">
               <h2 class="np-h2" id="np-top-h">Top stories</h2>
               <div id="np-hero" class="np-hero"><p class="lv-note">Loading news…</p></div>
             </section>
-            <div id="np-incidents"></div>
+            <div id="np-incidents" tabindex="-1"></div>
             <div class="np-cols">
               <aside class="np-latest" aria-labelledby="np-latest-h">
                 <h2 class="np-h2 np-h2--sm" id="np-latest-h"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Latest</h2>
                 <ol class="np-rail" id="np-latest"></ol>
               </aside>
               <div class="np-main">
-                <div id="np-official"></div>
-                <div id="np-topics"></div>
-                <div id="np-uk"></div>
+                <div id="np-topics" tabindex="-1"></div>
+                <div id="np-official" tabindex="-1"></div>
+                <div id="np-uk" tabindex="-1"></div>
               </div>
             </div>
           </div>
 
-          <section class="np-sec np-archive-sec" aria-labelledby="np-all-h">
+          <section class="np-sec np-archive-sec" id="np-archive-sec" tabindex="-1" aria-labelledby="np-all-h">
             <details class="np-archive" id="np-archive">
               <summary><h2 class="np-h2 np-h2--sm" id="np-all-h">All stories <span class="lv-count" id="np-all-count"></span></h2><span class="np-sum-hint">Every story from the last 30 days, grouped by period, with filters and search</span></summary>
               <div class="np-archive-body">
@@ -134,6 +154,7 @@
         <p class="lv-foot" id="np-foot">Sources: Infosecurity Magazine, The Register, BleepingComputer, The Hacker News, Graham Cluley, Computer Weekly, SC Media, NCSC, the ICO, BBC, The Guardian and GOV.UK. Headlines and short descriptions come from each source&#39;s public feed and every item opens the original article in a new tab. Incident names and types are read from headlines only, and ICO enforcement entries use the organisation named by the ICO. Topics and trends are worked out from the headlines and descriptions by keyword, so they are a guide, not a rating. Feeds are refreshed automatically. Not exhaustive; for guidance only. Contains public sector information from the Information Commissioner&#39;s Office licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>.</p>
       </div>
     </section>
+    <button type="button" class="np-totop" id="np-totop" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V6M6 11l6-6 6 6"/></svg>Back to top</button>
   </main>
 
   <footer class="site-footer">
@@ -157,6 +178,6 @@
     <p class="noscript wrap">The news list needs JavaScript to load <code>/api/news</code>.</p>
   </noscript>
 
-  <script src="/news-page.js?v=32521e6093" defer></script>
+  <script src="/news-page.js?v=889b12c050" defer></script>
 </body>
 </html>

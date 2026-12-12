@@ -26,19 +26,19 @@
     { id: "breach", label: "Data breaches", short: "Data breaches", blurb: "Stolen, leaked and exposed data.",
       re: /breach|data leak|leaked|leaks\b|exposed? (?:data|records|customers|passwords)|data theft|stolen data|stole[n]? (?:data|records)|customer data|personal data|infostealer|credentials? (?:theft|dump)/i,
       d: '<ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6M5 11.5v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"/>' },
-    { id: "vuln", label: "Vulnerabilities and patches", short: "Vulnerabilities", blurb: "Flaws, zero-days, exploits and the updates that fix them.",
+    { id: "vuln", label: "Security flaws and fixes", short: "Security flaws", blurb: "Software flaws, attacks that use them and the updates that fix them.",
       re: /vulnerabilit|\bCVE-\d|zero[- ]day|0-day|\bpatch|exploit|\bflaws?\b|\brce\b|remote code execution|security update|privilege escalation|bug bount|\bKEV\b/i,
       d: '<path d="M9 9a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z"/><path d="M12 9v9M5 11h4M15 11h4M5 17h4M15 17h4M9 6 7 4M15 6l2-2"/>' },
-    { id: "gov", label: "UK government and policy", short: "UK policy", blurb: "Regulators, legislation and government cyber announcements.",
+    { id: "gov", label: "UK government and rules", short: "UK government", blurb: "Regulators, new laws and government cyber announcements.",
       re: /\bNCSC\b|\bGCHQ\b|home office|cabinet office|\bICO\b|information commissioner|\bofcom\b|cyber security (?:and resilience )?bill|\bUK (?:government|agency|authority|ministers?|regulator|parliament|police|ministry)\b|\bDWP\b|\bMPs?\b|parliament|legislation|\bminister|online safety|\bGDPR\b|regulator|national cyber/i,
       d: '<path d="m3 10 9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>' },
-    { id: "state", label: "Nation-state and espionage", short: "Nation-state", blurb: "State-backed groups, spying and cyber warfare.",
+    { id: "state", label: "State-backed hacking and spying", short: "State-backed", blurb: "Hacking and spying by or for governments.",
       re: /nation[- ]state|state[- ](?:sponsored|backed)|espionage|\bAPTs?\d*\b|\bchin(?:a|ese)\b|\brussia|north korea|\biran|lazarus|salt typhoon|volt typhoon|\bGRU\b|cyber ?warfare|\bspy(?:ing|ware)?\b|sabotage|kremlin|beijing|moscow|pyongyang/i,
       d: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/>' },
     { id: "ai", label: "AI and security", short: "AI", blurb: "Machine-learning attacks, defences and the risks of AI tools.",
       re: /\bAI\b|artificial intelligence|\bLLMs?\b|chatgpt|openai|anthropic|copilot|gemini|\bclaude\b|machine learning|deepfake|agentic|prompt injection|generative|\bchatbots?\b/i,
       d: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>' },
-    { id: "fraud", label: "Fraud and scams", short: "Fraud and scams", blurb: "Phishing, scams and the tricks used to fool people.",
+    { id: "fraud", label: "Scams and fraud", short: "Scams and fraud", blurb: "Phishing, scams and the tricks used to fool people.",
       re: /\bscam|fraud|phish|smish|vish|social engineering|impersonat|money mule|\bBEC\b|romance scam|action fraud|fake (?:app|site|website|invoice|email|login)|con artist/i,
       d: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>' }
   ];
@@ -51,7 +51,7 @@
     breach: { label: "Data breach", d: TOPICS[1].d },
     outage: { label: "Outage", d: '<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>' },
     attack: { label: "Cyber attack", d: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' },
-    ddos: { label: "DDoS", d: '<path d="M3 12h4l3-8 4 16 3-8h4"/>' },
+    ddos: { label: "DDoS attack", d: '<path d="M3 12h4l3-8 4 16 3-8h4"/>' },
     scam: { label: "Scam or fraud", d: TOPICS[6].d },
     ico: { label: "ICO action", d: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/>' }
   };
@@ -60,18 +60,18 @@
 
   // Trending keywords: counted over the last 7 days; the busiest few become filter chips.
   var TERMS = [
-    ["Ransomware", /ransom/i], ["Phishing", /phish|smish|vish/i], ["Zero-day", /zero[- ]day|0-day/i], ["Data breach", /breach|data leak|leaked/i],
+    ["Ransomware", /ransom/i], ["Phishing", /phish|smish|vish/i], ["Unpatched flaws", /zero[- ]day|0-day/i], ["Data breach", /breach|data leak|leaked/i],
     ["AI", /\bAI\b|artificial intelligence|\bLLMs?\b|openai|chatgpt|anthropic|copilot|gemini|agentic/i], ["Microsoft", /microsoft|windows|exchange server|azure|sharepoint|entra/i],
     ["Google", /google|chrome|android|gmail/i], ["Apple", /\bapple\b|\bios\b|iphone|macos/i], ["Cisco", /cisco/i], ["Fortinet", /fortinet|fortigate|fortios/i],
     ["Russia", /\brussia/i], ["China", /\bchin(?:a|ese)\b/i], ["North Korea", /north korea|lazarus/i], ["Iran", /\biran/i], ["NCSC", /\bNCSC\b/i], ["NHS", /\bNHS\b/i],
-    ["Malware", /malware|trojan|infostealer|spyware|backdoor|loader|botnet/i], ["DDoS", /\bddos\b/i], ["Supply chain", /supply[- ]chain|npm|pypi|github/i],
+    ["Malware", /malware|trojan|infostealer|spyware|backdoor|loader|botnet/i], ["DDoS attacks", /\bddos\b/i], ["Supply chain", /supply[- ]chain|npm|pypi|github/i],
     ["Cloud", /\bcloud\b|aws|azure|kubernetes/i], ["Retail", /retail|shop|supermarket|marks|co-op|harrods/i], ["Crypto", /crypto|bitcoin|blockchain|wallet/i],
-    ["Linux", /\blinux\b/i], ["Critical flaw", /critical (?:flaw|vulnerabilit|bug)|actively exploited|exploited in the wild/i], ["Law enforcement", /arrest|police|europol|\bFBI\b|\bNCA\b|sentenced|charged|extradit/i]
+    ["Linux", /\blinux\b/i], ["Critical flaws", /critical (?:flaw|vulnerabilit|bug)|actively exploited|exploited in the wild/i], ["Law enforcement", /arrest|police|europol|\bFBI\b|\bNCA\b|sentenced|charged|extradit/i]
   ];
 
   var $ = function (id) { return document.getElementById(id); };
   var incEl = $("np-incidents"), heroEl = $("np-hero"), latestEl = $("np-latest"), topicsEl = $("np-topics"), officialEl = $("np-official"), ukEl = $("np-uk");
-  var listEl = $("np-list"), countEl = $("np-count"), searchEl = $("np-search"), clearEl = $("np-clear");
+  var listEl = $("np-list"), countEl = $("np-count"), searchEl = $("np-search"), clearEl = $("np-clear"), activeEl = $("np-active"), barEl = $("np-bar");
   var typesEl = $("np-types"), sourcesEl = $("np-sources"), topicsFEl = $("np-topics-f"), magEl = $("np-mag"), archEl = $("np-archive");
   var trendEl = $("np-trending"), trendWrap = $("np-trend-wrap"), navEl = $("np-topicnav");
   if (!heroEl) return;
@@ -162,7 +162,7 @@
   // size: "lead" | "md" | "sm"
   function card(i, now, size, forceTopic) {
     var url = safeUrl(i.url), tp = forceTopic || mainTopic(i), tags = tagsOf(i);
-    var names = (tags.length ? tags.slice(0, 2) : [GENERAL]).map(function (t) { return t.short; }).join(" · ");
+    var names = (size === "lead" ? (tags.length ? tags.slice(0, 2) : [GENERAL]) : [tp]).map(function (t) { return t.short; }).join(" · ");
     var hit = i.id && i.id === hitId && hitWhere === "hero";
     var title = esc(i.title);
     var link = url
@@ -214,26 +214,26 @@
     renderIncidents(now);
     var rest = items.filter(function (i) { return !heroIds[i.id]; });
     // From the NCSC and official sources
-    var off = rest.filter(function (i) { return OFFICIAL.indexOf(i.source) !== -1; }).slice(0, 4);
+    var off = rest.filter(function (i) { return OFFICIAL.indexOf(i.source) !== -1; }).slice(0, 3);
     officialEl.innerHTML = off.length
-      ? '<section class="np-sec np-official tp-gov" aria-labelledby="np-off-h">' + sectionHead(ICON_SHIELD, "From the NCSC, ICO and official sources", null, "Guidance, announcements and regulator action from the NCSC, the ICO and GOV.UK.").replace('<h2 class="np-h2">', '<h2 class="np-h2" id="np-off-h">') +
+      ? '<section class="np-sec np-official tp-gov" aria-labelledby="np-off-h">' + sectionHead(ICON_SHIELD, "From the NCSC, ICO and official sources", null, "Guidance, announcements and regulator action.").replace('<h2 class="np-h2">', '<h2 class="np-h2" id="np-off-h">') +
         '<div class="np-grid">' + off.map(function (i) { return card(i, now, "md", TOPIC_BY_ID.gov); }).join("") + "</div></section>"
       : "";
     // Topic sections
     topicsEl.innerHTML = TOPICS.map(function (t) {
       var list = rest.filter(function (i) { return tagsOf(i).some(function (x) { return x.id === t.id; }); });
       if (!list.length) return "";
-      var shown = list.slice(0, 4), more = list.slice(4, 24), open = !!expanded[t.id];
+      var shown = list.slice(0, 3), more = list.slice(3, 24), open = !!expanded[t.id];
       return '<section class="np-sec np-topic-sec tp-' + t.id + '" id="topic-' + t.id + '" tabindex="-1" aria-labelledby="th-' + t.id + '">' +
-        sectionHead(t.d, t.label, list.length, t.blurb, '<button type="button" class="np-link np-seeall" data-topic="' + t.id + '">See all ' + list.length + " in the archive</button>").replace('<h2 class="np-h2">', '<h2 class="np-h2" id="th-' + t.id + '">') +
+        sectionHead(t.d, t.label, list.length, t.blurb, '<button type="button" class="np-link np-seeall" data-topic="' + t.id + '">See all ' + list.length + " stories</button>").replace('<h2 class="np-h2">', '<h2 class="np-h2" id="th-' + t.id + '">') +
         '<div class="np-grid">' + shown.map(function (i) { return card(i, now, "md", t); }).join("") + "</div>" +
         (more.length
           ? '<div class="np-grid np-grid--more" id="more-' + t.id + '"' + (open ? "" : " hidden") + ">" + more.map(function (i) { return card(i, now, "md", t); }).join("") + "</div>" +
-            '<button type="button" class="filter np-more" data-more="' + t.id + '" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="more-' + t.id + '">' + (open ? "Show fewer" : "Show " + more.length + " more") + "</button>"
+            '<button type="button" class="filter np-more" data-more="' + t.id + '" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="more-' + t.id + '">' + (open ? "Show fewer stories" : "Show " + more.length + " more stories") + "</button>"
           : "") + "</section>";
     }).join("");
     // UK headlines
-    var uk = rest.filter(function (i) { return UKNEWS.indexOf(i.source) !== -1; }).slice(0, 6);
+    var uk = rest.filter(function (i) { return UKNEWS.indexOf(i.source) !== -1; }).slice(0, 3);
     ukEl.innerHTML = uk.length
       ? '<section class="np-sec np-uk tp-general" aria-labelledby="np-uk-h">' + sectionHead(ICON_NEWS, "UK headlines", null, "BBC, The Guardian and GOV.UK stories on cyber and online security.").replace('<h2 class="np-h2">', '<h2 class="np-h2" id="np-uk-h">') +
         '<div class="np-grid">' + uk.map(function (i) { return card(i, now, "sm"); }).join("") + "</div></section>"
@@ -243,7 +243,7 @@
       var n = rest.filter(function (i) { return tagsOf(i).some(function (x) { return x.id === t.id; }); }).length;
       return n ? '<a class="np-topiclink tp-' + t.id + '" href="#topic-' + t.id + '" data-jump="' + t.id + '">' + svg(t.d) + esc(t.short) + ' <span class="np-n">' + n + "</span></a>" : "";
     }).join("");
-    navEl.innerHTML = links ? '<span class="np-nav-h" id="np-nav-h">Topics</span>' + links : "";
+    navEl.innerHTML = links ? '<p class="np-set-h" id="np-nav-h">Jump to a topic</p><div class="np-topiclinks">' + links + "</div>" : "";
     navEl.hidden = !links;
     navEl.setAttribute("aria-labelledby", "np-nav-h");
   }
@@ -275,7 +275,7 @@
       return '<button type="button" class="filter np-chip np-incchip it-' + k + '" data-inc="' + k + '" aria-pressed="' + (incType === k ? "true" : "false") + '">' + svg(INC[k].d) + esc(INC[k].label) + ' <span class="count">(' + present[k] + ")</span></button>";
     }).join("");
     incEl.innerHTML = '<section class="np-sec np-incidents" aria-labelledby="np-inc-h">' +
-      sectionHead(INC.attack.d, "Latest incidents", null, "Organisations named in recent headlines. The name and type come from the headline only; anything we cannot read with confidence is left out, so this is a guide and not a full list.").replace('<h2 class="np-h2">', '<h2 class="np-h2" id="np-inc-h">') +
+      sectionHead(INC.attack.d, "Latest incidents", null, "Organisations named in recent headlines. Name and type come from the headline only, and anything unclear is left out, so this is a guide, not a full list.").replace('<h2 class="np-h2">', '<h2 class="np-h2" id="np-inc-h">') +
       '<div class="np-chips" role="group" aria-label="Filter incidents by type">' + chips + "</div>" +
       (view.length ? '<ul class="np-inc-list">' + first.map(function (r) { return incRow(r, now); }).join("") + "</ul>" +
         (rest.length ? '<ul class="np-inc-list np-inc-list--more" id="np-inc-more"' + (incMore ? "" : " hidden") + ">" + rest.map(function (r) { return incRow(r, now); }).join("") + "</ul>" +
@@ -368,11 +368,13 @@
     renderArchive(now, shown);
     if (filt && !archEl.open) archEl.open = true;
     $("np-all-count").textContent = "(" + (filt ? shown.length + " of " + items.length : items.length) + ")";
-    countEl.textContent = !items.length ? "" : filt
-      ? "Showing " + shown.length + " of " + items.length + " stories: " + filterLabel()
-      : items.length + " stories from the last 30 days";
     clearEl.hidden = !filt;
+    activeEl.classList.toggle("is-idle", !filt);
+    countEl.textContent = !items.length ? "" : filt ? "Showing " + shown.length + " of " + items.length + " stories: " + filterLabel() : "";
+    $("np-search-btn").classList.toggle("is-active", !!query);
+    $("np-browse-btn").classList.toggle("is-active", !!(topic || trend));
     syncChips();
+    syncNav();
   }
 
   // ---- chips ----
@@ -438,12 +440,42 @@
     var b = closest(e, "[data-trend]"); if (!b) return;
     var t = b.getAttribute("data-trend");
     trend = trend === t ? "" : t;
+    setPop(POPS[1], false); POPS[1].btn.focus();
     render();
   });
   searchEl.addEventListener("input", function () { query = searchEl.value.trim().toLowerCase(); render(); });
-  $("np-form").addEventListener("submit", function (e) { e.preventDefault(); });
   function clearAll() { selected = {}; query = ""; topic = ""; trend = ""; searchEl.value = ""; }
-  clearEl.addEventListener("click", function () { clearAll(); render(); searchEl.focus(); });
+  clearEl.addEventListener("click", function () { clearAll(); render(); var b = $("np-search-btn"); b.focus(); });
+
+  // ---- collapsed tools: search and "Browse by topic" open as small panels under the sticky bar ----
+  var POPS = [{ btn: $("np-search-btn"), pop: $("np-search-pop") }, { btn: $("np-browse-btn"), pop: $("np-browse") }];
+  function popOpen(p) { return !p.pop.hidden; }
+  function setPop(p, open, giveFocus) {
+    p.pop.hidden = !open; p.btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { POPS.forEach(function (o) { if (o !== p && popOpen(o)) setPop(o, false); }); if (giveFocus) { var f = p.pop.querySelector("input,button,a"); if (f) f.focus(); } }
+  }
+  POPS.forEach(function (p) {
+    p.btn.addEventListener("click", function () { var o = !popOpen(p); setPop(p, o, o); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" && e.key !== "Esc") return;
+    POPS.forEach(function (p) { if (popOpen(p)) { setPop(p, false); p.btn.focus(); e.preventDefault(); } });
+  });
+  document.addEventListener("click", function (e) {
+    POPS.forEach(function (p) { if (popOpen(p) && !p.pop.contains(e.target) && !p.btn.contains(e.target)) setPop(p, false); });
+  });
+  barEl.addEventListener("focusout", function (e) {
+    var to = e.relatedTarget; if (!to) return;
+    POPS.forEach(function (p) { if (popOpen(p) && !p.pop.contains(to) && !p.btn.contains(to)) setPop(p, false); });
+  });
+  $("np-search-close").addEventListener("click", function () { setPop(POPS[0], false); POPS[0].btn.focus(); });
+  // Enter: close the panel and take the reader to the results
+  $("np-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    setPop(POPS[0], false);
+    if (query) { archEl.open = true; var sm = archEl.querySelector("summary"); $("np-archive-sec").scrollIntoView({ block: "start" }); if (sm) sm.focus({ preventScroll: true }); }
+    else POPS[0].btn.focus();
+  });
 
   // Magazine controls: "Show more" in a topic, "See all in the archive", and the topic jump links.
   $("np-root").addEventListener("click", function (e) {
@@ -452,7 +484,7 @@
       var id = more.getAttribute("data-more"), box = $("more-" + id), open = box.hidden;
       box.hidden = !open; expanded[id] = open;
       more.setAttribute("aria-expanded", open ? "true" : "false");
-      more.textContent = open ? "Show fewer" : "Show " + box.children.length + " more";
+      more.textContent = open ? "Show fewer stories" : "Show " + box.children.length + " more stories";
       return;
     }
     var all = closest(e, ".np-seeall");
@@ -465,9 +497,65 @@
   navEl.addEventListener("click", function (e) {
     var a = closest(e, "[data-jump]"); if (!a) return;
     e.preventDefault();
+    setPop(POPS[1], false);
     if (filtering()) { clearAll(); render(); }
     var sec = $("topic-" + a.getAttribute("data-jump"));
     if (sec) { sec.scrollIntoView({ block: "start" }); sec.focus({ preventScroll: true }); }
+  });
+
+  // ---- sticky section bar: jump links, the current section, and Back to top ----
+  var SECS = ["np-top", "np-incidents", "np-topics", "np-official", "np-uk", "np-archive-sec"];
+  var navLinks = {}, secNav = $("np-secnav"), toTop = $("np-totop"), navTick = 0;
+  Array.prototype.forEach.call(secNav.querySelectorAll("a[data-sec]"), function (a) { navLinks[a.getAttribute("data-sec")] = a; });
+  function secPresent(id) { var el = $(id); return !!el && el.getBoundingClientRect().height > 0; }
+  function syncNav() {
+    var filt = filtering(), cur = "";
+    SECS.forEach(function (id) {
+      var li = navLinks[id].parentNode;
+      // while filtering only the results (All stories) are on the page; empty sections have no link
+      li.hidden = id === "np-archive-sec" ? false : (filt || !items.length || !$(id) || !$(id).firstElementChild);
+    });
+    var line = barEl.getBoundingClientRect().bottom + 48;
+    SECS.forEach(function (id) {
+      if (navLinks[id].parentNode.hidden || !secPresent(id)) return;
+      if ($(id).getBoundingClientRect().top <= line) cur = id;
+    });
+    if (!cur && !navLinks["np-top"].parentNode.hidden && window.pageYOffset > 40) cur = "np-top";
+    // at the very end of the page the last section is the one being read, even if it cannot reach the top
+    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4 && !filt && $("np-archive-sec").getBoundingClientRect().top < window.innerHeight) cur = "np-archive-sec";
+    if (filt) cur = "np-archive-sec";
+    SECS.forEach(function (id) {
+      var a = navLinks[id];
+      if (id === cur) { if (a.getAttribute("aria-current") !== "true") { a.setAttribute("aria-current", "true"); keepInView(a); } }
+      else if (a.hasAttribute("aria-current")) a.removeAttribute("aria-current");
+    });
+    toTop.hidden = window.pageYOffset < 700;
+  }
+  // on a phone the bar scrolls sideways: bring the current link into view without moving the page
+  function keepInView(a) {
+    if (secNav.scrollWidth <= secNav.clientWidth) return;
+    var l = a.offsetLeft - secNav.offsetLeft, r = l + a.offsetWidth;
+    if (l < secNav.scrollLeft || r > secNav.scrollLeft + secNav.clientWidth) secNav.scrollLeft = Math.max(0, l - 24);
+  }
+  window.addEventListener("scroll", function () {
+    if (navTick) return;
+    navTick = window.requestAnimationFrame(function () { navTick = 0; syncNav(); });
+  }, { passive: true });
+  window.addEventListener("resize", syncNav);
+  function reduced() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  secNav.addEventListener("click", function (e) {
+    var a = closest(e, "a[data-sec]"); if (!a) return;
+    e.preventDefault();
+    var id = a.getAttribute("data-sec");
+    if (filtering() && id !== "np-archive-sec") { clearAll(); render(); }
+    if (id === "np-archive-sec") archEl.open = true;
+    var el = $(id); if (!el) return;
+    el.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+  });
+  toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
+    var h = $("news-title"); if (h) h.focus({ preventScroll: true });
   });
 
   // ---- arriving on a story: /news/#<id> ----
@@ -489,8 +577,7 @@
     var el = hitWhere === "hero" ? heroEl.querySelector('[data-id="' + id + '"]') : $("n-" + id);
     if (!el) return;
     if (hitWhere === "archive") { var d = el.closest("details"); if (d && !d.open) d.open = true; }
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    el.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
     var a = el.querySelector("a");
     if (!a) el.setAttribute("tabindex", "-1");
     (a || el).focus({ preventScroll: true });

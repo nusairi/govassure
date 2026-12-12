@@ -1,5 +1,5 @@
 // Unit tests for the incident extractor and grouping. Run: node api/shared/_incidents.test.js
-const { extractIncident, groupIncidents, icoAction, orgKey, MIN_CONFIDENCE } = require("./incidents.js");
+const { verifyWithSummary, extractIncident, groupIncidents, icoAction, orgKey, MIN_CONFIDENCE } = require("./incidents.js");
 
 let failed = 0;
 function ok(name, cond, extra) {
@@ -33,7 +33,6 @@ const POS = [
   ["Tesco hit by DDoS attack", "Tesco", "ddos"],
   ["Barclays hit by ransomware attack", "Barclays", "ransom"],
   ["Capita suffers data breach", "Capita", "breach"],
-  ["Royal Mail warns customers of scam texts", "Royal Mail", "scam"],
   ["Outage at Lloyds Bank leaves customers unable to log in", "Lloyds Bank", "outage"],
   ["Bank of England confirms cyber attack", "Bank of England", "attack"],
   ["Dudley Council hit by ransomware attack", "Dudley Council", "ransom"],
@@ -123,6 +122,43 @@ ok("ICO enforcement entries for one organisation make one 'ICO action' row", ir.
 ok("the row says which action: reprimand and notice", ir[0].action === "Reprimand and Notice" || ir[0].action === "Notice and Reprimand", ir[0].action);
 ok("a matching ICO news story merges in, an unrelated one does not", ir[0].reports.length === 3 && ir[0].reports.some((r) => r.id === "i3") && !ir[0].reports.some((r) => r.id === "i4"), ir[0].reports.map((r) => r.id).join());
 ok("an ICO action is not merged into a press incident for the same organisation", groupIncidents([ico[0], mk("p1", "The Register", "Acme Council hit by ransomware attack", 8)], NOW).length === 2);
+
+// ---- v3: a brand that is impersonated, used as a lure or merely mentioned is not a victim ----
+const BRAND_NEG = [
+  "Royal Mail warns customers of scam texts",
+  "Fake Microsoft login pages used in phishing campaign",
+  "Phishing emails impersonating HMRC lead to data breach warning",
+  "Scammers impersonate Royal Mail in new text scam",
+  "Microsoft-themed phishing hits UK firms",
+  "Amazon-branded scam emails target Prime customers",
+  "Hackers abuse Google brand in data breach lures",
+  "Microsoft confirms phishing campaign abusing Teams",
+  "Microsoft reveals how hackers breached customers via MFA fatigue",
+  "Google confirms new Chrome zero-day exploited in attacks",
+  "Okta says hackers are using stolen credentials in a new campaign",
+  "How hackers breached Okta customers",
+  "Apple confirms fake iCloud sites used in scam wave",
+  "Cisco warns customers of new ransomware targeting VPNs",
+];
+for (const t of BRAND_NEG) ok(`brand not labelled a victim: "${t.slice(0, 60)}"`, x(t) === null, JSON.stringify(x(t)));
+ok("own incident still read after plain modifiers and a product name", x("Cleverbridge Confirms Customers’ Payment Card Data Breached").org === "Cleverbridge" && x("HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline").org === "HashiCorp");
+ok("1Password breach via a hijacked employee account is a breach at 1Password", (() => { const r = x("1Password Hit by Backend Breach via Hijacked Employee GitHub Account"); return r && r.org === "1Password" && r.type === "breach"; })());
+ok("EVE Online data breach is read as a breach", (() => { const r = x("EVE Online data breach exposes players' real-world identities"); return r && r.org === "EVE Online" && r.type === "breach"; })());
+// the summary can rule a row out
+const snipImp = "Criminals are claiming to be from the bank and sending fake login pages to customers.";
+const snipReal = "Clients asked to be vigilant in case of contact from someone claiming to be from the firm. The platform was hit by a cyber attack.";
+ok("a summary about impersonation with no incident drops the row", verifyWithSummary({ org: "Barclays", type: "breach" }, snipImp) === null);
+ok("a summary that also states a real incident keeps the row", verifyWithSummary({ org: "Hargreaves Lansdown", type: "breach" }, snipReal) !== null);
+ok("a missing summary keeps the row", verifyWithSummary({ org: "X", type: "breach" }, "") !== null);
+
+// ---- v3: near-duplicate organisation names merge ----
+ok("orgKey drops a trailing team or product word", orgKey("HashiCorp CI") === orgKey("HashiCorp") && orgKey("Acme Cloud") === orgKey("Acme"));
+ok("orgKey keeps real multi-word names apart", orgKey("Co-op Bank") !== orgKey("Co-op") && orgKey("Royal Mail") !== orgKey("Royal"));
+const hc = groupIncidents([
+  mk("h1", "The Hacker News", "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline", 12),
+  mk("h2", "Infosecurity Magazine", "HashiCorp CI Breach Exposes Signing Keys for Terraform and Vault", 7),
+], NOW);
+ok("HashiCorp and HashiCorp CI are one row with two reports", hc.length === 1 && hc[0].reports.length === 2 && hc[0].org === "HashiCorp", JSON.stringify(hc.map((r) => [r.org, r.reports.length])));
 
 if (failed) { console.error(failed + " failed"); process.exit(1); }
 console.log("All tests passed");

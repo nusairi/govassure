@@ -14,7 +14,7 @@ const TYPES = {
   breach: "Data breach",
   outage: "Outage",
   attack: "Cyber attack",
-  ddos: "DDoS",
+  ddos: "DDoS attack",
   scam: "Scam or fraud",
   ico: "ICO action",
 };
@@ -212,6 +212,28 @@ function tokenIndexAt(s, charIdx) { return tokensOf(s.slice(0, charIdx)).length;
 
 // The incident type stated just after a trigger verb: within the first `n` tokens, and not inside a
 // prepositional phrase ("Rhysida Affiliate's AI Use in Cyber-Attacks" is not a confirmed attack).
+// A self-disclosure ("X confirms ...") only counts when what follows reads as X's own incident:
+// nothing but plain modifiers (data, customer, personal ...) and at most two capitalised product words before the type.
+const OWN_MOD = new Set("a an the its it was has been had suffered that cyber data security ransomware ddos major serious significant recent potential possible suspected personal customer customers payment card about of internal limited unauthorised unauthorized online third-party".split(" "));
+function ownIncident(after, n) {
+  const toks = tokensOf(after).slice(0, n);
+  for (let j = 0; j < toks.length; j++) {
+    const one = pickType(toks[j], null);
+    const two = j + 1 < toks.length ? pickType(toks.slice(j, j + 2).join(" ").replace(/[,.:;]+/g, " "), null) : "";
+    const here = one || (two && pickType(toks[j + 1], null) !== two ? two : "");
+    if (here) {
+      let caps = 0;
+      for (const t of toks.slice(0, j)) {
+        const w = stripEdge(t).toLowerCase();
+        if (OWN_MOD.has(w)) continue;
+        if (/^[A-Z0-9]/.test(stripEdge(t)) && ++caps <= 2) continue;
+        return "";
+      }
+      return here;
+    }
+  }
+  return "";
+}
 function statedAfter(after, n) {
   const toks = tokensOf(after).slice(0, n);
   for (let j = 0; j < toks.length; j++) {
@@ -225,10 +247,23 @@ function statedAfter(after, n) {
   return "";
 }
 
+const IMPERSONATION = /\b(?:impersonat\w*|spoof\w*|fake|fraudulent|counterfeit|posing as|pose as|poses as|pretend\w* to be|masquerad\w*|look-?alike|clone[sd]?|brand[- ]abuse|claiming to be|purporting to be)\b/i;
+const BRAND_THEMED = /[A-Za-z0-9]-(?:themed|branded|lure[sd]?|related lures?)\b|\b(?:abus\w+|exploit\w+|leverag\w+|weaponi[sz]\w+)\s+(?:the\s+)?(?:\w+\s+){0,2}(?:brand|name|logo)\b/i;
+// Reads the report's summary too: a summary about impersonation with no sign of an actual incident means the brand was a lure.
+const SNIP_IMPERSONATION = /\b(?:impersonat\w*|spoof\w*|fake (?:web|site|login|email|text|message|page|app)s?|posing as|pretend\w* to be|claiming to be from|purporting to be|look-?alike)\b/i;
+const SNIP_VICTIM = /\b(?:hit by|breach(?:ed|es)?|stole[n]?|accessed|exposed|compromis\w+|suffered|confirmed|cyber[- ]?attack|hack(?:ed|ers?)?|ransomware|leak(?:ed)?)\b/i;
+function verifyWithSummary(incident, summary) {
+  if (!incident) return null;
+  const sn = String(summary || "");
+  if (SNIP_IMPERSONATION.test(sn) && !SNIP_VICTIM.test(sn)) return null;
+  return incident;
+}
 function extractIncident(titleIn) {
   const title = String(titleIn || "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   if (!title || title.length > 220) return null;
   if (!typesIn(title).length) return null;
+  if (/^(?:how|why|what|when|should|can|could|is|are|do|does)\b/i.test(title)) return null; // explainers and questions state no incident
+  if (IMPERSONATION.test(title) || BRAND_THEMED.test(title)) return null; // a brand that is only impersonated or used as a lure is not the victim
   const hasCyber = /cyber|ransom|hack|ddos|breach|malware|attack/i.test(title);
   const toks = tokensOf(title);
   let best = null;
@@ -245,7 +280,8 @@ function extractIncident(titleIn) {
       walk = walkLeft(toks, idx);
       if (p.adjacent) type = pickType(m[0], null);
       else if (p.fixedType) type = p.fixedType;
-      else type = statedAfter(after, p.name === "confirms" && /^(?:reveal|disclos|say)/i.test(m[0].trim()) ? 4 : 6);
+      else if (p.name === "confirms") type = ownIncident(after, /^(?:reveal|disclos|say)/i.test(m[0].trim()) ? 4 : 6);
+             else type = statedAfter(after, 6);
       if (!type) continue;
       // a self-disclosure or "hit by" headline must not also name someone else's incident ("confirms attack on X")
       if (p.rest && NEG_REST.test(after)) continue;
@@ -267,7 +303,7 @@ function extractIncident(titleIn) {
     if (!best || cand.confidence > best.confidence) best = cand;
   }
   if (!best || best.confidence < MIN_CONFIDENCE) return null;
-  if (best.type === "scam" && !["hit-by", "hit-with", "confirms"].includes(best.pattern)) return null;
+  if (best.type === "scam" && !["hit-by", "hit-with"].includes(best.pattern)) return null;
   return best;
 }
 
@@ -287,8 +323,13 @@ function orgKey(org) {
   let k = String(org || "").toLowerCase().replace(/&amp;/g, "&").replace(/[’']/g, "").trim();
   if (ALIASES[k]) return ALIASES[k];
   k = k.replace(/\s*&\s*/g, " and ").replace(/\b(?:plc|ltd|limited|inc|llc|group|the)\b/g, " ").replace(/[^a-z0-9\-& ]/g, " ").replace(/\s+/g, " ").trim();
-  return ALIASES[k] || k;
+  k = ALIASES[k] || k;
+  // a trailing product or team word is the same organisation: "HashiCorp CI" -> "hashicorp"
+  const w = k.split(" ");
+  while (w.length > 1 && TEAM_WORDS.has(w[w.length - 1])) w.pop();
+  return w.join(" ");
 }
+const TEAM_WORDS = new Set("ci cd ci/cd cloud platform security labs research team engineering support online mobile app apps api github gitlab pipeline pipelines uk europe global".split(" "));
 function wordIn(hay, needle) {
   if (!needle || needle.length < 4) return false;
   const esc = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -306,7 +347,7 @@ function groupIncidents(items, now = Date.now()) {
   for (const i of press) {
     const key = orgKey(i.incident.org), t = Date.parse(i.date);
     const row = rows.find((r) => r.kind === "press" && r.key === key && Math.abs(r.t - t) <= DEDUPE_DAYS * 86400000);
-    if (row) { row.reports.push(rep(i)); row.types.push(i.incident.type); row.conf = Math.max(row.conf, i.incident.confidence); continue; }
+    if (row) { row.reports.push(rep(i)); row.types.push(i.incident.type); row.conf = Math.max(row.conf, i.incident.confidence); if (i.incident.org.length < row.org.length) row.org = i.incident.org; continue; }
     rows.push({ kind: "press", key, org: i.incident.org, t, types: [i.incident.type], conf: i.incident.confidence, reports: [rep(i)] });
   }
   // ICO enforcement: one row per organisation and decision window; ICO news stories naming the organisation merge in
@@ -338,4 +379,4 @@ function groupIncidents(items, now = Date.now()) {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 }
 
-module.exports = { TYPES, MIN_CONFIDENCE, extractIncident, icoAction, groupIncidents, orgKey, DEDUPE_DAYS };
+module.exports = { verifyWithSummary, TYPES, MIN_CONFIDENCE, extractIncident, icoAction, groupIncidents, orgKey, DEDUPE_DAYS };
