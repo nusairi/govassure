@@ -18,6 +18,9 @@ const PRESS = [
   { url: "https://www.bleepingcomputer.com/feed/", source: "BleepingComputer" },
   { url: "https://feeds.feedburner.com/TheHackersNews", source: "The Hacker News" },
   { url: "https://grahamcluley.com/feed/", source: "Graham Cluley" },
+  { url: "https://www.computerweekly.com/rss/IT-security.xml", source: "Computer Weekly" },
+  // SC Media's main feed (Atom). The UK edition's own site no longer completes a TLS handshake.
+  { url: "https://www.scworld.com/feed/topic/latest", source: "SC Media" },
 ];
 
 const OFFICIAL = [

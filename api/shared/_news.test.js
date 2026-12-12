@@ -7,7 +7,10 @@ function ok(name, cond) {
 }
 
 ok("press sources still include The Register and BleepingComputer",
-  PRESS.some((s) => s.source === "The Register") && PRESS.some((s) => s.source === "BleepingComputer") && PRESS.length === 5);
+  PRESS.some((s) => s.source === "The Register") && PRESS.some((s) => s.source === "BleepingComputer") && PRESS.length === 7);
+ok("press sources include Computer Weekly IT security and SC Media",
+  PRESS.some((s) => s.source === "Computer Weekly" && s.url === "https://www.computerweekly.com/rss/IT-security.xml") &&
+  PRESS.some((s) => s.source === "SC Media" && s.url === "https://www.scworld.com/feed/topic/latest"));
 ok("official sources include the NCSC news RSS",
   OFFICIAL.some((s) => s.source === "NCSC" && /news-rss-feed\.xml$/.test(s.url)));
 ok("general sources include BBC politics, BBC UK, GOV.UK and The Guardian",

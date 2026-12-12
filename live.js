@@ -359,7 +359,7 @@
   }).catch(function () { var el = byId("cisa-body"); if (el) empty(el, "CISA alerts unavailable."); });
 
   byId("threats-foot").textContent =
-    "Sources: CISA KEV (linked to NVD; required action text is quoted from CISA), CISA alerts and advisories, UK security press, BBC, The Guardian, NCSC, Action Fraud, GOV.UK and UK Parliament. Items open the source in a new tab. Feeds are cached and refreshed automatically. Not exhaustive; for guidance only.";
+    "Sources: CISA KEV (linked to NVD; required action text is quoted from CISA), CISA alerts and advisories, UK security press (including Computer Weekly and SC Media), BBC, The Guardian, NCSC, Action Fraud, GOV.UK and UK Parliament. Items open the source in a new tab. Feeds are cached and refreshed automatically. Not exhaustive; for guidance only.";
 
   // Ransomware tracker
   get("/api/ransomware").then(function (data) {
