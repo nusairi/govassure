@@ -37,7 +37,24 @@ function absUrl(u) {
   return ICO_ORIGIN + u;
 }
 function cleanText(s) {
-  return String(s == null ? "" : s).replace(/[\u00a0\s]+/g, " ").replace(/<[^>]*>/g, "").trim();
+  let t = String(s == null ? "" : s);
+  // Drop markup, repeating so a tag hidden inside another (`<scr<script>ipt>`) cannot leave "<script".
+  // A single /<[^>]*>/ pass is the incomplete strip CodeQL rejects.
+  let prev;
+  do {
+    prev = t;
+    let out = "";
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] === "<" && /[A-Za-z/!]/.test(t[i + 1] || "")) {
+        const end = t.indexOf(">", i + 1);
+        if (end !== -1) { i = end; out += " "; continue; }
+        continue;
+      }
+      out += t[i];
+    }
+    t = out;
+  } while (t !== prev);
+  return t.replace(/[\u00a0\s]+/g, " ").trim();
 }
 
 // results: the search API's `results` array. Returns normalised rows, or [] for anything unexpected.

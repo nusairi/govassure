@@ -24,6 +24,9 @@ ok("parse: keeps only well-formed rows", parsed.length === 1);
 ok("parse: url is prefixed with the ICO origin", parsed[0].url === "https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/11/home-office-reprimanded/");
 ok("parse: createdDateTime is the date, as ISO", parsed[0].date === "2026-11-24T18:00:33.883Z");
 ok("parse: non-breaking spaces are tidied", parsed[0].description === "We have reprimanded the Home Office.");
+ok("parse: tags are removed, including a tag nested inside another",
+  parseResults({ results: [r({ title: "<p>Home Office <strong>reprimanded</strong></p>", description: "We have <b>reprimanded</b> the Home Office. <scr<script>ipt>alert(1)</scr<script>ipt>" })] }, "news")[0].description.indexOf("<script") === -1 &&
+  parseResults({ results: [r({ title: "x", description: "<p>We have <b>reprimanded</b> the Home Office.</p>" })] }, "news")[0].description === "We have reprimanded the Home Office.");
 ok("parse: bad input gives no rows", parseResults(null, "news").length === 0 && parseResults({}, "news").length === 0 && parseResults({ results: "x" }, "news").length === 0);
 
 // news filter
