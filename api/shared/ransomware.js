@@ -10,6 +10,13 @@ function victimUrl(v) {
   return safeUrl("https://www.ransomware.live/id/" + id.replace(/\+/g, "%2B").replace(/\//g, "%2F"));
 }
 
+// Some group names arrive URL-encoded ("2027%20Dataleaks"). Decode for display; keep the original if it isn't valid encoding.
+function groupName(g) {
+  if (typeof g !== "string" || !g) return "Unknown";
+  if (!/%[0-9a-f]{2}/i.test(g)) return g;
+  try { return decodeURIComponent(g) || g; } catch (e) { return g; }
+}
+
 const URL = "https://api.ransomware.live/v2/countryvictims/GB";
 const DAY = 86400000;
 const WINDOW_DAYS = 30;
@@ -52,7 +59,7 @@ module.exports = async (req, res) => {
     const all = (Array.isArray(data) ? data : [])
       .map((v) => ({
         victim: v.post_title || v.website || "Undisclosed",
-        group: v.group_name || "Unknown",
+        group: groupName(v.group_name),
         sector: v.activity && v.activity !== "Not Found" ? v.activity : null,
         discovered: v.discovered || v.published || null,
         published: v.published || null,
@@ -67,4 +74,4 @@ module.exports = async (req, res) => {
   }
 };
 
-Object.assign(module.exports, { summarise, WINDOW_DAYS });
+Object.assign(module.exports, { summarise, WINDOW_DAYS, groupName });
