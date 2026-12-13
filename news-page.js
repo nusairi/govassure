@@ -1,4 +1,6 @@
-/* GOV Assured news page: a magazine-style front page built from /api/news?view=all (the same public feeds as the
+/* GOV Assured news page (image-led magazine front page): stories show the picture the publisher supplies in its own
+   feed or article page (hotlinked from the publisher, never copied); stories without one get a placeholder drawn
+   in the GOV Assured palette from the topic icon. Built from /api/news?view=all (the same public feeds as the
    homepage card). Top stories, a Latest rail, topic sections, official and UK blocks, a "Trending this week"
    strip, then the full grouped archive (London time) with type, topic and source filters and search.
    Stories link out to the original article in a new tab; nothing is republished and no outside images are
@@ -159,6 +161,21 @@
 
   // ---- cards ----
   function flagHtml(i) { return i.id && i.id === hitId && hitWhere === "hero" ? '<span class="np-flag">Story you opened</span>' : ""; }
+  // ---- pictures ----
+  // The picture is the publisher's own (the API only passes on an https URL from the publisher's feed or article
+  // page), loaded straight from them: lazy (except the lead), no referrer, a fixed 16:9 box so nothing shifts,
+  // and empty alt text because the headline is written out beside it. A placeholder sits behind it and shows
+  // when there is no picture or it fails to load.
+  function imgUrl(i) { return typeof i.image === "string" && /^https:\/\/[^\s"'<>]+$/.test(i.image) ? i.image : ""; }
+  function placeholder(tp, i) {
+    var official = OFFICIAL.indexOf(i.source) !== -1;
+    return '<span class="np-ph" aria-hidden="true">' + svg(official ? ICON_SHIELD : tp.d, "np-ph-ico") + (official ? '<span class="np-ph-src">' + esc(i.source) + "</span>" : "") + "</span>";
+  }
+  function media(i, tp, eager, tag) {
+    var u = imgUrl(i);
+    var im = u ? '<img class="np-img" src="' + esc(u) + '" alt="" width="640" height="360" referrerpolicy="no-referrer" decoding="async"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ">" : "";
+    return '<div class="np-media' + (u ? "" : " np-noimg") + '">' + placeholder(tp, i) + im + (tag ? '<span class="np-topic">' + esc(tag) + "</span>" : "") + "</div>";
+  }
   // size: "lead" | "md" | "sm"
   function card(i, now, size, forceTopic) {
     var url = safeUrl(i.url), tp = forceTopic || mainTopic(i), tags = tagsOf(i);
@@ -169,21 +186,32 @@
       ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + title + '<span class="visually-hidden"> (opens in a new tab)</span></a>'
       : title;
     return '<article class="np-card np-card--' + size + " tp-" + tp.id + (hit ? " np-hit" : "") + '"' + (i.id ? ' data-id="' + esc(i.id) + '"' : "") + (hit ? ' aria-current="true"' : "") + ">" +
-      '<div class="np-card-art">' + svg(tp.d, "np-art-ico") + '<span class="np-topic">' + esc(names) + "</span></div>" +
+      media(i, tp, size === "lead", names) +
       '<div class="np-card-body">' + flagHtml(i) +
       '<p class="np-meta"><span class="np-src">' + esc(i.source) + "</span>" + (isNew(i, now) ? '<span class="np-new">New</span>' : "") + timeHtml(i, now) + "</p>" +
       '<h3 class="np-card-title">' + link + "</h3>" +
       (i.summary && size !== "sm" ? '<p class="np-snip">' + esc(i.summary) + "</p>" : "") + "</div></article>";
+  }
+  // a picture that fails (blocked, removed, wrong type) is dropped so the placeholder behind it shows
+  function dropImg(img) {
+    var m = img.parentNode; if (!m) return;
+    m.classList.add("np-noimg"); img.parentNode.removeChild(img);
+  }
+  $("np-root").addEventListener("error", function (e) { if (e.target && e.target.classList && e.target.classList.contains("np-img")) dropImg(e.target); }, true);
+  function checkImgs() {
+    Array.prototype.forEach.call(document.querySelectorAll("#np-root img.np-img"), function (img) { if (img.complete && img.naturalWidth === 0) dropImg(img); });
   }
 
   // ---- the magazine ----
   function pickHero(list, now) {
     var recent = list.filter(function (i) { return i._t && now - i._t < 48 * 3600000; });
     var pref = recent.filter(function (i) { return OFFICIAL.indexOf(i.source) !== -1 || UKNEWS.indexOf(i.source) !== -1; });
-    var lead = pref[0] || list[0];
+    var good = function (i) { return imgUrl(i) && (!i.imageW || i.imageW >= 480); };
+    var lead = pref.filter(good)[0] || recent.filter(good)[0] || pref[0] || list[0];
     if (!lead) return [];
     var out = [lead], used = {}; used[lead.source] = 1;
     var pool = list.filter(function (i) { return i !== lead; }).slice(0, 60);
+    pool.filter(imgUrl).forEach(function (i) { if (out.length < 4 && !used[i.source]) { out.push(i); used[i.source] = 1; } });
     pool.forEach(function (i) { if (out.length < 4 && !used[i.source]) { out.push(i); used[i.source] = 1; } });
     pool.forEach(function (i) { if (out.length < 4 && out.indexOf(i) === -1) out.push(i); });
     return out;
@@ -204,11 +232,12 @@
     }
     // Latest rail: the newest stories as a compact timeline
     latestEl.innerHTML = items.slice(0, 12).map(function (i) {
-      var tp = mainTopic(i), url = safeUrl(i.url);
-      var hit = i.id && i.id === hitId && hitWhere === "rail";
-      return '<li class="np-rail-item tp-' + tp.id + '"><span class="np-rail-dot" aria-hidden="true"></span><p class="np-meta">' + timeHtml(i, now) + '<span class="np-src">' + esc(i.source) + "</span>" +
+      var tp = mainTopic(i), url = safeUrl(i.url), u = imgUrl(i);
+      var thumb = '<div class="np-thumb' + (u ? "" : " np-noimg") + '">' + placeholder(tp, i) +
+        (u ? '<img class="np-img" src="' + esc(u) + '" alt="" width="160" height="90" referrerpolicy="no-referrer" loading="lazy" decoding="async">' : "") + "</div>";
+      return '<li class="np-rail-item tp-' + tp.id + '">' + thumb + '<div class="np-rail-body"><p class="np-meta">' + timeHtml(i, now) + '<span class="np-src">' + esc(i.source) + "</span>" +
         (isNew(i, now) ? '<span class="np-new">New</span>' : "") + "</p>" +
-        (url ? '<a class="np-rail-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '<span class="visually-hidden"> (opens in a new tab)</span></a>' : esc(i.title)) + "</li>";
+        (url ? '<a class="np-rail-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '<span class="visually-hidden"> (opens in a new tab)</span></a>' : esc(i.title)) + "</div></li>";
     }).join("");
 
     renderIncidents(now);
@@ -375,6 +404,7 @@
     $("np-browse-btn").classList.toggle("is-active", !!(topic || trend));
     syncChips();
     syncNav();
+    checkImgs();
   }
 
   // ---- chips ----
@@ -606,7 +636,7 @@
     }).then(function (data) {
       var list = (data.items || []).filter(function (i) { return i && i.title; });
       list.forEach(function (i) { i._t = Date.parse(i.date) || 0; });
-      var sig = list.map(function (i) { return i.id || i.url; }).join("|");
+      var sig = list.map(function (i) { return (i.id || i.url) + (i.image ? "+" : ""); }).join("|");
       if (!first && sig === lastSig) return;
       // Leave the page alone while the reader is using it (focus inside); the next refresh will update it.
       if (!first && usingPage()) return;
@@ -619,5 +649,7 @@
     });
   }
   load(true);
+  // the first answer may lack pictures the server was still fetching from the publishers; ask once more shortly after
+  setTimeout(function () { load(false); }, 12 * 1000);
   setInterval(function () { load(false); }, 5 * 60 * 1000);
 })();

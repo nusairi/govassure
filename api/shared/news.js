@@ -10,9 +10,10 @@
 // items are kept (plus official GOV.UK notices of a department service incident).
 
 const crypto = require("crypto");
-const { fetchFeedKeep } = require("./_rss");
+const { fetchFeedKeep, cleanImage } = require("./_rss");
 const safeUrl = require("./_url");
 const { fetchIco } = require("./ico");
+const { enrichImages } = require("./ogimage");
 const { verifyWithSummary, extractIncident, groupIncidents } = require("./incidents");
 
 const PRESS = [
@@ -188,6 +189,8 @@ function collectNews(items, limit = MAX_ITEMS, now = Date.now(), opts = {}) {
     .filter((i) => i && i.title && i.link)
     .map((i) => {
       const o = { title: plain(i.title), url: canonicalUrl(i.link), date: i.date || "", source: i.source || "News" };
+      const img = cleanImage(i.image); // publisher-supplied in its own feed, https only
+      if (img) { o.image = img; if (i.imageW) o.imageW = i.imageW; }
       if (opts.summary) { const sn = snippet(i); if (sn) o.summary = sn; }
       if (opts.incidents) {
         // Tracker: an ICO enforcement entry names its organisation as its title; anything else is read from the headline only.
@@ -241,7 +244,11 @@ async function fetchNews(view) {
     ...(await icoItems),
     ...generalRows.flat().filter((i) => isCyberNews(i, { allowOrgIncidents: i.source === "GOV.UK" })),
   ];
-  return view === "all" ? collectNews(items, ALL_VIEW.limit, Date.now(), ALL_VIEW) : collectNews(items);
+  if (view !== "all") return collectNews(items);
+  const list = collectNews(items, ALL_VIEW.limit, Date.now(), ALL_VIEW);
+  // pictures the feeds do not carry: the publisher's own og:image, newest first, cached, with a hard deadline
+  await enrichImages(list).catch(() => {});
+  return list;
 }
 
 module.exports = async (req, res) => {
