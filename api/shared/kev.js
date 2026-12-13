@@ -1,5 +1,6 @@
 // CISA Known Exploited Vulnerabilities (KEV) — newest entries + "latest exploited vuln".
 const safeUrl = require("./_url");
+const { epssFor } = require("./epss");
 const CVE_RE = /^CVE-\d{4}-\d{4,}$/;
 const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 const DAY = 86400000;
@@ -67,7 +68,9 @@ module.exports = async (req, res) => {
     // single newest. This updates whenever CISA adds new KEV entries.
     const newest = vulns[0] || null;
     const latestBatch = newest ? vulns.filter((v) => v.dateAdded === newest.dateAdded) : [];
-    const featured = latestBatch.find((v) => v.ransomware) || newest;
+    const picked = latestBatch.find((v) => v.ransomware) || newest;
+    // Add the FIRST.org EPSS score to the featured entry only (null when FIRST is unavailable).
+    const featured = picked ? { ...picked, epss: await epssFor(picked.cveID) } : null;
 
     // Exclude the featured CVE from the list so it isn't shown twice.
     const featuredId = featured ? featured.cveID : null;
