@@ -636,7 +636,8 @@
     }).then(function (data) {
       var list = (data.items || []).filter(function (i) { return i && i.title; });
       list.forEach(function (i) { i._t = Date.parse(i.date) || 0; });
-      var sig = list.map(function (i) { return (i.id || i.url) + (i.image ? "+" : ""); }).join("|");
+      // the signature covers the image URL and its width too, so a thumbnail upgraded to a full picture re-renders; an unchanged list gives the same signature and is left alone
+      var sig = list.map(function (i) { return (i.id || i.url) + "#" + (i.image || "") + "#" + (i.imageW || ""); }).join("|");
       if (!first && sig === lastSig) return;
       // Leave the page alone while the reader is using it (focus inside); the next refresh will update it.
       if (!first && usingPage()) return;

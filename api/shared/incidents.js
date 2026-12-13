@@ -203,7 +203,7 @@ const PATTERNS = [
   { name: "adjacent", dir: "L", re: /(?:^|\s)(?:[’']s\s+)?(?:data breach(?:es)?|breach|data leak|cyber[- ]?attack|cyber[- ]?incident|ransomware attack|ransomware incident|security incident|ddos attack|outage|hack)\b/i, adjacent: true },
   { name: "goes-down", dir: "L", re: /\b(?:goes|went) down\b/i, fixedType: "outage" },
   { name: "attack-on", dir: "R", re: /\b(?:cyber[- ]?attack|ransomware attack|ransomware|attack|hack|data breach|breach|outage|ddos attack|cyber incident|security incident|incident)\s+(?:on|at|against)\b/i, needsCyber: true },
-  { name: "hackers-hit", dir: "R", re: /\b(?:hackers?|attackers?|cybercriminals?|ransomware gang|ransomware group|threat actors?)\s+(?:hit|hits|target|targets|targeted|breach|breached|hack|hacked|attack|attacked|claims? (?:attack on|breach of|responsibility for (?:the )?(?:attack|breach|hack) on)|steals? data from|stole data from|leaks? data from|leaked data from)\b/i, fixedType: "attack" },
+  { name: "hackers-hit", dir: "R", re: /\b(?:hackers?|attackers?|cybercriminals?|ransomware gang|ransomware group|threat actors?)\s+(?:hit|hits|target|targets|targeted|breach|breached|hack|hacked|attack|attacked|claims? (?:attack on|breach of|responsibility for (?:the )?(?:attack|breach|hack) on)|steals? data from|stole data from|leaks? data from|leaked data from)\b/i, fallbackType: "attack" },
 ];
 
 const BREACH_CUE = /customers?|users?|passwords?|credentials?|personal|exposes?|exposed|stolen|steal|leak|records|accounts?|hackers?|cyber|ransom|\bdata\b|\bkeys\b|details|investors?|patients?/i;
@@ -288,7 +288,10 @@ function extractIncident(titleIn) {
     } else {
       if (p.needsCyber && !hasCyber && !/^outage/i.test(m[0])) continue;
       walk = walkRight(toks, tokenIndexAt(title, end));
-      type = p.fixedType || pickType(m[0], null) || pickType(title, null);
+      if (p.fallbackType) {
+               // "hackers hit/breach X": a more specific type the headline states (ransomware, a breach, DDoS, an outage) wins over the generic "Cyber attack"
+               type = typesIn(title).find((k) => k !== "attack" && k !== "scam") || p.fallbackType;
+             } else type = p.fixedType || pickType(m[0], null) || pickType(title, null);
       if (!type) continue;
     }
     if (!walk.run.length) continue;

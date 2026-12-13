@@ -160,5 +160,15 @@ const hc = groupIncidents([
 ], NOW);
 ok("HashiCorp and HashiCorp CI are one row with two reports", hc.length === 1 && hc[0].reports.length === 2 && hc[0].org === "HashiCorp", JSON.stringify(hc.map((r) => [r.org, r.reports.length])));
 
+// ---- Codex P2: hacker-led headlines keep the more specific incident type ----
+const HK = [
+  ["Hackers hit Capita with ransomware", "Capita", "ransom"],
+  ["Hackers breach Capita and steal customer data", "Capita", "breach"],
+  ["Hackers hit Marks & Spencer", "Marks & Spencer", "attack"],
+  ["Hackers hit Royal Mail with DDoS attack", "Royal Mail", "ddos"],
+];
+for (const [t, org, type] of HK) { const r = x(t); ok(`"${t}" -> ${org} / ${type}`, r && r.org === org && r.type === type, JSON.stringify(r)); }
+ok("a hacker-led headline's specific type reaches the tracker row", (() => { const rows = groupIncidents([mk("k1", "The Register", "Hackers hit Capita with ransomware", 11)], NOW); return rows.length === 1 && rows[0].type === "ransom"; })());
+
 if (failed) { console.error(failed + " failed"); process.exit(1); }
 console.log("All tests passed");
