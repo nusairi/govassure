@@ -1,9 +1,9 @@
 // Unit tests for the UK cyber-threat news filter and collector. Run: node api/shared/_news.test.js
-const { isCyberNews, canonicalUrl, collectNews, PRESS, OFFICIAL, GENERAL, MAX_ITEMS, HEAD_ITEMS, PER_DAY, MAX_AGE_DAYS } = require("./news.js");
+const { ALL_VIEW, newsId, plain, snippet, isCyberNews, canonicalUrl, collectNews, PRESS, OFFICIAL, GENERAL, MAX_ITEMS, HEAD_ITEMS, PER_DAY, MAX_AGE_DAYS } = require("./news.js");
 
 let failed = 0;
-function ok(name, cond) {
-  if (!cond) { failed++; console.error("FAIL", name); } else console.log("PASS", name);
+function ok(name, cond, extra) {
+  if (!cond) { failed++; console.error("FAIL", name, extra || ""); } else console.log("PASS", name);
 }
 
 ok("press sources still include The Register and BleepingComputer",
@@ -102,8 +102,52 @@ ok("depth: older stories reach back several days (at most 5 per day beyond the h
 ok("depth: nothing older than 14 days", collectNews(many.filter((x) => NOW - Date.parse(x.date) > 15 * 86400000).concat(many.slice(0, 12)), MAX_ITEMS, NOW).length === 12);
 ok("depth: undated items beyond the head are dropped", collectNews(many.slice(0, 12).concat([{ title: "Undated", link: "https://www.theregister.com/x/", source: "The Register" }]), MAX_ITEMS, NOW).length === 12);
 
-if (failed) {
-  console.error(failed + " failed");
-  process.exit(1);
+// Ids: every item carries a short stable id from its canonical URL (used for /news/#<id>).
+const idOut = collectNews(mixed, 12);
+ok("ids: every item has a 10-hex id", idOut.every((x) => /^[a-f0-9]{10}$/.test(x.id)));
+ok("ids: ids are unique", new Set(idOut.map((x) => x.id)).size === idOut.length);
+ok("ids: stable for the same URL, with or without a trailing slash",
+  newsId("https://example.com/a/") === newsId("https://example.com/a") && newsId("https://example.com/a") !== newsId("https://example.com/b"));
+ok("ids: the default payload has no summary field", idOut.every((x) => !("summary" in x)));
+
+// view=all: longer window (30 days), no per-day cap, newest first, snippets where the feed has one.
+const allItems = [];
+for (let d = 0; d < 40; d++) {
+  for (let k = 0; k < 8; k++) {
+    allItems.push({ title: `Story ${d}-${k}`, link: `https://www.theregister.com/security/a${d}-${k}/`, date: new Date(NOW - d * 86400000 - k * 3600000).toISOString(), source: "The Register",
+      summary: k === 0 ? `Story ${d}-${k}` : `A short description of story ${d}-${k}. The post Story ${d}-${k} appeared first on The Register.` });
+  }
 }
-console.log("All tests passed");
+const all = collectNews(allItems, ALL_VIEW.limit, NOW, ALL_VIEW);
+ok("all view: more than the homepage cap per day", all.filter((x) => x.date.slice(0, 10) === new Date(NOW - 86400000).toISOString().slice(0, 10)).length > 5);
+ok("all view: nothing older than 30 days", all.every((x) => NOW - Date.parse(x.date) <= 30 * 86400000));
+ok("all view: reaches back past 14 days", all.some((x) => NOW - Date.parse(x.date) > 15 * 86400000));
+ok("all view: capped at the limit", all.length <= ALL_VIEW.limit && collectNews(allItems, 20, NOW, ALL_VIEW).length === 20);
+ok("all view: newest first", all.every((x, i) => i === 0 || Date.parse(all[i - 1].date) >= Date.parse(x.date)));
+ok("all view: a snippet that only repeats the headline is dropped", !("summary" in all[0]));
+ok("all view: 'The post ... appeared first on' boilerplate is stripped", all[1].summary === "A short description of story 0-1.");
+ok("snippet: long text is cut on a word boundary with an ellipsis", snippet({ title: "T", summary: "word ".repeat(80) }).length <= 201 && snippet({ title: "T", summary: "word ".repeat(80) }).endsWith("…"));
+ok("default view unchanged: still 60 max over 14 days", collectNews(allItems, MAX_ITEMS, NOW).length === 60 && collectNews(allItems, MAX_ITEMS, NOW).every((x) => NOW - Date.parse(x.date) <= 14 * 86400000));
+
+ok("plain: numeric and named character references are decoded", plain("Woolworths&#8217;s &#x2013; big &hellip; &amp; more") === "Woolworths’s – big … & more");
+ok("plain: markup-making and control references are dropped, unknown names kept", plain("a&#60;b&#62;&#1;c &foo;") === "abc &foo;");
+ok("plain: titles are decoded in the payload", collectNews([{ title: "It&#8217;s here", link: "https://example.com/e", date: "2026-12-09T10:00:00Z", source: "X" }], 5, NOW)[0].title === "It’s here");
+
+// Request sharing is per view: a ?view=all rebuild is never handed to the homepage card (and vice versa).
+(async () => {
+  const adapt = require("./adapter");
+  let calls = 0;
+  const handler = async (req, res) => {
+    calls++;
+    await new Promise((r) => setTimeout(r, 30));
+    res.status(200).json({ view: req.query && req.query.view === "all" ? "all" : "default" });
+  };
+  const run = async (query) => { const ctx = {}; await adapt("news", handler)(ctx, { query }); return ctx.res; };
+  const rs = await Promise.all([run({}), run({}), run({ view: "all" }), run({ view: "all" }), run({ view: "other" })]);
+  const v = rs.map((r) => JSON.parse(r.body).view);
+  ok("sharing: same-view requests share one rebuild, different views do not (an unknown view is the default view)", calls === 2, "calls=" + calls);
+  ok("sharing: each view gets its own payload", v.join() === "default,default,all,all,default", v.join());
+  ok("sharing: still no-store", rs.every((r) => /no-store/.test(r.headers["Cache-Control"] || "")));
+  if (failed) { console.error(failed + " failed"); process.exit(1); }
+  console.log("All tests passed");
+})();

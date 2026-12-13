@@ -42,6 +42,12 @@
     }
     return "<" + tag + ' class="' + cls + '">' + inner + "</" + tag + ">";
   }
+  // A news story on the homepage opens the /news/ page in the same tab, at that story (#<id>), not the outside
+  // article: the page shows it in context and links out from there.
+  function newsLink(tag, cls, id, inner) {
+    var href = "/news/" + (typeof id === "string" && /^[a-f0-9]{6,20}$/.test(id) ? "#" + id : "");
+    return '<a class="' + cls + ' lv-link" href="' + href + '">' + inner + "</a>";
+  }
   function empty(el, msg) { el.innerHTML = '<div class="lv-note">' + esc(msg) + "</div>"; }
   function byId(id) { return document.getElementById(id); }
 
@@ -151,7 +157,7 @@
     if (!items || !items.length) { track.innerHTML = '<span class="lv-ticker-item">No recent UK cyber news.</span>'; return; }
     var sep = '<span class="lv-ticker-sep" aria-hidden="true">•</span>';
     var html = items.map(function (a) {
-      return item("span", "lv-ticker-item", a.url, '<span class="lv-ticker-src">' + esc(a.source || "News") + "</span>" + esc(a.title));
+      return newsLink("span", "lv-ticker-item", a.id, '<span class="lv-ticker-src">' + esc(a.source || "News") + "</span>" + esc(a.title));
     }).join(sep);
     track.innerHTML = html + sep + html;
     var oneCopy = track.scrollWidth / 2;
@@ -168,7 +174,7 @@
         empty(el, data.error || "No recent UK cyber news found.");
       } else {
         renderGrouped(el, items, function (a) {
-          return item("div", "lv-row", a.url,
+          return newsLink("div", "lv-row", a.id,
             '<div class="lv-r-top"><span class="lv-r-title">' + esc(a.title) + "</span>" +
             '<span class="lv-pill lv-pill-news">' + esc(a.source || "News") + "</span></div>" +
             (a.date ? '<div class="lv-r-meta">' + esc(fmtDate(a.date)) + " · " + esc(daysAgo(a.date)) + "</div>" : ""));
@@ -359,7 +365,7 @@
   }).catch(function () { var el = byId("cisa-body"); if (el) empty(el, "CISA alerts unavailable."); });
 
   byId("threats-foot").textContent =
-    "Sources: CISA KEV (linked to NVD; required action text is quoted from CISA), CISA alerts and advisories, UK security press (including Computer Weekly and SC Media), BBC, The Guardian, NCSC, Action Fraud, GOV.UK and UK Parliament. Items open the source in a new tab. Feeds are cached and refreshed automatically. Not exhaustive; for guidance only.";
+    "Sources: CISA KEV (linked to NVD; required action text is quoted from CISA), CISA alerts and advisories, UK security press (including Computer Weekly and SC Media), BBC, The Guardian, NCSC, the ICO, Action Fraud, GOV.UK and UK Parliament. Items open the source in a new tab. Feeds are cached and refreshed automatically. Not exhaustive; for guidance only. Contains public sector information from the Information Commissioner's Office licensed under the Open Government Licence v3.0.";
 
   // Ransomware tracker
   get("/api/ransomware").then(function (data) {
