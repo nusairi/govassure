@@ -108,6 +108,19 @@
   }
   function safe(url) { return typeof url === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(url); }
 
+  // EPSS (FIRST.org): estimated chance of exploitation in the next 30 days, shown on the featured KEV entry.
+  function epssLine(e) {
+    if (!e || typeof e.score !== "number" || !(e.score >= 0 && e.score <= 1)) return "";
+    var pct = e.score * 100;
+    var shown = pct < 1 ? "under 1%" : Math.round(pct) + "%";
+    var rank = typeof e.percentile === "number" ? " Higher than " + Math.floor(e.percentile * 100) + "% of all scored CVEs." : "";
+    return '<div class="lv-epss"><div class="lv-epss-top"><span>Chance of exploitation in the next 30 days (EPSS)</span><b>' + esc(shown) + "</b></div>" +
+      // Drawn as SVG because the site's CSP (style-src 'self') blocks inline style attributes.
+      '<svg class="lv-epss-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="lv-epss-track" width="100" height="8"></rect>' +
+      '<rect class="lv-epss-fill" width="' + Math.max(2, Math.min(100, Math.round(pct))) + '" height="8"></rect></svg>' +
+      '<div class="lv-r-meta">Score from FIRST.org.' + esc(rank) + " It is already being exploited, so patch whatever the score.</div></div>";
+  }
+
   // CISA KEV
   get("/api/kev").then(function (data) {
     var fw = byId("featured-wrap");
@@ -119,6 +132,7 @@
         '<div class="lv-r-meta">' + esc(f.vendor) + " " + esc(f.product) + " · added to KEV " + esc(fmtDate(f.dateAdded)) +
         (f.ransomware ? ' · <span class="lv-pill lv-pill-ransom">known ransomware use</span>' : "") + "</div>" +
         '<p class="lv-fdesc">' + esc(f.description) + "</p>" +
+        epssLine(f.epss) +
         (f.action ? '<div class="lv-faction"><div class="lv-faction-h">Required action (from CISA KEV)</div>' + esc(f.action) +
           (f.dueDate ? '<div class="lv-r-meta">US federal due date: ' + esc(fmtDate(f.dueDate)) + "</div>" : "") + "</div>" : "") +
         (safe(f.url) ? '<a class="btn btn-primary lv-fbtn" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">View advisory (NVD) →</a>' : "") +
@@ -365,13 +379,27 @@
   }).catch(function () { var el = byId("cisa-body"); if (el) empty(el, "CISA alerts unavailable."); });
 
   byId("threats-foot").textContent =
-    "Sources: CISA KEV (linked to NVD; required action text is quoted from CISA), CISA alerts and advisories, UK security press (including Computer Weekly and SC Media), BBC, The Guardian, NCSC, the ICO, Action Fraud, GOV.UK and UK Parliament. Items open the source in a new tab. Feeds are cached and refreshed automatically. Not exhaustive; for guidance only. Contains public sector information from the Information Commissioner's Office licensed under the Open Government Licence v3.0.";
+    "Sources: CISA KEV (linked to NVD; required action text is quoted from CISA), EPSS scores from FIRST.org, CISA alerts and advisories, UK security press (including Computer Weekly and SC Media), BBC, The Guardian, NCSC, the ICO, Action Fraud, GOV.UK and UK Parliament. Items open the source in a new tab. Feeds are cached and refreshed automatically. Not exhaustive; for guidance only. Contains public sector information from the Information Commissioner's Office licensed under the Open Government Licence v3.0.";
 
-  // Ransomware tracker
+  // Ransomware tracker: 30-day summary above the list (counts come from the same feed).
+  function last30(s) {
+    if (!s || typeof s.total !== "number" || !s.total) return "";
+    function pills(list, cls) {
+      return (list || []).map(function (x) { return '<span class="lv-pill ' + cls + '">' + esc(x.name) + " " + esc(x.count) + "</span>"; }).join("");
+    }
+    var g = pills(s.groups, "lv-pill-grp"), sec = pills(s.sectors, "lv-pill-date");
+    return '<div class="lv-kpi"><div class="lv-kpi-n">' + esc(s.total) + '</div><div class="lv-kpi-l">UK-tagged claims in the last ' + esc(s.days) + " days" +
+      '<span class="lv-r-meta">A leak-site claim is not a confirmed attack.</span></div></div>' +
+      '<div class="lv-sum">' +
+      (g ? '<div class="lv-sum-row"><span class="lv-sum-l">Most active groups</span><span class="lv-sum-p">' + g + "</span></div>" : "") +
+      (sec ? '<div class="lv-sum-row"><span class="lv-sum-l">Sectors named most</span><span class="lv-sum-p">' + sec + "</span></div>" : "") +
+      "</div>";
+  }
+
   get("/api/ransomware").then(function (data) {
     var el = byId("ransom-body");
     if (!data.items || !data.items.length) return empty(el, data.error || "No recent UK victims listed.");
-    el.innerHTML = data.items.map(function (v) {
+    el.innerHTML = last30(data.last30) + data.items.map(function (v) {
       return item("div", "lv-row", v.url,
         '<div class="lv-r-top"><span class="lv-r-title">' + esc(v.victim) + "</span>" +
         '<span class="lv-pill lv-pill-grp">' + esc(v.group) + "</span></div>" +

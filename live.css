@@ -146,3 +146,16 @@ a.lv-link:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .lv-seeall{padding:.6rem 1rem;border-top:1px solid rgba(240,201,135,.14);text-align:right}
 .lv-seeall a{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;color:var(--gold);font-weight:700;font-size:.92rem;text-decoration:underline;text-underline-offset:3px}
 .lv-seeall a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* EPSS score on the featured KEV entry */
+.lv-epss{margin:.6rem 0 .9rem}
+.lv-epss-top{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;font-size:.9rem;color:var(--ink-soft)}
+.lv-epss-top b{color:#ff9d8f;font-size:1.05rem;white-space:nowrap}
+.lv-epss-bar{display:block;width:100%;height:8px;border-radius:6px;margin:.35rem 0 .1rem}
+.lv-epss-track{fill:var(--field)}
+.lv-epss-fill{fill:#ff9d8f}
+/* 30-day summary above the ransomware list */
+.lv-sum{padding:.6rem 1rem .8rem;border-bottom:1px solid rgba(240,201,135,.14);display:flex;flex-direction:column;gap:.5rem}
+.lv-sum-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .7rem}
+.lv-sum-l{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.lv-sum-p{display:flex;flex-wrap:wrap;gap:.35rem}

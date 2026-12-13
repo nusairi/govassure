@@ -11,6 +11,30 @@ function victimUrl(v) {
 }
 
 const URL = "https://api.ransomware.live/v2/countryvictims/GB";
+const DAY = 86400000;
+const WINDOW_DAYS = 30;
+
+// Counts for the last 30 days, worked out from the same response as the list (no extra upstream call):
+// how many UK-tagged claims, and which groups and sectors appear most.
+function top(counts, n) {
+  return Object.keys(counts)
+    .map((name) => ({ name, count: counts[name] }))
+    .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1))
+    .slice(0, n);
+}
+function summarise(items, now = Date.now()) {
+  const cutoff = now - WINDOW_DAYS * DAY;
+  const groups = {}, sectors = {};
+  let total = 0;
+  for (const v of items) {
+    const t = Date.parse(v.discovered || "");
+    if (!Number.isFinite(t) || t < cutoff || t > now + DAY) continue;
+    total++;
+    if (v.group && v.group !== "Unknown") groups[v.group] = (groups[v.group] || 0) + 1;
+    if (v.sector) sectors[v.sector] = (sectors[v.sector] || 0) + 1;
+  }
+  return { days: WINDOW_DAYS, total, groups: top(groups, 5), sectors: top(sectors, 5) };
+}
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
@@ -25,7 +49,7 @@ module.exports = async (req, res) => {
     if (!r.ok) throw new Error("ransomware.live upstream " + r.status);
     const data = await r.json();
 
-    const items = (Array.isArray(data) ? data : [])
+    const all = (Array.isArray(data) ? data : [])
       .map((v) => ({
         victim: v.post_title || v.website || "Undisclosed",
         group: v.group_name || "Unknown",
@@ -34,11 +58,13 @@ module.exports = async (req, res) => {
         published: v.published || null,
         url: victimUrl(v),
       }))
-      .sort((a, b) => Date.parse(b.discovered || 0) - Date.parse(a.discovered || 0))
-      .slice(0, 12);
+      .sort((a, b) => Date.parse(b.discovered || 0) - Date.parse(a.discovered || 0));
+    const items = all.slice(0, 12);
 
-    res.status(200).json({ updated: new Date().toISOString(), country: "GB", total: items.length, items });
+    res.status(200).json({ updated: new Date().toISOString(), country: "GB", total: items.length, last30: summarise(all), items });
   } catch (e) {
     res.status(200).json({ error: "Ransomware feed temporarily unavailable", items: [] });
   }
 };
+
+Object.assign(module.exports, { summarise, WINDOW_DAYS });
