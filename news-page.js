@@ -203,11 +203,17 @@
   }
 
   // ---- the magazine ----
+  var NCSC_LEAD_DAYS = 7;
   function pickHero(list, now) {
     var recent = list.filter(function (i) { return i._t && now - i._t < 48 * 3600000; });
     var pref = recent.filter(function (i) { return OFFICIAL.indexOf(i.source) !== -1 || UKNEWS.indexOf(i.source) !== -1; });
     var good = function (i) { return imgUrl(i) && (!i.imageW || i.imageW >= 480); };
-    var lead = pref.filter(good)[0] || recent.filter(good)[0] || pref[0] || list[0];
+    // Lead: the latest NCSC story, as long as it is no more than NCSC_LEAD_DAYS old. NCSC feeds carry no
+    // picture, so the lead does not need one (the branded official placeholder shows instead). If the NCSC
+    // feed failed or its newest story is older than that, fall back to the previous rule.
+    var ncsc = list.filter(function (i) { return i.source === "NCSC" && i._t && now - i._t >= -300000 && now - i._t <= NCSC_LEAD_DAYS * 86400000; })
+      .sort(function (a, b) { return b._t - a._t; })[0];
+    var lead = ncsc || pref.filter(good)[0] || recent.filter(good)[0] || pref[0] || list[0];
     if (!lead) return [];
     var out = [lead], used = {}; used[lead.source] = 1;
     var pool = list.filter(function (i) { return i !== lead; }).slice(0, 60);
@@ -293,13 +299,13 @@
   }
   function renderIncidents(now, focusSel) {
     var rows = incidents.filter(function (r) { return r && r.org && r.reports && r.reports.length; });
-    if (!rows.length) { incEl.innerHTML = ""; return; }
+    if (!rows.length || filtering()) { incEl.innerHTML = ""; return; }
     var present = {}; rows.forEach(function (r) { present[r.type] = (present[r.type] || 0) + 1; });
     if (incType && !present[incType]) incType = "";
     var view = rows.filter(function (r) { return !incType || r.type === incType; });
     var recent = view.filter(function (r) { return now - Date.parse(r.date) < 14 * 86400000; });
     var older = view.filter(function (r) { return now - Date.parse(r.date) >= 14 * 86400000; });
-    var first = recent.slice(0, 12), rest = recent.slice(12).concat(older);
+    var first = recent.slice(0, 8), rest = recent.slice(8).concat(older);
     var chips = INC_ORDER.filter(function (k) { return present[k]; }).map(function (k) {
       return '<button type="button" class="filter np-chip np-incchip it-' + k + '" data-inc="' + k + '" aria-pressed="' + (incType === k ? "true" : "false") + '">' + svg(INC[k].d) + esc(INC[k].label) + ' <span class="count">(' + present[k] + ")</span></button>";
     }).join("");
@@ -389,6 +395,8 @@
     var filt = filtering();
     var shown = items.filter(matches);
     magEl.hidden = filt;
+    // Latest incidents now sits after the magazine, so hide it too while the reader is filtering
+    if (filt) incEl.innerHTML = ""; else if (!incEl.firstElementChild) renderIncidents(now);
     // chips are rebuilt: put keyboard focus back on the same trending chip
     var fa = document.activeElement, keep = fa && fa.getAttribute && fa.getAttribute("data-trend");
     if (!filt) renderMag(now);
@@ -534,7 +542,7 @@
   });
 
   // ---- sticky section bar: jump links, the current section, and Back to top ----
-  var SECS = ["np-top", "np-incidents", "np-topics", "np-official", "np-uk", "np-archive-sec"];
+  var SECS = ["np-top", "np-topics", "np-official", "np-uk", "np-archive-sec", "np-incidents"];
   var navLinks = {}, secNav = $("np-secnav"), toTop = $("np-totop"), navTick = 0;
   Array.prototype.forEach.call(secNav.querySelectorAll("a[data-sec]"), function (a) { navLinks[a.getAttribute("data-sec")] = a; });
   function secPresent(id) { var el = $(id); return !!el && el.getBoundingClientRect().height > 0; }
@@ -552,7 +560,7 @@
     });
     if (!cur && !navLinks["np-top"].parentNode.hidden && window.pageYOffset > 40) cur = "np-top";
     // at the very end of the page the last section is the one being read, even if it cannot reach the top
-    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4 && !filt && $("np-archive-sec").getBoundingClientRect().top < window.innerHeight) cur = "np-archive-sec";
+    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4 && !filt && $("np-archive-sec").getBoundingClientRect().top < window.innerHeight) cur = secPresent("np-incidents") ? "np-incidents" : "np-archive-sec";
     if (filt) cur = "np-archive-sec";
     SECS.forEach(function (id) {
       var a = navLinks[id];
