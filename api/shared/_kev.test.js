@@ -27,12 +27,21 @@ ok("no 12-item cap: 300 recent entries are all kept", recentItems(big, "none", N
 // Handler: conditional fetch (304 reuses the stored copy) and last-good fallback when CISA fails.
 const realFetch = global.fetch;
 const cat = (ids) => ({ dateReleased: "x", count: ids.length, vulnerabilities: ids.map((id, i) => ({ cveID: id, vendorProject: "V", product: "P", dateAdded: new Date(Date.now() - i * 86400000).toISOString().slice(0, 10) })) });
-let mode = "ok", seenHeaders = [];
+let mode = "ok", seenHeaders = [], epssMode = "ok";
+const epssUrls = [];
 global.fetch = async (url, opt) => {
+  let firstHost = false;
+  try { firstHost = new URL(String(url)).hostname === "api.first.org"; } catch { firstHost = false; }
+  if (firstHost) {
+    epssUrls.push(String(url));
+    if (epssMode === "fail") throw new Error("first down");
+    const list = new URL(String(url)).searchParams.get("cve").split(",");
+    return { status: 200, ok: true, headers: { get: () => null }, json: async () => ({ data: list.map((c) => ({ cve: c, epss: "0.25", percentile: "0.8", date: "2026-12-13" })) }) };
+  }
   seenHeaders.push(opt.headers);
   if (mode === "fail") throw new Error("down");
   if (mode === "304") return { status: 304, ok: false, headers: { get: () => '"e1"' } };
-  return { status: 200, ok: true, headers: { get: () => '"e1"' }, json: async () => cat(["CVE-2026-1", "CVE-2026-2", "CVE-2026-3"]) };
+  return { status: 200, ok: true, headers: { get: () => '"e1"' }, json: async () => cat(["CVE-2026-1001", "CVE-2026-1002", "CVE-2026-1003"]) };
 };
 const call = async () => {
   let body, headers = {};
@@ -52,6 +61,16 @@ const call = async () => {
   kev._reset();
   const e = await call();
   ok("with no stored copy a failure still returns the error shape", e.items.length === 0 && !!e.error);
+  // EPSS for the featured entry and every listed entry, from one batch call.
+  require("./epss.js")._reset();
+  kev._reset(); mode = "ok"; epssUrls.length = 0;
+  const k = await call();
+  ok("the featured entry and every listed entry carry an EPSS score", k.featured.epss && k.featured.epss.score === 0.25 && k.items.every((v) => v.epss && v.epss.score === 0.25));
+  ok("one batch call to FIRST covers the featured entry and the list", epssUrls.length === 1 && epssUrls[0].includes(k.featured.cveID) && k.items.every((v) => epssUrls[0].includes(v.cveID)));
+  epssMode = "fail";
+  require("./epss.js")._reset();
+  const n = await call();
+  ok("when FIRST is down the KEV card still loads, with no scores", !n.error && n.items.length === 2 && n.featured.epss === null && n.items.every((v) => v.epss === null));
   global.fetch = realFetch;
 
   const adapt = require("./adapter.js");

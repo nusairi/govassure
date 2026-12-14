@@ -114,12 +114,113 @@
     var pct = e.score * 100;
     var shown = pct < 1 ? "under 1%" : Math.round(pct) + "%";
     var rank = typeof e.percentile === "number" ? " Higher than " + Math.floor(e.percentile * 100) + "% of all scored CVEs." : "";
-    return '<div class="lv-epss"><div class="lv-epss-top"><span>Chance of exploitation in the next 30 days (EPSS)</span><b>' + esc(shown) + "</b></div>" +
+    return '<div class="lv-epss"><div class="lv-epss-top"><span>Chance of exploitation in the next 30 days (' + epssWord(e) + ')</span><b>' + esc(shown) + "</b></div>" +
       // Drawn as SVG because the site's CSP (style-src 'self') blocks inline style attributes.
       '<svg class="lv-epss-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="lv-epss-track" width="100" height="8"></rect>' +
       '<rect class="lv-epss-fill" width="' + Math.max(2, Math.min(100, Math.round(pct))) + '" height="8"></rect></svg>' +
       '<div class="lv-r-meta">Score from FIRST.org.' + esc(rank) + " It is already being exploited, so patch whatever the score.</div></div>";
   }
+
+
+  // EPSS explainer: a small button on each EPSS score. A mouse hovering, keyboard focus or a tap opens a short
+  // explanation in our own words; Esc, a second tap, or tapping elsewhere closes it. Where the browser has the
+  // Popover API it uses a manual popover (top layer), so the panel's clipped edges never cut it off. Otherwise
+  // open state is the data-open attribute, which the stylesheet shows; :popover-open is never queried there,
+  // because that selector throws in browsers that do not support it.
+  var hasPopover = typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
+  var EPSS_TIP_ID = "lv-epss-tip";
+  var EPSS_TEXT = "EPSS (Exploit Prediction Scoring System) estimates the chance this vulnerability will be exploited in the wild in the next 30 days, based on data from FIRST.org. The percentile shows how it ranks against all scored CVEs. A low score doesn't mean safe: everything in this list is already known to be exploited.";
+  function tipButton(cls, label, e) {
+    var rank = e && typeof e.percentile === "number" ? ' data-pct="' + Math.floor(e.percentile * 100) + '"' : "";
+    return '<button type="button" class="' + cls + '" aria-describedby="' + EPSS_TIP_ID + '" aria-expanded="false"' + rank + ">" + label + "</button>";
+  }
+  function epssShown(e) {
+    if (!e || typeof e.score !== "number" || !(e.score >= 0 && e.score <= 1)) return "";
+    var pct = e.score * 100;
+    return pct < 1 ? "under 1%" : Math.round(pct) + "%";
+  }
+  // Compact "EPSS 4%" button beside the exploited/ransomware badge on a KEV list row (nothing when there is no score).
+  function epssPill(e) {
+    var shown = epssShown(e);
+    return shown ? tipButton("lv-pill lv-epss-pill", "EPSS " + esc(shown), e) : "";
+  }
+  // The word EPSS in the featured card, as the same kind of explainer button.
+  function epssWord(e) { return tipButton("lv-epss-word", "EPSS", e); }
+  function linkText(url, inner) {
+    if (safe(url)) return '<a class="lv-link lv-r-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>";
+    return inner;
+  }
+  function kevRow(inner) { return '<div class="lv-row">' + inner + "</div>"; }
+  (function epssTips() {
+    var tip = null, owner = null, pinned = false;
+    function ensureTip() {
+      if (tip) return tip;
+      tip = document.createElement("div");
+      tip.id = EPSS_TIP_ID;
+      tip.className = "lv-tip";
+      tip.setAttribute("role", "tooltip");
+      if (hasPopover) tip.setAttribute("popover", "manual");
+      (document.querySelector("main") || document.body).appendChild(tip); // inside the main landmark
+      return tip;
+    }
+    function isOpen() {
+      if (!tip) return false;
+      if (hasPopover) return tip.matches(":popover-open");
+      return tip.hasAttribute("data-open");
+    }
+    function show(btn, pin) {
+      var t = ensureTip();
+      if (owner && owner !== btn) owner.setAttribute("aria-expanded", "false");
+      owner = btn;
+      pinned = !!pin;
+      var pct = btn.getAttribute("data-pct");
+      t.textContent = EPSS_TEXT + (pct !== null ? " This score is higher than " + pct + "% of all scored CVEs." : "");
+      if (!isOpen()) {
+        if (hasPopover) t.showPopover();
+        else t.setAttribute("data-open", "");
+      }
+      btn.setAttribute("aria-expanded", "true");
+    }
+    function hide() {
+      if (tip && isOpen()) {
+        if (hasPopover) tip.hidePopover();
+        else tip.removeAttribute("data-open");
+      }
+      if (owner) owner.setAttribute("aria-expanded", "false");
+      owner = null;
+      pinned = false;
+    }
+    function btnOf(target) { return target && target.closest ? target.closest(".lv-epss-pill, .lv-epss-word") : null; }
+    document.addEventListener("pointerover", function (ev) {
+      if (ev.pointerType && ev.pointerType !== "mouse") return;
+      var b = btnOf(ev.target);
+      if (b && !pinned && b !== owner) show(b, false);
+    });
+    document.addEventListener("pointerout", function (ev) {
+      if (ev.pointerType && ev.pointerType !== "mouse") return;
+      var b = btnOf(ev.target);
+      if (!b || pinned || b !== owner) return;
+      if (ev.relatedTarget && b.contains(ev.relatedTarget)) return;
+      if (document.activeElement !== b) hide();
+    });
+    document.addEventListener("click", function (ev) {
+      var b = btnOf(ev.target);
+      if (b) {
+        ev.preventDefault();
+        if (owner === b && pinned) hide(); else show(b, true);
+        return;
+      }
+      if (owner && !(tip && tip.contains(ev.target))) hide();
+    });
+    document.addEventListener("focusin", function (ev) {
+      var b = btnOf(ev.target);
+      if (b) { if (!(owner === b && pinned)) show(b, false); }
+      else if (owner && !(tip && tip.contains(ev.target))) hide();
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && owner) hide();
+    });
+  })();
 
   // CISA KEV
   get("/api/kev").then(function (data) {
@@ -157,9 +258,11 @@
     if (!data.items || !data.items.length) { el.innerHTML = top || ""; if (!top) empty(el, data.error || "No KEV entries available."); return; }
     // Newest 3 stay visible; the rest (up to 90 days) sit in collapsible groups by the date CISA added them.
     renderGrouped(el, data.items, function (v) {
-      return item("div", "lv-row", v.url,
-        '<div class="lv-r-top"><span class="lv-r-title">' + esc(v.cveID) + " — " + esc(v.vendor) + " " + esc(v.product) + "</span>" +
-        (v.ransomware ? '<span class="lv-pill lv-pill-ransom">ransomware</span>' : '<span class="lv-pill lv-pill-crit">exploited</span>') + "</div>" +
+      // The row holds a link and the EPSS explainer button, so the link wraps the text only (no button inside a link).
+      return kevRow(
+        '<div class="lv-r-top"><span class="lv-r-title">' + linkText(v.url, esc(v.cveID) + " — " + esc(v.vendor) + " " + esc(v.product)) + "</span>" +
+        '<span class="lv-r-badges">' + epssPill(v.epss) +
+        (v.ransomware ? '<span class="lv-pill lv-pill-ransom">ransomware</span>' : '<span class="lv-pill lv-pill-crit">exploited</span>') + "</span></div>" +
         '<div class="lv-r-meta">Added ' + esc(fmtDate(v.dateAdded)) + (v.dueDate ? " · patch by " + esc(fmtDate(v.dueDate)) : "") + "</div>");
     }, "KEV entries", top, "dateAdded");
   }).catch(function () { empty(byId("kev-body"), "KEV feed unavailable."); empty(byId("featured-wrap"), "KEV feed unavailable."); });
