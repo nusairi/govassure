@@ -123,8 +123,11 @@
 
 
   // EPSS explainer: a small button on each EPSS score. A mouse hovering, keyboard focus or a tap opens a short
-  // explanation in our own words; Esc, a second tap, or tapping elsewhere closes it. It uses the browser's
-  // popover (top layer), so the panel's clipped edges never cut it off and no inline positioning is needed.
+  // explanation in our own words; Esc, a second tap, or tapping elsewhere closes it. Where the browser has the
+  // Popover API it uses a manual popover (top layer), so the panel's clipped edges never cut it off. Otherwise
+  // open state is the data-open attribute, which the stylesheet shows; :popover-open is never queried there,
+  // because that selector throws in browsers that do not support it.
+  var hasPopover = typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
   var EPSS_TIP_ID = "lv-epss-tip";
   var EPSS_TEXT = "EPSS (Exploit Prediction Scoring System) estimates the chance this vulnerability will be exploited in the wild in the next 30 days, based on data from FIRST.org. The percentile shows how it ranks against all scored CVEs. A low score doesn't mean safe: everything in this list is already known to be exploited.";
   function tipButton(cls, label, e) {
@@ -156,11 +159,15 @@
       tip.id = EPSS_TIP_ID;
       tip.className = "lv-tip";
       tip.setAttribute("role", "tooltip");
-      tip.setAttribute("popover", "manual");
+      if (hasPopover) tip.setAttribute("popover", "manual");
       (document.querySelector("main") || document.body).appendChild(tip); // inside the main landmark
       return tip;
     }
-    function isOpen() { return !!tip && tip.matches(":popover-open"); }
+    function isOpen() {
+      if (!tip) return false;
+      if (hasPopover) return tip.matches(":popover-open");
+      return tip.hasAttribute("data-open");
+    }
     function show(btn, pin) {
       var t = ensureTip();
       if (owner && owner !== btn) owner.setAttribute("aria-expanded", "false");
@@ -169,13 +176,16 @@
       var pct = btn.getAttribute("data-pct");
       t.textContent = EPSS_TEXT + (pct !== null ? " This score is higher than " + pct + "% of all scored CVEs." : "");
       if (!isOpen()) {
-        if (t.showPopover) t.showPopover(); else t.setAttribute("data-open", "");
+        if (hasPopover) t.showPopover();
+        else t.setAttribute("data-open", "");
       }
       btn.setAttribute("aria-expanded", "true");
     }
     function hide() {
-      if (tip && isOpen() && tip.hidePopover) tip.hidePopover();
-      if (tip) tip.removeAttribute("data-open");
+      if (tip && isOpen()) {
+        if (hasPopover) tip.hidePopover();
+        else tip.removeAttribute("data-open");
+      }
       if (owner) owner.setAttribute("aria-expanded", "false");
       owner = null;
       pinned = false;
