@@ -11,6 +11,11 @@ const HOSTS = /(^|\.)(infosecurity-magazine\.com|bleepingcomputer\.com|bitdefend
 const OK_MS = 12 * 3600 * 1000, MISS_MS = 60 * 60 * 1000, MAX_CACHE = 800;
 const CANDIDATES = 80, CONCURRENCY = 12, FETCH_MS = 1500, DEADLINE_MS = 800, HEAD_BYTES = 160 * 1024;
 const GOV_GENERIC = /govuk-opengraph|opengraph-image|ncsc-?logo|default-og/i;
+function httpsUrl(raw) {
+  const t = String(raw || "").replace(/&amp;/g, "&").trim().replace(/ /g, "%20");
+  if (t.length > 600) return "";
+  try { const p = new URL(t); return p.protocol === "https:" ? p.href : ""; } catch { return ""; }
+}
 const cache = new Map();   // article url -> { at, image }
 
 function metaImages(html) {
@@ -26,7 +31,10 @@ function pick(html, pageUrl) {
   for (const raw of metaImages(html)) {
     let abs = raw;
     try { abs = new URL(raw.replace(/&amp;/g, "&"), pageUrl).href; } catch { continue; }
-    const u = cleanImage(abs);
+    // NCSC's own alert artwork is named "alert-no-logo-...": the generic "logo" filter would drop it, so on
+    // ncsc.gov.uk only real logo files are treated as generic. The URL is kept as is and hotlinked.
+    const ncscArt = /^https:\/\/www\.ncsc\.gov\.uk\//i.test(abs) && /no-logo/i.test(abs);
+    const u = ncscArt ? httpsUrl(abs) : cleanImage(abs);
     if (u && !GOV_GENERIC.test(u)) return u;
   }
   return "";
@@ -64,7 +72,10 @@ async function enrichImages(items) {
   const want = items.filter((i) => (!i.image || (i.imageW && i.imageW < 400)) && eligible(i.url))
     .map((i, k) => [i, k]).sort((a, b) => offFirst(a[0]) - offFirst(b[0]) || a[1] - b[1]).map((x) => x[0]);
   const fresh = [];
-  for (const i of want.slice(0, CANDIDATES)) {
+  // NCSC stories are always looked up, wherever they sit in the list
+  const ncsc = want.filter((i) => /(^|\.)ncsc\.gov\.uk$/i.test(hostOf(i.url)));
+  const cands = ncsc.concat(want.filter((i) => ncsc.indexOf(i) === -1).slice(0, CANDIDATES));
+  for (const i of cands) {
     const c = cache.get(i.url);
     if (c && now - c.at < (c.image ? OK_MS : MISS_MS)) { if (c.image) { i.image = c.image; delete i.imageW; } continue; }
     fresh.push(i);
