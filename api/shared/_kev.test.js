@@ -30,7 +30,9 @@ const cat = (ids) => ({ dateReleased: "x", count: ids.length, vulnerabilities: i
 let mode = "ok", seenHeaders = [], epssMode = "ok";
 const epssUrls = [];
 global.fetch = async (url, opt) => {
-  if (String(url).includes("api.first.org")) {
+  let firstHost = false;
+  try { firstHost = new URL(String(url)).hostname === "api.first.org"; } catch { firstHost = false; }
+  if (firstHost) {
     epssUrls.push(String(url));
     if (epssMode === "fail") throw new Error("first down");
     const list = new URL(String(url)).searchParams.get("cve").split(",");
