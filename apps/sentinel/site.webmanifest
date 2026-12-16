@@ -1,0 +1,23 @@
+{
+  "name": "Sentinel Data Ingestion Engineering | GOV Assured",
+  "short_name": "Sentinel ingestion",
+  "icons": [
+    {
+      "src": "/sentinel/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/sentinel/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "theme_color": "#021c17",
+  "background_color": "#021c17",
+  "display": "standalone",
+  "start_url": "/sentinel/",
+  "scope": "/sentinel/"
+}

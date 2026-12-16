@@ -29,6 +29,19 @@ for f in "${HUB_FILES[@]}"; do
 done
 for d in "${HUB_DIRS[@]}"; do cp -rp "$here/$d" "$out/app/$d"; done
 cp -rp "$here/api" "$out/api"
+
+# Sentinel Data Ingestion Engineering guide, published at /sentinel/. Only the committed published
+# files are copied (an explicit list); apps/sentinel/src, tools, shots, site and README are not.
+SEN_FILES=(index.html ga-404.html ga-404.css app.css sen.css sen.js sen-data.js sen-bpmn.js sen-dep.js sen-src.js
+           ga-theme.css ga-app.css ga-brand.css ga-logo.png favicon.ico favicon.svg apple-touch-icon.png
+           icon-192.png icon-512.png site.webmanifest robots.txt sitemap.xml
+           downloads/connector-register.csv downloads/connector-register.xlsx
+           downloads/data-flow-and-runbook-template.docx downloads/sentinel-ingestion-queries.kql)
+mkdir -p "$out/app/sentinel/downloads"
+for f in "${SEN_FILES[@]}"; do
+  [ -f "$here/apps/sentinel/$f" ] || { echo "build.sh: missing apps/sentinel/$f" >&2; exit 1; }
+  cp -p "$here/apps/sentinel/$f" "$out/app/sentinel/$f"
+done
 rm -rf "$out/api/node_modules"
 
 # Cache-bust CSS/JS when the versioning script is present.
