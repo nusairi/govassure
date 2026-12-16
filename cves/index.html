@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
   <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
   <link rel="stylesheet" href="/live.css?v=9183b0f27c">
-  <link rel="stylesheet" href="/cve-page.css?v=671e7935ec">
+  <link rel="stylesheet" href="/cve-page.css?v=d9cf1f8164">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -67,10 +67,16 @@
         <header class="cv-head">
           <p class="cv-kicker">Community vulnerability desk</p>
           <h1 id="cv-title" class="section-title cv-h1">CVE analytics</h1>
-          <p class="section-intro">How many vulnerabilities are being published, which ones attackers are actually using, and what to patch first. Look up any CVE, then use the charts to see the bigger picture. Counts update automatically.</p>
+          <p class="section-intro">Which vulnerabilities attackers are actively using, from the CISA Known Exploited Vulnerabilities (KEV) catalogue, and what to patch first. Other CVE statistics are further down the page. Counts update automatically.</p>
         </header>
 
-        <section class="cv-lookup lv-panel" id="cv-lookup" aria-labelledby="cv-lookup-h">
+        <section class="cv-sec cv-highlights" id="cv-kev-highlights" aria-labelledby="cv-kev-highlights-h" tabindex="-1">
+          <h2 class="cv-h2" id="cv-kev-highlights-h">CISA known exploited vulnerabilities (KEV) at a glance</h2>
+          <p class="cv-intro">KEV is CISA's catalogue of vulnerabilities that are confirmed to be exploited in real attacks. These are the ones to deal with first. The figures below count KEV entries only, not every published CVE.</p>
+          <div class="cv-kpis" id="cv-kevkpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+        </section>
+
+        <section class="cv-lookup cv-lookup--compact lv-panel" id="cv-lookup" aria-labelledby="cv-lookup-h">
           <h2 class="cv-h2" id="cv-lookup-h">Look up a CVE</h2>
           <form class="cv-form" id="cv-form" novalidate>
             <label for="cv-id">CVE ID <span class="cv-hint" id="cv-id-hint">for example CVE-2024-3400</span></label>
@@ -85,23 +91,16 @@
 
         <nav class="cv-toc" aria-label="On this page">
           <ul>
-            <li><a href="#cv-overview">Overview</a></li>
-            <li><a href="#cv-cisa">CISA KEV and alerts</a></li>
-            <li><a href="#cv-monthly">Per month</a></li>
-            <li><a href="#cv-yearly">Per year</a></li>
-            <li><a href="#cv-severity">Severity</a></li>
-            <li><a href="#cv-microsoft">Microsoft</a></li>
-            <li><a href="#cv-epss">EPSS</a></li>
-            <li><a href="#cv-weak">Weaknesses and vendors</a></li>
+            <li><a href="#cv-kev-highlights">CISA KEV highlights</a></li>
+            <li><a href="#cv-lookup">Look up a CVE</a></li>
+            <li><a href="#cv-kev-latest">Latest KEV entries</a></li>
+            <li><a href="#cv-cisa-alerts">CISA alerts</a></li>
+            <li><a href="#cv-patch">Patch first</a></li>
+            <li><a href="#cv-kev">KEV analysis</a></li>
+            <li><a href="#cv-other">Other CVE statistics</a></li>
             <li><a href="#cv-guide">How to use this</a></li>
           </ul>
         </nav>
-
-          <section class="cv-sec " id="cv-overview" aria-labelledby="cv-overview-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-overview-h">At a glance</h2>
-            
-            <div class="cv-kpis" id="cv-kpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
 
           <section class="cv-sec cv-cisa" id="cv-cisa" aria-labelledby="cv-cisa-h" tabindex="-1">
             <h2 class="cv-h2" id="cv-cisa-h">CISA known exploited vulnerabilities and alerts</h2>
@@ -125,13 +124,18 @@
               <p class="cv-intro">Vulnerabilities already known to be exploited (on the CISA KEV list), ranked by their EPSS score. If you run any of these, they come first.</p>
               <div class="lv-panel cv-list" id="cv-patchfirst"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             </div>
+            <div class="cv-sub-sec" id="cv-kev-epss">
+              <h3 class="cv-h3">EPSS scores of KEV entries</h3>
+              <p class="cv-intro">How FIRST's EPSS scores are spread across the KEV catalogue. Everything on KEV is already being exploited, so patch it whatever the score.</p>
+              <div class="cv-chart" id="ch-kev-epss"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
             <div class="cv-sub-sec" id="cv-kev">
               <h3 class="cv-h3" id="cv-kev-h">KEV trends, time to KEV and ransomware</h3>
               <p class="cv-intro">Entries added to the CISA KEV list, how fast exploitation follows publication, and links to ransomware.</p>
-              <div class="cv-kpis cv-kpis--sm" id="cv-kevkpis"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
               <div class="cv-chart" id="ch-kevmonth"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
               <div class="cv-chart" id="ch-lag"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-              <h3 class="cv-h3">Newest entries with known ransomware use</h3>
+              <div class="cv-chart" id="ch-kevransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            <h3 class="cv-h3">Newest entries with known ransomware use</h3>
               <div class="lv-panel cv-list" id="cv-ransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             </div>
 
@@ -142,51 +146,54 @@
             </div>
           </section>
 
-          <section class="cv-sec " id="cv-monthly" aria-labelledby="cv-monthly-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-monthly-h">CVEs published per month</h2>
+
+        <section class="cv-sec cv-other" id="cv-other" aria-labelledby="cv-other-h" tabindex="-1">
+          <h2 class="cv-h2" id="cv-other-h">Other CVE statistics</h2>
+          <p class="cv-intro">Wider figures about every published CVE, including those not known to be exploited: how many are published, how severe they are, Microsoft, EPSS across all CVEs, and the common weaknesses and vendors. These are shown more compactly than the CISA KEV analysis above.</p>
+          <div class="cv-sub-sec" id="cv-overview" tabindex="-1">
+            <h3 class="cv-h3 cv-h3--first" id="cv-overview-h">All published CVEs at a glance</h3>
+            
+            <div class="cv-kpis" id="cv-kpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+          </div>
+          <div class="cv-sub-sec" id="cv-monthly" tabindex="-1">
+            <h3 class="cv-h3" id="cv-monthly-h">CVEs published per month</h3>
             <p class="cv-intro">New CVE records published each month over the last two years. The current month is still filling up.</p>
             <div class="cv-chart" id="ch-monthly"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
-
-          <section class="cv-sec " id="cv-yearly" aria-labelledby="cv-yearly-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-yearly-h">CVEs published per year</h2>
+          </div>
+          <div class="cv-sub-sec" id="cv-yearly" tabindex="-1">
+            <h3 class="cv-h3" id="cv-yearly-h">CVEs published per year</h3>
             <p class="cv-intro">The last ten years. This year is so far.</p>
             <div class="cv-chart" id="ch-yearly"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
-
-          <section class="cv-sec " id="cv-severity" aria-labelledby="cv-severity-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-severity-h">Severity by month</h2>
+          </div>
+          <div class="cv-sub-sec" id="cv-severity" tabindex="-1">
+            <h3 class="cv-h3" id="cv-severity-h">Severity by month</h3>
             <p class="cv-intro">How the CVEs published in each of the last six months were scored (CVSS). Unscored records are often still waiting for analysis.</p>
             <div class="cv-chart" id="ch-severity"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
-
-          <section class="cv-sec " id="cv-microsoft" aria-labelledby="cv-microsoft-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-microsoft-h">Microsoft</h2>
+          </div>
+          <div class="cv-sub-sec" id="cv-microsoft" tabindex="-1">
+            <h3 class="cv-h3" id="cv-microsoft-h">Microsoft</h3>
             <p class="cv-intro">CVEs that Microsoft assigned itself, per month, the monthly Patch Tuesday releases and the newest Microsoft CVEs.</p>
             <div class="cv-chart" id="ch-ms"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             <h3 class="cv-h3">Patch Tuesday releases</h3>
             <div id="cv-msrc"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             <h3 class="cv-h3">Newest Microsoft CVEs</h3>
             <div class="lv-panel cv-list" id="cv-msrecent"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
-
-          <section class="cv-sec " id="cv-epss" aria-labelledby="cv-epss-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-epss-h">EPSS: chance of exploitation</h2>
+          </div>
+          <div class="cv-sub-sec" id="cv-epss" tabindex="-1">
+            <h3 class="cv-h3" id="cv-epss-h">EPSS: chance of exploitation</h3>
             <p class="cv-intro">EPSS estimates the chance that a CVE will be exploited in the next 30 days. Most CVEs score very low; a small group scores high, and those deserve attention first.</p>
             <div class="cv-chart" id="ch-epss"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             <h3 class="cv-h3">Highest EPSS scores today</h3>
             <div class="lv-panel cv-list" id="cv-epsstop"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
-
-
-
-          <section class="cv-sec " id="cv-weak" aria-labelledby="cv-weak-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-weak-h">Weaknesses and vendors in new CVEs</h2>
+          </div>
+          <div class="cv-sub-sec" id="cv-weak" tabindex="-1">
+            <h3 class="cv-h3" id="cv-weak-h">Weaknesses and vendors in new CVEs</h3>
             <p class="cv-intro">The kinds of mistake behind vulnerabilities (CWE weakness types) and the vendors that appear most often among all CVEs published in the last 90 days.</p>
             <div class="cv-grid" id="cv-tops-nvd"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
+          </div>
+        </section>
 
-          <section class="cv-sec " id="cv-guide" aria-labelledby="cv-guide-h" tabindex="-1">
+        <section class="cv-sec " id="cv-guide" aria-labelledby="cv-guide-h" tabindex="-1">
             <h2 class="cv-h2" id="cv-guide-h">How to use this</h2>
             
             <ul class="cv-tips">
@@ -197,6 +204,8 @@
               <li><strong>Know what you run.</strong> These numbers only help if you have an asset list to match them against.</li>
             </ul>
           </section>
+
+      </section>
 
         <div class="cv-foot">
           <p class="lv-foot" id="cv-asof">Counts are refreshed automatically. Not exhaustive; for guidance only.</p>
@@ -239,6 +248,6 @@
   </noscript>
 
   <script src="/kev-rows.js?v=3a592ea1bc" defer></script>
-  <script src="/cve-page.js?v=10585564de" defer></script>
+  <script src="/cve-page.js?v=7f18f15bd8" defer></script>
 </body>
 </html>
