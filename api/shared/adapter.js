@@ -8,7 +8,8 @@
 // Requests that arrive while a rebuild is already running share its result, so a burst of visitors
 // costs one set of upstream calls per instance, not one each. The upstream sources are CDN-cached
 // (GOV.UK sends max-age=300), so this is light on them.
-const NO_INSTANCE_CACHE = new Set(["govpubs", "news", "advisories", "kev"]);
+// cve-lookup is listed because its answer depends on the CVE asked for; it keeps its own per-CVE cache.
+const NO_INSTANCE_CACHE = new Set(["govpubs", "news", "advisories", "kev", "cve-lookup"]);
 const cache = new Map();
 const inflight = new Map();
 
@@ -18,7 +19,9 @@ module.exports = function adapt(name, handler) {
     if (!useCache) {
       // Requests share a rebuild only with requests for the same view (the /news/ page asks for ?view=all,
       // a longer list built from the same feeds), so a page view never hands the homepage card the long list.
-      const key = name + (req && req.query && req.query.view === "all" ? ":all" : "");
+      // A CVE lookup shares only with lookups of the same CVE.
+      const q = (req && req.query) || {};
+      const key = name + (q.view === "all" ? ":all" : "") + (name === "cve-lookup" ? ":" + String(q.id || q.cve || "").trim().toUpperCase().slice(0, 32) : "");
       let p = inflight.get(key);
       if (!p) {
         p = build(name, handler, req, false).finally(() => inflight.delete(key));

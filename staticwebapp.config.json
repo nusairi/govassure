@@ -531,6 +531,19 @@
       }
     },
     {
+      "route": "/cves",
+      "rewrite": "/cves/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/cves/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
       "route": "/start",
       "rewrite": "/start/index.html",
       "headers": {

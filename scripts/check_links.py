@@ -29,6 +29,9 @@ SERVED = [
     "index.html",
     "apps/index.html",
     "news/index.html",
+    "cves/index.html",
+    "cve-page.js",
+    "cve-page.css",
     "news-page.js",
     "news-page.css",
     "live.js",
@@ -122,6 +125,9 @@ ALLOWED_EXACT = {
     "https://github.com/nusairi/govassure/security/advisories/new",
     "https://github.com/nusairi/govassure/blob/main/SECURITY.md",
     "https://schema.org",
+    # CVE analytics (/cves/) numbered Sources list: EPSS from FIRST and the Microsoft Security Update Guide.
+    "https://www.first.org/epss",
+    "https://msrc.microsoft.com/update-guide",
     # Security Architect Corner standards cheat-sheet (official standard pages).
     "https://www.iso.org/standard/27001",
     "https://www.nist.gov/cyberframework",

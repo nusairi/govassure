@@ -174,3 +174,7 @@ a.lv-link:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .lv-tip:not(:popover-open):not([data-open]){display:none}
 .lv-tip:not([popover]):not([data-open]){display:none}
 @media (max-width:420px){.lv-r-top{gap:.4rem}.lv-epss-pill{padding:2px 6px}}
+/* Links to /cves/ from the KEV card headings (same tab). */
+.lv-h-link,.lv-flabel-link{color:inherit;text-decoration:underline;text-decoration-color:rgba(240,201,135,.45);text-underline-offset:3px}
+.lv-h-link:hover,.lv-flabel-link:hover{text-decoration-color:currentColor}
+.lv-h-link:focus-visible,.lv-flabel-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}

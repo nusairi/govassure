@@ -228,7 +228,7 @@
     if (data.featured) {
       var f = data.featured;
       fw.innerHTML = '<article class="lv-featured" aria-labelledby="lv-fcve">' +
-        '<div class="lv-flabel">Latest exploited vulnerability</div>' +
+        '<div class="lv-flabel"><a class="lv-flabel-link" href="/cves/">Latest exploited vulnerability</a></div>' +
         '<h2 class="lv-fcve" id="lv-fcve">' + esc(f.cveID) + (f.name ? " · " + esc(f.name) : " · " + esc(f.vendor) + " " + esc(f.product)) + "</h2>" +
         '<div class="lv-r-meta">' + esc(f.vendor) + " " + esc(f.product) + " · added to KEV " + esc(fmtDate(f.dateAdded)) +
         (f.ransomware ? ' · <span class="lv-pill lv-pill-ransom">known ransomware use</span>' : "") + "</div>" +
@@ -237,9 +237,10 @@
         (f.action ? '<div class="lv-faction"><div class="lv-faction-h">Required action (from CISA KEV)</div>' + esc(f.action) +
           (f.dueDate ? '<div class="lv-r-meta">US federal due date: ' + esc(fmtDate(f.dueDate)) + "</div>" : "") + "</div>" : "") +
         (safe(f.url) ? '<a class="btn btn-primary lv-fbtn" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">View advisory (NVD) →</a>' : "") +
+        '<a class="btn btn-quiet lv-fbtn" href="/cves/?cve=' + encodeURIComponent(f.cveID) + '#cv-lookup">CVSS, EPSS and more →</a>' +
         "</article>";
     } else {
-      fw.innerHTML = '<div class="lv-featured"><div class="lv-flabel">Latest exploited vulnerability</div><div class="lv-note">' + esc(data.error || "Not available.") + "</div></div>";
+      fw.innerHTML = '<div class="lv-featured"><div class="lv-flabel"><a class="lv-flabel-link" href="/cves/">Latest exploited vulnerability</a></div><div class="lv-note">' + esc(data.error || "Not available.") + "</div></div>";
     }
     var el = byId("kev-body");
     var top = "";
