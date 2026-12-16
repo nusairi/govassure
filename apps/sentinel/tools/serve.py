@@ -23,6 +23,7 @@ for d, _, names in os.walk(ROOT):
 # /x.html -> /x, as nginx does (index.html and the 404 page are exempt); targets are built from the file list only
 REDIRECTS = {u: u[:-5] for u in FILES if u.endswith('.html') and u not in (PREFIX + 'index.html', PREFIX + 'ga-404.html')}
 REDIRECTS['/sentinel'] = PREFIX
+REDIRECTS['/'] = PREFIX  # one canonical path, as in the container
 class H(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, **CFG.get('mimeTypes', {})}
     def end_headers(s):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build sentinel.govassured.com (proposed): copy the published site files to <out> (the folder nginx serves as /sites/sentinel).
+# Build check for the published site files: copy them to <out>. The container image (tools/Dockerfile) copies
 # The committed files at apps/sentinel are the published bytes. To regenerate them from src/, run
 #   python3 src/build.py   (writes site/ and tools/nginx/sentinel.conf; then copy site/* here, except staticwebapp.config.json)
 # The container image is built with tools/Dockerfile; the headers and routes are in tools/nginx/.

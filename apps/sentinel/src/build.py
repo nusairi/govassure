@@ -128,9 +128,15 @@ order = ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Content-Type
 hdr = ''.join(f'add_header {k} "{H[k]}" always;\n' for k in order) + 'add_header Cross-Origin-Resource-Policy "same-site" always;\n' + \
       f'add_header Permissions-Policy "{H["Permissions-Policy"]}" always;\nadd_header X-Frame-Options "DENY" always;\n'
 conf = ('absolute_redirect off;\nindex index.html;\n' + hdr +
-        'location = /healthz { access_log off; return 200 "ok"; }\nlocation = /staticwebapp.config.json { return 404; }\n'
-        'location ~ ^/(?!index\\.html$|ga-404\\.html$)(.+)\\.html$ { return 301 /$1$is_args$args; }\n'
-        'location / { try_files $uri $uri.html $uri/ =404; }\nerror_page 404 /ga-404.html;\nlocation = /ga-404.html { internal; }\n')
+        'location = /healthz { access_log off; return 200 "ok"; }\n'
+        '# The guide is published at /sentinel/ (www.govassured.com/sentinel/). The files sit in /sites/sentinel/sentinel,\n'
+        '# so root /sites/sentinel maps /sentinel/... onto them. / and /sentinel redirect to the one canonical path /sentinel/.\n'
+        'location = / { return 301 /sentinel/; }\nlocation = /sentinel { return 301 /sentinel/; }\n'
+        'location = /sentinel/staticwebapp.config.json { return 404; }\n'
+        'location ~ ^/sentinel/(?!index\\.html$|ga-404\\.html$)(.+)\\.html$ { return 301 /sentinel/$1$is_args$args; }\n'
+        'location /sentinel/ { try_files $uri $uri.html $uri/ =404; }\n'
+        'location / { return 404; }\n'
+        'error_page 404 /sentinel/ga-404.html;\nlocation = /sentinel/ga-404.html { internal; }\n')
 os.makedirs(os.path.join(ROOT, 'tools', 'nginx'), exist_ok=True); open(os.path.join(ROOT, 'tools', 'nginx', 'sentinel.conf'), 'w').write(conf)
 print(json.dumps({'built': sorted(os.listdir(OUT)), 'downloads': sorted(os.listdir(os.path.join(OUT, 'downloads'))), 'items': len(items), 'gates': len(D['X']['gates']),
       'commands': len(D['PS']), 'troubleshooting': len(D['TSB']), 'flow': len(D['X']['flow']), 'dep_nodes': len(D['DEP']), 'sources': len(SOURCES), 'sources_unused': unused, 'inline_scripts': len(sh), 'inline_styles': len(st),
