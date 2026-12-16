@@ -64,8 +64,12 @@ The site is plain HTML, CSS, and JavaScript. `scripts/build.sh` assembles the de
 
 ```bash
 scripts/build.sh /tmp/www-build
-swa deploy /tmp/www-build/app --api-location /tmp/www-build/api --env production
+swa deploy /tmp/www-build/app --api-location /tmp/www-build/api --swa-config-location /tmp/www-build/app --env production
 ```
+
+Always pass `--swa-config-location <out>/app`. Without it, the SWA CLI searches the current directory and its subfolders for `staticwebapp.config.json` and can upload the wrong copy. `scripts/build.sh` writes the deployed `staticwebapp.config.json` minified so it stays within the 20 KB limit.
+
+The Sentinel guide is served at `/sentinel/` and also at `/sentinel` (Static Web Apps treats the two as the same route, so one route `/sentinel` rewrites to `/sentinel/index.html`).
 
 Do not deploy the repository root. Source code for the subdomain apps lives under `apps/<name>/` and is built and deployed separately. Only `apps/index.html` (the directory page) belongs to the hub. The build stops if anything else under `apps/` reaches the output.
 

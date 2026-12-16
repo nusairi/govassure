@@ -3,7 +3,9 @@
 # Only the hub's own files are published. App sources under apps/<name>/ (and README,
 # scripts/, tools) are never copied, so they cannot appear on www.
 # Usage: scripts/build.sh <out_dir>
-#   then: swa deploy <out>/app --api-location <out>/api ...
+#   then: swa deploy <out>/app --api-location <out>/api --swa-config-location <out>/app ...
+#   Always pass --swa-config-location <out>/app: without it the SWA CLI searches the current
+#   directory recursively and may upload another staticwebapp.config.json (for example the repo root copy).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"; out="${1:?out dir}"
 
@@ -29,6 +31,20 @@ for f in "${HUB_FILES[@]}"; do
 done
 for d in "${HUB_DIRS[@]}"; do cp -rp "$here/$d" "$out/app/$d"; done
 cp -rp "$here/api" "$out/api"
+
+# The hub staticwebapp.config.json must stay at or under the Static Web Apps limit of 20 KB
+# (20,480 bytes). Write the deployed copy minified; the committed source stays readable.
+# Fail the build if it is still too large, so a deploy is never rejected for size.
+python3 - "$out/app/staticwebapp.config.json" <<'PY_SWA'
+import json, sys
+p = sys.argv[1]
+cfg = json.load(open(p, encoding='utf-8'))
+data = json.dumps(cfg, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+if len(data) > 20480:
+    sys.exit(f'build.sh: staticwebapp.config.json is {len(data)} bytes, over the 20 KB limit')
+open(p, 'wb').write(data)
+print(f'staticwebapp.config.json: {len(data)} bytes (limit 20480)')
+PY_SWA
 
 # Sentinel Data Ingestion Engineering guide, published at /sentinel/. Only the committed published
 # files are copied (an explicit list); apps/sentinel/src, tools, shots, site and README are not.
