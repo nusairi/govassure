@@ -1,0 +1,13 @@
+﻿Source,Use case / detections supported,Source owner (role),Connector owner (role),Collection method,Connector or solution,Forwarder / path,DCR name,Transformation (purpose),Destination table,Table plan,Analytics retention (days),Total retention (days),Est. GB/day,Actual GB/day,Credential / expiry date,Health check in place,Validated (date),Runbook link,Status,Notes
+Microsoft Entra ID,,,,,,,,,,,,,,,,,,,,
+Azure Activity,,,,,,,,,,,,,,,,,,,,
+Microsoft 365 (Office 365),,,,,,,,,,,,,,,,,,,,
+Microsoft Defender XDR,,,,,,,,,,,,,,,,,,,,
+Windows Security Events (domain controllers),,,,,,,,,,,,,,,,,,,,
+Windows Security Events (member servers),,,,,,,,,,,,,,,,,,,,
+Linux syslog,,,,,,,,,,,,,,,,,,,,
+Perimeter firewalls (CEF),,,,,,,,,,,,,,,,,,,,
+Internal firewalls (CEF),,,,,,,,,,,,,,,,,,,,
+DNS appliances,,,,,,,,,,,,,,,,,,,,
+Web proxy,,,,,,,,,,,,,,,,,,,,
+Third-party SaaS (CCF),,,,,,,,,,,,,,,,,,,,

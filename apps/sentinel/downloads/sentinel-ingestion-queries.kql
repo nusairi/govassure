@@ -1,0 +1,143 @@
+// Read-only KQL from the GOV Assured Sentinel Data Ingestion Engineering reference model.
+// Each query only reads data. Run them in Log Analytics or Advanced hunting, or use them as the basis for alert rules.
+
+// ---- Last record in each key table (Health)
+// Add the tables your detections rely on. isfuzzy=true lets the query run when a table does not exist yet.
+// Reference: https://learn.microsoft.com/en-us/azure/sentinel/monitor-data-connector-health
+union isfuzzy=true withsource=TableName SecurityEvent, Syslog, CommonSecurityLog, SigninLogs, AuditLogs, OfficeActivity, AzureActivity
+| where TimeGenerated > ago(7d)
+| summarize LastRecord = max(TimeGenerated), Records = count() by TableName
+| extend MinutesSinceLast = datetime_diff('minute', now(), LastRecord)
+| sort by MinutesSinceLast desc
+
+// ---- Connectors not reporting success (Health)
+// Needs health monitoring turned on in Sentinel settings, and covers supported connectors only. Use the last-record query for the rest.
+// Reference: https://learn.microsoft.com/en-us/azure/sentinel/monitor-data-connector-health
+SentinelHealth
+| where TimeGenerated > ago(7d)
+| where SentinelResourceType == "Data connector"
+| summarize arg_max(TimeGenerated, Status, Description) by SentinelResourceName
+| where Status != "Success"
+
+// ---- Workspace warnings and errors (Health)
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/monitor-workspace
+_LogOperation
+| where TimeGenerated > ago(7d)
+| where Level in ("Warning", "Error")
+| summarize Count = count(), Latest = max(TimeGenerated), Example = take_any(Detail) by Category, Operation, Level
+| sort by Latest desc
+
+// ---- Recent changes to Sentinel resources (Health)
+// Needs auditing turned on in Sentinel health and audit settings.
+// Reference: https://learn.microsoft.com/en-us/azure/sentinel/health-audit
+SentinelAudit
+| where TimeGenerated > ago(7d)
+| project TimeGenerated, OperationName, SentinelResourceName, Status, Description
+| sort by TimeGenerated desc
+
+// ---- Machines whose agent has gone quiet (Agents)
+// Set the silence threshold per tier, for example tighter for domain controllers and forwarders.
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/heartbeat
+Heartbeat
+| where TimeGenerated > ago(2d)
+| where Category == "Azure Monitor Agent"
+| summarize LastHeartbeat = max(TimeGenerated) by Computer, OSType, Version
+| where LastHeartbeat < ago(15m)
+| sort by LastHeartbeat asc
+
+// ---- Machines still on the retired Log Analytics agent (Agents)
+// Direct Agent is the category the retired MMA agent reports. Machines listing both agents can send duplicate events.
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration
+Heartbeat
+| where TimeGenerated > ago(1d)
+| summarize Agents = make_set(Category) by Computer
+| where Agents has "Direct Agent"
+
+// ---- Agent alive but no security events (Agents)
+// Usually a missing DCR association. Check that both tables use the same computer name format.
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-troubleshoot-windows-vm
+let reporting = Heartbeat
+    | where TimeGenerated > ago(1h)
+    | where Category == "Azure Monitor Agent" and OSType == "Windows"
+    | distinct Computer;
+let sending = SecurityEvent
+    | where TimeGenerated > ago(1h)
+    | distinct Computer;
+reporting
+| join kind=leftanti sending on Computer
+
+// ---- Billable volume by table, last 30 days (Volume & cost)
+// Quantity in the Usage table is in MB.
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/analyze-usage
+Usage
+| where TimeGenerated > ago(30d)
+| where IsBillable == true
+| summarize BillableGB = round(sum(Quantity) / 1000, 2) by DataType
+| sort by BillableGB desc
+
+// ---- Daily volume trend by table (Volume & cost)
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/analyze-usage
+Usage
+| where TimeGenerated > ago(30d)
+| where IsBillable == true
+| summarize BillableGB = sum(Quantity) / 1000 by bin(TimeGenerated, 1d), DataType
+| render timechart
+
+// ---- Noisiest Windows event IDs (Volume & cost)
+// Agree any removal with the SOC: check no active detection uses the event first.
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/vm/data-collection-windows-events
+SecurityEvent
+| where TimeGenerated > ago(1d)
+| summarize Events = count() by EventID, Activity
+| top 20 by Events
+
+// ---- Ingestion latency by machine (Validation)
+// Swap SecurityEvent for any table. Negative values mean the source clock is ahead; very large ones often mean a wrong time zone.
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-ingestion-time
+SecurityEvent
+| where TimeGenerated > ago(1h)
+| extend LatencySeconds = datetime_diff('second', ingestion_time(), TimeGenerated)
+| summarize percentiles(LatencySeconds, 50, 95, 99) by Computer
+| sort by percentile_LatencySeconds_95 desc
+
+// ---- Key field completeness (sign-in example) (Validation)
+// Use the same pattern for the fields your detections and parsers need in each table.
+// Reference: https://learn.microsoft.com/en-us/azure/sentinel/normalization
+SigninLogs
+| where TimeGenerated > ago(1d)
+| summarize Total = count(), NoIP = countif(isempty(IPAddress)), NoUser = countif(isempty(UserPrincipalName)), NoApp = countif(isempty(AppDisplayName))
+| extend PctNoIP = round(100.0 * NoIP / Total, 1)
+
+// ---- Possible duplicate Windows events (Validation)
+// A few genuine repeats are normal. Many on one machine usually mean two DCRs, or AMA and MMA both collecting.
+// Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-rule-best-practices
+SecurityEvent
+| where TimeGenerated > ago(1h)
+| summarize Copies = count() by Computer, EventID, TimeGenerated, Account, Activity
+| where Copies > 1
+| summarize DuplicatedEvents = count() by Computer
+| sort by DuplicatedEvents desc
+
+// ---- Syslog by host, facility and level (Validation)
+// Reference: https://learn.microsoft.com/en-us/azure/sentinel/cef-syslog-ama-overview
+Syslog
+| where TimeGenerated > ago(1d)
+| summarize Events = count(), LastSeen = max(TimeGenerated) by HostName, Facility, SeverityLevel
+| sort by Events desc
+
+// ---- CEF sources and when each was last seen (Validation)
+// Reference: https://learn.microsoft.com/en-us/azure/sentinel/cef-syslog-ama-overview
+CommonSecurityLog
+| where TimeGenerated > ago(1d)
+| summarize Events = count(), LastSeen = max(TimeGenerated) by DeviceVendor, DeviceProduct, Computer
+| sort by LastSeen asc
+
+// ---- CEF messages landing in the Syslog table (Validation)
+// Results here usually mean the CEF facility is also collected by a syslog DCR, so the same events are stored twice.
+// Reference: https://learn.microsoft.com/en-us/azure/sentinel/connect-cef-syslog-ama
+Syslog
+| where TimeGenerated > ago(1h)
+| where SyslogMessage has "CEF:"
+| summarize Events = count() by Computer, Facility
+
+// This is not a government website and is not affiliated with or endorsed by NCSC, the Cabinet Office or any UK government department.

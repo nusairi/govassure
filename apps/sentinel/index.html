@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel Data Ingestion Engineering — reference model | GOV Assured</title>
+<meta name="description" content="A reference model for Microsoft Sentinel data ingestion: sources, connectors, the Azure Monitor Agent, data collection rules, Log Analytics workspaces, ingestion health, validation, troubleshooting, cost and documentation.">
+<meta name="author" content="GOV Assured">
+<link rel="canonical" href="https://sentinel.govassured.com/">
+<meta name="theme-color" content="#021c17">
+<link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
+<link rel="manifest" href="/site.webmanifest?v=abcfc6ec02">
+<link rel="stylesheet" href="/app.css?v=843a4c6604">
+<link rel="stylesheet" href="/ga-brand.css?v=bd173bf450" id="ga-brand">
+<link rel="stylesheet" href="/ga-theme.css?v=d0331a7aa7" id="ga-theme">
+<link rel="stylesheet" href="/ga-app.css?v=d0e1d11c1b" id="ga-app">
+<link rel="stylesheet" href="/sen.css?v=6b30d37d8f">
+</head>
+<body><header><div class="ga-brandbar"><a class="ga-brandbar__home" href="https://www.govassured.com/"><img src="/ga-logo.png" width="95" height="30" alt="GOV Assured home"></a></div></header>
+<main class="wrap" id="main">
+
+<div class="mast">
+ <div class="mleft">
+  <div class="cl">REFERENCE MODEL</div>
+  <h1>Sentinel Data Ingestion Engineering</h1>
+  <div class="sl">CONNECTORS &amp; AGENTS &nbsp;|&nbsp; DATA COLLECTION RULES &nbsp;|&nbsp; INGESTION HEALTH &nbsp;|&nbsp; MICROSOFT SENTINEL</div>
+  <nav class="rel" aria-label="Related GOV Assured tools">Related: <a href="https://infra.govassured.com/">Infrastructure discovery &amp; assessment</a> · <a href="https://devsecops.govassured.com/">DevSecOps operating model</a> · <a href="https://www.govassured.com/apps">All GOV Assured apps</a></nav>
+ </div>
+ <div class="mright">
+  <a href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer" aria-label="GOV Assured on LinkedIn (opens in a new tab)" class="li">
+   <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+   </svg>GOV Assured on LinkedIn</a>
+  <div class="meta">v1.0 &nbsp;|&nbsp; December 2026<br>
+  Plan · Prepare · Deploy · Filter · Validate · Stabilise · Document<br>
+  sentinel.govassured.com</div>
+ </div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Views">
+ <button class="tab" type="button" role="tab" id="tab-model" aria-controls="view-model" aria-selected="true">Ingestion model</button>
+ <button class="tab" type="button" role="tab" id="tab-bpmn" aria-controls="view-bpmn" aria-selected="false" tabindex="-1">BPMN &mdash; onboarding process</button>
+ <button class="tab" type="button" role="tab" id="tab-dep" aria-controls="view-dep" aria-selected="false" tabindex="-1">Dependency model</button>
+ <button class="tab" type="button" role="tab" id="tab-ts" aria-controls="view-ts" aria-selected="false" tabindex="-1">Troubleshooting</button>
+ <button class="tab" type="button" role="tab" id="tab-state" aria-controls="view-state" aria-selected="false" tabindex="-1">Current vs target</button>
+ <button class="tab" type="button" role="tab" id="tab-kit" aria-controls="view-kit" aria-selected="false" tabindex="-1">Engineer toolkit</button>
+</div>
+
+<div class="tabpanel" id="view-model" role="tabpanel" aria-labelledby="tab-model">
+<div class="tools">
+ <span class="tl">Colour by</span>
+ <button type="button" id="v-tool" aria-pressed="true">Layer</button>
+ <button type="button" id="v-risk" aria-pressed="false">Risk if not implemented</button>
+ <button type="button" id="v-state" aria-pressed="false">Current state</button>
+ <span class="tl tl2">Environment</span>
+ <button type="button" id="m-asis" aria-pressed="true">As-is</button>
+ <button type="button" id="m-tobe" aria-pressed="false">To-be</button>
+ <span class="hint">Select any item for what to configure and check, the evidence it works, common failure modes, how to fix it and the risk of not having it.</span>
+</div>
+<p class="modesum" id="mode-sum" aria-live="polite"></p>
+
+<div class="dark">
+ <span class="h">WHAT THE ROLE DELIVERS &amp; WHO RELIES ON IT</span>
+ <span class="m">Security logs and telemetry from Azure, on-premises infrastructure and third-party tools collected, processed and ingested into Microsoft Sentinel reliably · complete visibility for security monitoring, threat detection and incident investigation · ingestion that is healthy, validated, cost-efficient and documented (NCSC CAF C1 security monitoring, NCSC 10 Steps logging and monitoring, CIS Control 8 audit log management)</span>
+ <span class="s">Works with: Security operations (SOC) | Infrastructure &amp; server owners | Network &amp; firewall teams | Cloud platform team | Identity &amp; Microsoft 365 admins | Suppliers | Design Authority</span>
+</div>
+
+<div class="dark">
+ <span class="h">INGESTION ATTRIBUTES &nbsp;|&nbsp; WHAT EVERY IN-SCOPE SOURCE SHOULD BE BY HANDOVER</span>
+ <div class="attrs" id="attrs"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">The data flow, source to detection</span>
+ <div class="life p6 flow" id="flow"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">The ingestion engineer's work, in six layers</span>
+ <div class="domains l6" id="domains"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">What to configure and check, layer by layer</span>
+ <div class="plane" id="planes"></div>
+</div>
+
+<div class="sec">
+ <span class="lbl">Onboarding a source, end to end</span>
+ <div class="lifewrap">
+  <div class="loopwrap">
+   <div class="life p7" id="life"></div>
+   <div class="stages p7" id="stages"><span class="sl">ONBOARDING PHASES</span></div>
+   <p class="loop">FEEDBACK LOOP — every gate that fails goes back through triage, a fix with the owning team within the approved design, re-validation and re-check; health alerts after go-live reopen the loop</p>
+  </div>
+  <div class="cad" id="cad"><span class="h">OPERATING CADENCE</span></div>
+ </div>
+</div>
+
+<div class="gpanel">
+ <div class="gh"><b>INGESTION GATES — WHAT BLOCKS, WHAT WARNS</b>
+ <i>Decision points each source passes on its way to live monitoring. Thresholds are illustrative opening positions; every bypass is a time-bound Design Authority exception.</i></div>
+ <div class="gates" id="gates"></div>
+</div>
+
+<div class="legend" id="legend"></div>
+</div><!-- /view-model -->
+
+<div class="tabpanel" id="view-bpmn" role="tabpanel" aria-labelledby="tab-bpmn" hidden>
+ <div class="bwrap">
+  <div class="bcanvas">
+   <div class="bhead">
+    <h2>SOURCE ONBOARDING PROCESS (BPMN-STYLE)</h2>
+    <span class="hint" id="modehint">Select a step or gateway, or run a scenario to trace a path</span>
+   </div>
+   <div class="bscroll" tabindex="0" role="region" aria-label="Process diagram, scrolls sideways on small screens">
+    <svg class="bsvg" id="bpmn" viewBox="0 0 1260 700" role="group" aria-label="Onboarding process: approve, prepare the path, deploy collection, configure DCRs, validate, check health, triage and fix, document and hand over"></svg>
+   </div>
+  </div>
+  <div class="brail">
+   <div class="bsec">
+    <div class="blab">Scenarios</div>
+    <div id="scen"></div>
+    <button class="clearbtn" id="clear" type="button">Clear selection</button>
+   </div>
+   <div class="bsec">
+    <div class="blab">How to read it</div>
+    <p class="bnote">Rounded boxes are tasks, diamonds are decisions, circles are start and end. Lanes show who does the work. Solid arrows are the normal flow, red arrows are the routes back when a gate fails, and dashed arrows are messages between the engineering work and the Design Authority.</p>
+   </div>
+  </div>
+ </div>
+ <div class="detail" aria-live="polite">
+  <span class="d-code" id="d-code">Overview</span>
+  <h3 id="d-title">Onboarding a log source, as a process</h3>
+  <p id="d-desc">From request to a monitored, documented source, with the decisions shown where they actually sit. Gateways G2 and G4 are gates from the ingestion model tab; red flows are the routes back when a gate fails.</p>
+  <div class="d-side">
+   <span class="d-code" id="d-side-label">Model reference</span>
+   <div class="chips" id="d-refs"><span class="chip">7 phases</span><span class="chip">6 ingestion gates</span></div>
+  </div>
+  <p class="d-note" id="d-note">Every failed gate goes through the same loop: triage, fix with the owning team within the design, re-validate, re-check.</p>
+  <button type="button" class="dlink" id="d-link" hidden>Open full gate detail</button>
+ </div>
+</div><!-- /view-bpmn -->
+
+<div class="tabpanel" id="view-dep" role="tabpanel" aria-labelledby="tab-dep" hidden>
+ <div class="dbar">
+  <div>
+   <b>INGESTION DEPENDENCY MODEL</b>
+   <span class="dsub">Every branch is an AND gate: a stage needs all of its parts. Read it right to left: firewall and proxy rules and DNS hold up the
+   <b class="inl">network path</b> and <b class="inl">Azure Arc</b>, which hold up agent coverage and the forwarders; a <b class="inl">rule-to-table map</b>
+   holds up table plans, health priorities and validation. A box is scored by its weakest dependency and names it underneath.
+   <b class="inl">As-is</b> is the illustrative example environment; <b class="inl">to-be</b> is the position once the improvement plan lands.</span>
+  </div>
+  <div class="dlegend">
+   <span><span class="ochip int">INT</span> ingestion or security engineering</span>
+   <span><span class="ochip ext">EXT</span> another team or supplier</span>
+   <span><span class="ochip shr">SHR</span> shared</span>
+   <span><i class="sw1"></i>&ge;93%</span>
+   <span><i class="sw2"></i>82–92%</span>
+   <span><i class="sw3"></i>70–81%</span>
+   <span><i class="sw4"></i>40–69%</span>
+   <span><i class="sw5"></i>&lt;40%</span>
+  </div>
+  <div class="dzoom">
+   <span class="dtop"><span id="dtoplab">Weakest link, as-is</span> <b id="dtop">&mdash;</b></span>
+   <button type="button" id="dmodeA" class="dmode" aria-pressed="true">As-is</button>
+   <button type="button" id="dmodeB" class="dmode" aria-pressed="false">To-be</button>
+   <button type="button" id="dzout" aria-label="Zoom out">&minus;</button>
+   <button type="button" id="dzin" aria-label="Zoom in">+</button>
+   <button type="button" id="dzfit">Fit width</button>
+  </div>
+ </div>
+ <p class="dfoot">Select any box for its detail, risk and control indicators, what it depends on and what depends on it, or hover to highlight its links.
+ Percentages are an illustrative way to show where the pipeline is held back, not a measurement.</p>
+ <div class="dwrap" id="dwrap" tabindex="0" role="region" aria-label="Dependency diagram, scrolls in both directions"><svg id="dsvg" role="group" aria-label="Dependency tree: complete security monitoring depends on five pipeline stages, which depend on capabilities, shared foundations and base services"></svg></div>
+</div><!-- /view-dep -->
+
+<div class="tabpanel" id="view-ts" role="tabpanel" aria-labelledby="tab-ts" hidden>
+ <div class="cmphead">
+  <h2>Troubleshooting playbook</h2>
+  <p>Start from the symptom. Each entry gives the signs, the checks in the order that finds the cause fastest, the usual causes, the fix, the teams to involve and the read-only queries and commands to run. Use them as the starting point for your own runbooks, and link each runbook from the health alert that would trigger it.</p>
+ </div>
+ <div id="tsbody"></div>
+</div><!-- /view-ts -->
+
+<div class="tabpanel" id="view-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+ <div class="cmphead">
+  <h2>Current vs target, layer by layer</h2>
+  <p>The as-found column is a made-up example environment, written the way findings read in a real ingestion review. The target column is what "done" looks like once the improvement plan lands. Use the toggle to switch the ingestion model and dependency model between the two.</p>
+  <div class="seg" role="group" aria-label="Environment state">
+   <button type="button" id="s-asis" aria-pressed="true">As-is</button>
+   <button type="button" id="s-tobe" aria-pressed="false">To-be</button>
+  </div>
+ </div>
+ <div id="statebody"></div>
+</div><!-- /view-state -->
+
+<div class="tabpanel" id="view-kit" role="tabpanel" aria-labelledby="tab-kit" hidden>
+ <div class="cmphead">
+  <h2>Engineer toolkit</h2>
+  <p>Templates for the documentation the role maintains, and read-only queries and commands for health checks, validation and troubleshooting. Nothing here changes a system: every query reads and every command lists, shows or tests. Agree any command run on a server or forwarder with its owner first.</p>
+ </div>
+ <div class="sec">
+  <span class="lbl">Downloads</span>
+  <div class="dlgrid">
+   <a class="dlcard" href="/downloads/connector-register.xlsx" download><b>Connector &amp; source register</b><span>Excel workbook · one row per source with method, DCR, table, plan, retention, owner, validation and health columns, plus checklist, gates, troubleshooting, queries and sources sheets</span><i>XLSX</i></a>
+   <a class="dlcard" href="/downloads/connector-register.csv" download><b>Connector &amp; source register</b><span>The register sheet as plain CSV for any tool or tracker</span><i>CSV</i></a>
+   <a class="dlcard" href="/downloads/data-flow-and-runbook-template.docx" download><b>Data flow &amp; runbook template</b><span>Word document · per-source record of the data flow, connector and DCR configuration, validation, health alerts, troubleshooting steps and change log</span><i>DOCX</i></a>
+   <a class="dlcard" href="/downloads/sentinel-ingestion-queries.kql" download><b>Health &amp; validation queries</b><span>All KQL queries below in one file, with comments, ready to paste into Log Analytics or to turn into alert rules</span><i>KQL</i></a>
+  </div>
+ </div>
+ <div class="sec">
+  <span class="lbl">Read-only queries and commands</span>
+  <p class="kitnote">Replace values in angle brackets, such as &lt;rg&gt; or &lt;workspace-id&gt;, before running. KQL runs in Log Analytics or Advanced hunting and needs read access to the workspace. Azure CLI and Az PowerShell need Reader on the scope. Server and forwarder commands run locally on the machine.</p>
+  <div id="kitcmds"></div>
+ </div>
+</div><!-- /view-kit -->
+
+<footer>
+<p>Framework references: NCSC Cyber Assessment Framework (C1 security monitoring) · NCSC guidance on logging for security purposes and building a SOC · NCSC 10 Steps · CIS Control 8 · Microsoft Learn. Microsoft product facts were checked against Microsoft Learn in December 2026. Example findings, scores and gate thresholds are illustrative, not measurements of any environment. Codes S1–S55 refer to the Sources list below.</p>
+<details class="srcbox" id="sources" data-ga-keep>
+ <summary>Sources (55)</summary>
+ <ol class="srclist"><li id="src-1"><a href="https://learn.microsoft.com/en-us/azure/sentinel/connect-data-sources" target="_blank" rel="noopener noreferrer">Microsoft Learn: Sentinel data connectors</a> <span class="host">learn.microsoft.com</span></li><li id="src-2"><a href="https://learn.microsoft.com/en-us/azure/sentinel/data-connectors-reference" target="_blank" rel="noopener noreferrer">Microsoft Learn: Find your Sentinel data connector</a> <span class="host">learn.microsoft.com</span></li><li id="src-3"><a href="https://learn.microsoft.com/en-us/azure/sentinel/sentinel-solutions-deploy" target="_blank" rel="noopener noreferrer">Microsoft Learn: Discover and deploy Sentinel content (Content hub)</a> <span class="host">learn.microsoft.com</span></li><li id="src-4"><a href="https://learn.microsoft.com/en-us/azure/sentinel/connect-azure-active-directory" target="_blank" rel="noopener noreferrer">Microsoft Learn: Connect Microsoft Entra ID to Sentinel</a> <span class="host">learn.microsoft.com</span></li><li id="src-5"><a href="https://learn.microsoft.com/en-us/azure/sentinel/connect-microsoft-365-defender" target="_blank" rel="noopener noreferrer">Microsoft Learn: Connect Microsoft Defender XDR to Sentinel</a> <span class="host">learn.microsoft.com</span></li><li id="src-6"><a href="https://learn.microsoft.com/en-us/azure/sentinel/data-connectors-reference#windows-security-events-via-ama" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Security Events via AMA</a> <span class="host">learn.microsoft.com</span></li><li id="src-7"><a href="https://learn.microsoft.com/en-us/azure/sentinel/cef-syslog-ama-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Syslog and CEF via AMA connectors</a> <span class="host">learn.microsoft.com</span></li><li id="src-8"><a href="https://learn.microsoft.com/en-us/azure/sentinel/connect-cef-syslog-ama" target="_blank" rel="noopener noreferrer">Microsoft Learn: Ingest syslog and CEF messages with AMA</a> <span class="host">learn.microsoft.com</span></li><li id="src-9"><a href="https://learn.microsoft.com/en-us/azure/sentinel/isv/create-codeless-connector" target="_blank" rel="noopener noreferrer">Microsoft Learn: Codeless Connector Framework</a> <span class="host">learn.microsoft.com</span></li><li id="src-10"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-ingestion-api-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Logs Ingestion API</a> <span class="host">learn.microsoft.com</span></li><li id="src-11"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Monitor Agent overview</a> <span class="host">learn.microsoft.com</span></li><li id="src-12"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration" target="_blank" rel="noopener noreferrer">Microsoft Learn: Log Analytics agent migration to AMA</a> <span class="host">learn.microsoft.com</span></li><li id="src-13"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-policy" target="_blank" rel="noopener noreferrer">Microsoft Learn: Deploy AMA and DCR associations with Azure Policy</a> <span class="host">learn.microsoft.com</span></li><li id="src-14"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-network-configuration" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Monitor Agent network configuration</a> <span class="host">learn.microsoft.com</span></li><li id="src-15"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-troubleshoot-windows-vm" target="_blank" rel="noopener noreferrer">Microsoft Learn: Troubleshoot AMA on Windows virtual machines</a> <span class="host">learn.microsoft.com</span></li><li id="src-16"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-troubleshoot-linux-vm" target="_blank" rel="noopener noreferrer">Microsoft Learn: Troubleshoot AMA on Linux virtual machines</a> <span class="host">learn.microsoft.com</span></li><li id="src-17"><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Arc-enabled servers</a> <span class="host">learn.microsoft.com</span></li><li id="src-18"><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/network-requirements" target="_blank" rel="noopener noreferrer">Microsoft Learn: Connected Machine agent network requirements</a> <span class="host">learn.microsoft.com</span></li><li id="src-19"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/private-link-security" target="_blank" rel="noopener noreferrer">Microsoft Learn: Azure Monitor Private Link</a> <span class="host">learn.microsoft.com</span></li><li id="src-20"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-rule-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Data collection rules</a> <span class="host">learn.microsoft.com</span></li><li id="src-21"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-rule-best-practices" target="_blank" rel="noopener noreferrer">Microsoft Learn: Data collection rule best practices</a> <span class="host">learn.microsoft.com</span></li><li id="src-22"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-endpoint-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Data collection endpoints</a> <span class="host">learn.microsoft.com</span></li><li id="src-23"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-transformations" target="_blank" rel="noopener noreferrer">Microsoft Learn: Transformations in Azure Monitor</a> <span class="host">learn.microsoft.com</span></li><li id="src-24"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/vm/data-collection-windows-events" target="_blank" rel="noopener noreferrer">Microsoft Learn: Collect Windows events with AMA (XPath filters)</a> <span class="host">learn.microsoft.com</span></li><li id="src-25"><a href="https://learn.microsoft.com/en-us/azure/sentinel/normalization" target="_blank" rel="noopener noreferrer">Microsoft Learn: Advanced Security Information Model (ASIM)</a> <span class="host">learn.microsoft.com</span></li><li id="src-26"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/workspace-design" target="_blank" rel="noopener noreferrer">Microsoft Learn: Log Analytics workspace design</a> <span class="host">learn.microsoft.com</span></li><li id="src-27"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-table-plans" target="_blank" rel="noopener noreferrer">Microsoft Learn: Select a table plan</a> <span class="host">learn.microsoft.com</span></li><li id="src-28"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure" target="_blank" rel="noopener noreferrer">Microsoft Learn: Manage data retention in a Log Analytics workspace</a> <span class="host">learn.microsoft.com</span></li><li id="src-29"><a href="https://learn.microsoft.com/en-us/azure/sentinel/datalake/sentinel-lake-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Microsoft Sentinel data lake</a> <span class="host">learn.microsoft.com</span></li><li id="src-30"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/manage-access" target="_blank" rel="noopener noreferrer">Microsoft Learn: Manage access to Log Analytics workspaces</a> <span class="host">learn.microsoft.com</span></li><li id="src-31"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap" target="_blank" rel="noopener noreferrer">Microsoft Learn: Daily cap on a Log Analytics workspace</a> <span class="host">learn.microsoft.com</span></li><li id="src-32"><a href="https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal" target="_blank" rel="noopener noreferrer">Microsoft Learn: Sentinel in the Defender portal</a> <span class="host">learn.microsoft.com</span></li><li id="src-33"><a href="https://learn.microsoft.com/en-us/azure/sentinel/health-audit" target="_blank" rel="noopener noreferrer">Microsoft Learn: Sentinel health and audit</a> <span class="host">learn.microsoft.com</span></li><li id="src-34"><a href="https://learn.microsoft.com/en-us/azure/sentinel/monitor-data-connector-health" target="_blank" rel="noopener noreferrer">Microsoft Learn: Monitor data connector health</a> <span class="host">learn.microsoft.com</span></li><li id="src-35"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/heartbeat" target="_blank" rel="noopener noreferrer">Microsoft Learn: Heartbeat table reference</a> <span class="host">learn.microsoft.com</span></li><li id="src-36"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-ingestion-time" target="_blank" rel="noopener noreferrer">Microsoft Learn: Log data ingestion time</a> <span class="host">learn.microsoft.com</span></li><li id="src-37"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/monitor-workspace" target="_blank" rel="noopener noreferrer">Microsoft Learn: Monitor workspace health with the Operation table</a> <span class="host">learn.microsoft.com</span></li><li id="src-38"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/analyze-usage" target="_blank" rel="noopener noreferrer">Microsoft Learn: Analyse usage in a Log Analytics workspace</a> <span class="host">learn.microsoft.com</span></li><li id="src-39"><a href="https://learn.microsoft.com/en-us/azure/sentinel/mitre-coverage" target="_blank" rel="noopener noreferrer">Microsoft Learn: MITRE ATT&amp;CK coverage in Sentinel</a> <span class="host">learn.microsoft.com</span></li><li id="src-40"><a href="https://learn.microsoft.com/en-us/azure/sentinel/billing" target="_blank" rel="noopener noreferrer">Microsoft Learn: Plan costs and understand Sentinel billing</a> <span class="host">learn.microsoft.com</span></li><li id="src-41"><a href="https://learn.microsoft.com/en-us/azure/sentinel/billing-reduce-costs" target="_blank" rel="noopener noreferrer">Microsoft Learn: Reduce costs for Microsoft Sentinel</a> <span class="host">learn.microsoft.com</span></li><li id="src-42"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/summary-rules" target="_blank" rel="noopener noreferrer">Microsoft Learn: Summary rules in Log Analytics</a> <span class="host">learn.microsoft.com</span></li><li id="src-43"><a href="https://learn.microsoft.com/en-us/azure/sentinel/ci-cd" target="_blank" rel="noopener noreferrer">Microsoft Learn: Deploy Sentinel content from repositories</a> <span class="host">learn.microsoft.com</span></li><li id="src-44"><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations" target="_blank" rel="noopener noreferrer">Microsoft Learn: Audit policy recommendations</a> <span class="host">learn.microsoft.com</span></li><li id="src-45"><a href="https://learn.microsoft.com/en-us/cli/azure/monitor/data-collection/rule" target="_blank" rel="noopener noreferrer">Microsoft Learn: az monitor data-collection rule</a> <span class="host">learn.microsoft.com</span></li><li id="src-46"><a href="https://learn.microsoft.com/en-us/powershell/module/az.monitor/get-azdatacollectionrule" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-AzDataCollectionRule</a> <span class="host">learn.microsoft.com</span></li><li id="src-47"><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/azcmagent" target="_blank" rel="noopener noreferrer">Microsoft Learn: azcmagent CLI reference</a> <span class="host">learn.microsoft.com</span></li><li id="src-48"><a href="https://learn.microsoft.com/en-us/cli/azure/monitor/log-analytics/workspace/table" target="_blank" rel="noopener noreferrer">Microsoft Learn: az monitor log-analytics workspace table</a> <span class="host">learn.microsoft.com</span></li><li id="src-49"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent" target="_blank" rel="noopener noreferrer">Microsoft Learn: Get-WinEvent</a> <span class="host">learn.microsoft.com</span></li><li id="src-50"><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection" target="_blank" rel="noopener noreferrer">Microsoft Learn: Test-NetConnection</a> <span class="host">learn.microsoft.com</span></li><li id="src-51"><a href="https://www.ncsc.gov.uk/collection/cyber-assessment-framework" target="_blank" rel="noopener noreferrer">NCSC Cyber Assessment Framework (CAF)</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-52"><a href="https://www.ncsc.gov.uk/guidance/introduction-logging-security-purposes" target="_blank" rel="noopener noreferrer">NCSC Introduction to logging for security purposes</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-53"><a href="https://www.ncsc.gov.uk/collection/10-steps/logging-and-monitoring" target="_blank" rel="noopener noreferrer">NCSC 10 Steps: logging and monitoring</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-54"><a href="https://www.ncsc.gov.uk/collection/building-a-security-operations-centre" target="_blank" rel="noopener noreferrer">NCSC Building a Security Operations Centre</a> <span class="host">www.ncsc.gov.uk</span></li><li id="src-55"><a href="https://www.cisecurity.org/controls/audit-log-management" target="_blank" rel="noopener noreferrer">CIS Control 8: audit log management</a> <span class="host">www.cisecurity.org</span></li></ol>
+</details>
+<p>Published by <a href="https://www.govassured.com/">GOV Assured</a>, a community project · Related: <a href="https://infra.govassured.com/">Infrastructure discovery &amp; assessment</a> · <a href="https://github.com/nusairi/govassure" target="_blank" rel="noopener noreferrer">GitHub (opens in a new tab)</a> · <a href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer">LinkedIn (opens in a new tab)</a></p>
+<p class="disc">This is not a government website and is not affiliated with or endorsed by NCSC, the Cabinet Office or any UK government department.</p>
+</footer>
+</main>
+
+<div class="back" id="back" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+ <div class="modal" id="modal">
+  <div class="mhead">
+   <button class="close" id="close" type="button" aria-label="Close">&times;</button>
+   <span class="k" id="mkind"></span>
+   <h2 id="mtitle"></h2>
+   <span class="s" id="msub"></span>
+  </div>
+  <div class="mbody">
+   <div><h3>What it is</h3><p id="mpurpose"></p></div>
+   <div><h3 id="mchkh">What to configure and check</h3><ul class="chk" id="mchk"></ul></div>
+   <div><h3>Evidence it works</h3><ul id="mev"></ul></div>
+   <div><h3>Common failure modes</h3><ul class="gapl" id="mgap"></ul></div>
+   <div><h3>Fix and stabilise</h3><ul id="mfix"></ul></div>
+   <div id="mstate" class="mstate">
+    <div class="asbox"><h3>As found <small>(illustrative example)</small></h3><span id="mas-st"></span><p id="mas-f"></p></div>
+    <div class="tbbox"><h3>Target state</h3><span class="stb st-ok">Target</span><p id="mtb"></p></div>
+    <button type="button" class="dlink" id="mgate" hidden></button>
+   </div>
+   <div id="mthwrap" hidden><h3>Thresholds — what this gate actually does</h3><table class="th"><tbody id="mth"></tbody></table></div>
+   <div class="riskbox" id="mriskbox">
+    <div class="rh"><span class="sevchip" id="msev"></span><h3 class="m0">Risk if not implemented</h3></div>
+    <p id="mrisk"></p>
+   </div>
+   <div><h3>Queries and commands (read-only)</h3><div id="mps"></div></div>
+   <div><h3>References</h3><div class="refs" id="mrefs"></div></div>
+  </div>
+ </div>
+</div>
+
+<div class="back" id="dback" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+ <div class="modal">
+  <div class="mhead">
+   <button class="close" id="dm-close" type="button" aria-label="Close">&times;</button>
+   <div class="dmrow"><h2 id="dm-title"></h2><span class="dmpct" id="dm-pct"></span></div>
+   <span class="s"><span class="dmgate" id="dm-gate"></span> <span class="dmstate" id="dm-state"></span></span>
+  </div>
+  <div class="mbody">
+   <div><h3>What it is</h3><p id="dm-desc"></p></div>
+   <div><h3>Where it is held back</h3><p id="dm-weak"></p></div>
+   <div><h3>How it connects</h3><p id="dm-note"></p></div>
+   <div><h3>Key risk indicators &mdash; risk is rising</h3><div class="indic" id="dm-kri"></div></div>
+   <div><h3>Key control indicators &mdash; the control is operating</h3><div class="indic" id="dm-kci"></div></div>
+   <div><h3>Depends on</h3><div class="depwrap" id="dm-deps"></div></div>
+   <div><h3>Needed by</h3><div class="depwrap" id="dm-users"></div></div>
+   <div><h3>References</h3><div class="refs" id="dm-refs"></div></div>
+  </div>
+ </div>
+</div>
+
+<script src="/sen-src.js?v=34d96275d1"></script>
+<script src="/sen-data.js?v=2bdbfc77ee"></script>
+<script src="/sen.js?v=3a0108d20e"></script>
+<script src="/sen-bpmn.js?v=4622c7ef49"></script>
+<script src="/sen-dep.js?v=0630edfce1"></script>
+</body>
+</html>
