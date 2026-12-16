@@ -63,7 +63,9 @@ unused = [k for k in keys if k not in used]
 for f in ['ga-brand.css', 'ga-theme.css', 'ga-app.css', 'ga-logo.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'ga-404.css']:
     shutil.copy(os.path.join(KMS, f), OUT)
 man = json.load(open(os.path.join(KMS, 'site.webmanifest')))
-man.update(name='Sentinel Data Ingestion Engineering | GOV Assured', short_name='Sentinel ingestion', start_url='/')
+for ic in man.get('icons', []):
+    if ic['src'].startswith('/') and not ic['src'].startswith('/sentinel/'): ic['src'] = '/sentinel' + ic['src']
+man.update(name='Sentinel Data Ingestion Engineering | GOV Assured', short_name='Sentinel ingestion', start_url='/sentinel/', scope='/sentinel/')
 json.dump(man, open(os.path.join(OUT, 'site.webmanifest'), 'w'), indent=2)
 open(os.path.join(OUT, 'app.css'), 'w').write(open(os.path.join(KMS, 'ds-app.css')).read().rstrip() + '\n')
 for f in ['sen.css', 'sen-data.js', 'sen.js', 'sen-bpmn.js', 'sen-dep.js']: shutil.copy(os.path.join(SRC, f), OUT)
@@ -81,8 +83,8 @@ page = open(os.path.join(SRC, 'index.tpl.html')).read().replace('%%LI%%', li).re
 open(os.path.join(OUT, 'index.html'), 'w').write(fill(page))
 g404 = open(os.path.join(SRC, 'ga-404.tpl.html')).read()
 open(os.path.join(OUT, 'ga-404.html'), 'w').write(fill(g404))
-open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitemap: https://sentinel.govassured.com/sitemap.xml\n')
-open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://sentinel.govassured.com/</loc><lastmod>2026-12-16</lastmod></url>\n</urlset>\n')
+open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitemap: https://www.govassured.com/sentinel/sitemap.xml\n')
+open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://www.govassured.com/sentinel/</loc><lastmod>2026-12-16</lastmod></url>\n</urlset>\n')
 # 5. checks: no inline handlers or style attributes; external links only to the allowed set or the Sources list
 ALLOWED = (re.compile(r'^https://github\.com/nusairi/govassure/?$'), re.compile(r'^https://www\.linkedin\.com/company/102617034/?$'))
 sh, st = set(), set(); link_report = {}

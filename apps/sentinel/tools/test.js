@@ -177,7 +177,7 @@ const fail = m => R.fails.push(m);
   R.commandsShown = await p.$$eval('#kitcmds .cmd', e => e.length); if (R.commandsShown !== 29) fail('commands shown ' + R.commandsShown);
   await p.screenshot({ path: path.join(SHOTS, '13-toolkit.png'), fullPage: true });
   for (const href of await p.$$eval('.dlcard', as => as.map(a => a.getAttribute('href')))) {
-    const r = await p.request.get(BASE + href); const body = await r.body();
+    const r = await p.request.get(new URL(href, BASE + '/').href); const body = await r.body(); // href is root-absolute (/sentinel/downloads/...)
     R.downloads[href] = { status: r.status(), type: r.headers()['content-type'], bytes: body.length };
     if (r.status() !== 200 || body.length < 500) fail('download ' + href);
   }

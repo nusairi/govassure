@@ -6,19 +6,19 @@
 <title>Sentinel Data Ingestion Engineering — reference model | GOV Assured</title>
 <meta name="description" content="A reference model for Microsoft Sentinel data ingestion: sources, connectors, the Azure Monitor Agent, data collection rules, Log Analytics workspaces, ingestion health, validation, troubleshooting, cost and documentation.">
 <meta name="author" content="GOV Assured">
-<link rel="canonical" href="https://sentinel.govassured.com/">
+<link rel="canonical" href="https://www.govassured.com/sentinel/">
 <meta name="theme-color" content="#021c17">
-<link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
-<link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
-<link rel="manifest" href="/site.webmanifest?v=abcfc6ec02">
-<link rel="stylesheet" href="/app.css?v=843a4c6604">
-<link rel="stylesheet" href="/ga-brand.css?v=bd173bf450" id="ga-brand">
-<link rel="stylesheet" href="/ga-theme.css?v=d0331a7aa7" id="ga-theme">
-<link rel="stylesheet" href="/ga-app.css?v=d0e1d11c1b" id="ga-app">
-<link rel="stylesheet" href="/sen.css?v=6b30d37d8f">
+<link rel="icon" href="/sentinel/favicon.ico?v=08e5767b65" sizes="48x48">
+<link rel="icon" href="/sentinel/favicon.svg?v=2b46852867" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/sentinel/apple-touch-icon.png?v=eea7edda9b">
+<link rel="manifest" href="/sentinel/site.webmanifest?v=442dc2bb82">
+<link rel="stylesheet" href="/sentinel/app.css?v=843a4c6604">
+<link rel="stylesheet" href="/sentinel/ga-brand.css?v=bd173bf450" id="ga-brand">
+<link rel="stylesheet" href="/sentinel/ga-theme.css?v=d0331a7aa7" id="ga-theme">
+<link rel="stylesheet" href="/sentinel/ga-app.css?v=d0e1d11c1b" id="ga-app">
+<link rel="stylesheet" href="/sentinel/sen.css?v=6b30d37d8f">
 </head>
-<body><header><div class="ga-brandbar"><a class="ga-brandbar__home" href="https://www.govassured.com/"><img src="/ga-logo.png" width="95" height="30" alt="GOV Assured home"></a></div></header>
+<body><header><div class="ga-brandbar"><a class="ga-brandbar__home" href="https://www.govassured.com/"><img src="/sentinel/ga-logo.png" width="95" height="30" alt="GOV Assured home"></a></div></header>
 <main class="wrap" id="main">
 
 <div class="mast">
@@ -36,7 +36,7 @@
    </svg>GOV Assured on LinkedIn</a>
   <div class="meta">v1.0 &nbsp;|&nbsp; December 2026<br>
   Plan · Prepare · Deploy · Filter · Validate · Stabilise · Document<br>
-  sentinel.govassured.com</div>
+  www.govassured.com/sentinel/</div>
  </div>
 </div>
 
@@ -206,10 +206,10 @@
  <div class="sec">
   <span class="lbl">Downloads</span>
   <div class="dlgrid">
-   <a class="dlcard" href="/downloads/connector-register.xlsx" download><b>Connector &amp; source register</b><span>Excel workbook · one row per source with method, DCR, table, plan, retention, owner, validation and health columns, plus checklist, gates, troubleshooting, queries and sources sheets</span><i>XLSX</i></a>
-   <a class="dlcard" href="/downloads/connector-register.csv" download><b>Connector &amp; source register</b><span>The register sheet as plain CSV for any tool or tracker</span><i>CSV</i></a>
-   <a class="dlcard" href="/downloads/data-flow-and-runbook-template.docx" download><b>Data flow &amp; runbook template</b><span>Word document · per-source record of the data flow, connector and DCR configuration, validation, health alerts, troubleshooting steps and change log</span><i>DOCX</i></a>
-   <a class="dlcard" href="/downloads/sentinel-ingestion-queries.kql" download><b>Health &amp; validation queries</b><span>All KQL queries below in one file, with comments, ready to paste into Log Analytics or to turn into alert rules</span><i>KQL</i></a>
+   <a class="dlcard" href="/sentinel/downloads/connector-register.xlsx" download><b>Connector &amp; source register</b><span>Excel workbook · one row per source with method, DCR, table, plan, retention, owner, validation and health columns, plus checklist, gates, troubleshooting, queries and sources sheets</span><i>XLSX</i></a>
+   <a class="dlcard" href="/sentinel/downloads/connector-register.csv" download><b>Connector &amp; source register</b><span>The register sheet as plain CSV for any tool or tracker</span><i>CSV</i></a>
+   <a class="dlcard" href="/sentinel/downloads/data-flow-and-runbook-template.docx" download><b>Data flow &amp; runbook template</b><span>Word document · per-source record of the data flow, connector and DCR configuration, validation, health alerts, troubleshooting steps and change log</span><i>DOCX</i></a>
+   <a class="dlcard" href="/sentinel/downloads/sentinel-ingestion-queries.kql" download><b>Health &amp; validation queries</b><span>All KQL queries below in one file, with comments, ready to paste into Log Analytics or to turn into alert rules</span><i>KQL</i></a>
   </div>
  </div>
  <div class="sec">
@@ -280,10 +280,10 @@
  </div>
 </div>
 
-<script src="/sen-src.js?v=34d96275d1"></script>
-<script src="/sen-data.js?v=cfdcb65f65"></script>
-<script src="/sen.js?v=3a0108d20e"></script>
-<script src="/sen-bpmn.js?v=4622c7ef49"></script>
-<script src="/sen-dep.js?v=0630edfce1"></script>
+<script src="/sentinel/sen-src.js?v=34d96275d1"></script>
+<script src="/sentinel/sen-data.js?v=cfdcb65f65"></script>
+<script src="/sentinel/sen.js?v=3a0108d20e"></script>
+<script src="/sentinel/sen-bpmn.js?v=4622c7ef49"></script>
+<script src="/sentinel/sen-dep.js?v=0630edfce1"></script>
 </body>
 </html>

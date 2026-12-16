@@ -1,6 +1,6 @@
 # GOV Assured Sentinel Data Ingestion Engineering
 
-A reference model for the work of a Microsoft Sentinel data ingestion engineer: implementing, configuring and stabilising the pipelines that bring security logs and telemetry from Azure, Microsoft 365, on-premises servers, network devices and third-party tools into Microsoft Sentinel. It follows the layout of the DevSecOps operating model and the infrastructure discovery model, and is a static site that runs entirely in the browser. The proposed address is sentinel.govassured.com (not yet set up).
+A reference model for the work of a Microsoft Sentinel data ingestion engineer: implementing, configuring and stabilising the pipelines that bring security logs and telemetry from Azure, Microsoft 365, on-premises servers, network devices and third-party tools into Microsoft Sentinel. It follows the layout of the DevSecOps operating model and the infrastructure discovery model, and is a static site that runs entirely in the browser. It is published at www.govassured.com/sentinel/.
 
 The page is part of [GOV Assured](https://www.govassured.com), a community project. The repository is [github.com/nusairi/govassure](https://github.com/nusairi/govassure). The company page is on [LinkedIn](https://www.linkedin.com/company/102617034/).
 
@@ -32,11 +32,11 @@ From this directory:
 python3 src/build.py                 # regenerates site/ and tools/nginx/sentinel.conf (needs node, openpyxl, python-docx)
 cp -a site/. . && rm -f staticwebapp.config.json
 python3 tools/serve.py 8141 &         # serves the published files from site/
-node tools/test.js http://127.0.0.1:8141
+node tools/test.js http://127.0.0.1:8141/sentinel
 tools/build.sh . /tmp/sentinel-build # the files nginx serves
 docker build -f tools/Dockerfile --target test .
 ```
 
 ## Deploy
 
-Not deployed. Hosting (for example adding it to the shared static-sites image as `/sites/sentinel` with `conf/sentinel.conf`) and the subdomain need approval first.
+Published at www.govassured.com/sentinel/ on the www hub Static Web App (swa-govassured-hub). The hub build (`scripts/build.sh <out>` at the repository root) copies the published files listed in that script to `<out>/app/sentinel/`. The hub `staticwebapp.config.json` redirects `/sentinel` to `/sentinel/`, serves `/sentinel/` from `index.html`, and gives `/sentinel/*` this app's strict headers and download MIME types. Missing paths under `/sentinel/` get the hub's 404 page, because Static Web Apps has one site-wide 404 page. Asset paths are root-absolute under `/sentinel/`, so the guide is not meant to be served from a domain root.
