@@ -2,13 +2,17 @@
 // Each query only reads data. Run them in Log Analytics or Advanced hunting, or use them as the basis for alert rules.
 
 // ---- Last record in each key table (Health)
-// Add the tables your detections rely on. isfuzzy=true lets the query run when a table does not exist yet.
+// Starts from the list of expected tables, so a table with no records in the last 7 days still appears, with an empty LastRecord, Records 0 and at the top of the list. Add the tables your detections rely on to both the list and the union. isfuzzy=true lets the query run when a table does not exist yet; such a table also shows as missing.
 // Reference: https://learn.microsoft.com/en-us/azure/sentinel/monitor-data-connector-health
-union isfuzzy=true withsource=TableName SecurityEvent, Syslog, CommonSecurityLog, SigninLogs, AuditLogs, OfficeActivity, AzureActivity
+let Expected = datatable(TableName:string) ['SecurityEvent', 'Syslog', 'CommonSecurityLog', 'SigninLogs', 'AuditLogs', 'OfficeActivity', 'AzureActivity'];
+let Observed = union isfuzzy=true withsource=TableName SecurityEvent, Syslog, CommonSecurityLog, SigninLogs, AuditLogs, OfficeActivity, AzureActivity
 | where TimeGenerated > ago(7d)
-| summarize LastRecord = max(TimeGenerated), Records = count() by TableName
+| summarize LastRecord = max(TimeGenerated), Records = count() by TableName;
+Expected
+| join kind=leftouter Observed on TableName
+| project TableName, LastRecord, Records = coalesce(Records, 0)
 | extend MinutesSinceLast = datetime_diff('minute', now(), LastRecord)
-| sort by MinutesSinceLast desc
+| sort by MinutesSinceLast desc nulls first
 
 // ---- Connectors not reporting success (Health)
 // Needs health monitoring turned on in Sentinel settings, and covers supported connectors only. Use the last-record query for the rest.
@@ -36,12 +40,13 @@ SentinelAudit
 | sort by TimeGenerated desc
 
 // ---- Machines whose agent has gone quiet (Agents)
-// Set the silence threshold per tier, for example tighter for domain controllers and forwarders.
+// Takes each machine's latest heartbeat, with the OS and agent version from that record, so a machine that was upgraded still shows its current state rather than the old version going quiet. Set the silence threshold per tier, for example tighter for domain controllers and forwarders.
 // Reference: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/heartbeat
 Heartbeat
 | where TimeGenerated > ago(2d)
 | where Category == "Azure Monitor Agent"
-| summarize LastHeartbeat = max(TimeGenerated) by Computer, OSType, Version
+| summarize arg_max(TimeGenerated, OSType, Version) by Computer
+| project Computer, OSType, Version, LastHeartbeat = TimeGenerated
 | where LastHeartbeat < ago(15m)
 | sort by LastHeartbeat asc
 
