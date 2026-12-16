@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
   <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
   <link rel="stylesheet" href="/live.css?v=9183b0f27c">
-  <link rel="stylesheet" href="/cve-page.css?v=82058d1dd6">
+  <link rel="stylesheet" href="/cve-page.css?v=671e7935ec">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -86,13 +86,12 @@
         <nav class="cv-toc" aria-label="On this page">
           <ul>
             <li><a href="#cv-overview">Overview</a></li>
+            <li><a href="#cv-cisa">CISA KEV and alerts</a></li>
             <li><a href="#cv-monthly">Per month</a></li>
             <li><a href="#cv-yearly">Per year</a></li>
             <li><a href="#cv-severity">Severity</a></li>
             <li><a href="#cv-microsoft">Microsoft</a></li>
             <li><a href="#cv-epss">EPSS</a></li>
-            <li><a href="#cv-patch">Patch first</a></li>
-            <li><a href="#cv-kev">Exploited (KEV)</a></li>
             <li><a href="#cv-weak">Weaknesses and vendors</a></li>
             <li><a href="#cv-guide">How to use this</a></li>
           </ul>
@@ -102,6 +101,45 @@
             <h2 class="cv-h2" id="cv-overview-h">At a glance</h2>
             
             <div class="cv-kpis" id="cv-kpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+          </section>
+
+          <section class="cv-sec cv-cisa" id="cv-cisa" aria-labelledby="cv-cisa-h" tabindex="-1">
+            <h2 class="cv-h2" id="cv-cisa-h">CISA known exploited vulnerabilities and alerts</h2>
+            <p class="cv-intro">The same CISA data as on the homepage: the newest entries CISA has added to its Known Exploited Vulnerabilities (KEV) catalogue, the latest CISA alerts and advisories, and what the catalogue shows over time.</p>
+
+            <div class="cv-sub-sec" id="cv-kev-latest">
+              <h3 class="cv-h3 cv-h3--first">Latest CISA known exploited vulnerabilities</h3>
+              <p class="cv-intro">Newest first, as on the homepage. Select an EPSS chip to see what the score means.</p>
+              <div class="lv-panel cv-list" id="cv-kevlist"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+
+            <div class="cv-sub-sec" id="cv-cisa-alerts">
+              <h3 class="cv-h3">Latest CISA alerts and advisories</h3>
+              <div class="lv-panel cv-list cv-compact" id="cv-alertslist"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+
+            <div class="cv-sub-sec cv-kevgroup" id="cv-kev-group">
+              <h3 class="cv-h3 cv-group-h" id="cv-kevgroup-h">CISA KEV analysis</h3>
+            <div class="cv-sub-sec" id="cv-patch" tabindex="-1">
+              <h3 class="cv-h3 cv-h3--first" id="cv-patch-h">Patch first</h3>
+              <p class="cv-intro">Vulnerabilities already known to be exploited (on the CISA KEV list), ranked by their EPSS score. If you run any of these, they come first.</p>
+              <div class="lv-panel cv-list" id="cv-patchfirst"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+            <div class="cv-sub-sec" id="cv-kev">
+              <h3 class="cv-h3" id="cv-kev-h">KEV trends, time to KEV and ransomware</h3>
+              <p class="cv-intro">Entries added to the CISA KEV list, how fast exploitation follows publication, and links to ransomware.</p>
+              <div class="cv-kpis cv-kpis--sm" id="cv-kevkpis"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              <div class="cv-chart" id="ch-kevmonth"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              <div class="cv-chart" id="ch-lag"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              <h3 class="cv-h3">Newest entries with known ransomware use</h3>
+              <div class="lv-panel cv-list" id="cv-ransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+
+              <div class="cv-sub-sec" id="cv-kev-weak">
+                <h3 class="cv-h3">Weaknesses and vendors in KEV</h3>
+                <div class="cv-grid" id="cv-tops-kev"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+            </div>
           </section>
 
           <section class="cv-sec " id="cv-monthly" aria-labelledby="cv-monthly-h" tabindex="-1">
@@ -140,26 +178,12 @@
             <div class="lv-panel cv-list" id="cv-epsstop"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
           </section>
 
-          <section class="cv-sec " id="cv-patch" aria-labelledby="cv-patch-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-patch-h">Patch first</h2>
-            <p class="cv-intro">Vulnerabilities already known to be exploited (on the CISA KEV list), ranked by their EPSS score. If you run any of these, they come first.</p>
-            <div class="lv-panel cv-list" id="cv-patchfirst"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
 
-          <section class="cv-sec " id="cv-kev" aria-labelledby="cv-kev-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-kev-h">Known exploited vulnerabilities (KEV)</h2>
-            <p class="cv-intro">Entries added to the CISA KEV list, how fast exploitation follows publication, and links to ransomware.</p>
-            <div class="cv-kpis cv-kpis--sm" id="cv-kevkpis"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-            <div class="cv-chart" id="ch-kevmonth"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-            <div class="cv-chart" id="ch-lag"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-            <h3 class="cv-h3">Newest entries with known ransomware use</h3>
-            <div class="lv-panel cv-list" id="cv-ransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </section>
 
           <section class="cv-sec " id="cv-weak" aria-labelledby="cv-weak-h" tabindex="-1">
-            <h2 class="cv-h2" id="cv-weak-h">Weaknesses and vendors</h2>
-            <p class="cv-intro">The kinds of mistake behind vulnerabilities (CWE weakness types) and the vendors that appear most often.</p>
-            <div class="cv-grid" id="cv-tops"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            <h2 class="cv-h2" id="cv-weak-h">Weaknesses and vendors in new CVEs</h2>
+            <p class="cv-intro">The kinds of mistake behind vulnerabilities (CWE weakness types) and the vendors that appear most often among all CVEs published in the last 90 days.</p>
+            <div class="cv-grid" id="cv-tops-nvd"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
           </section>
 
           <section class="cv-sec " id="cv-guide" aria-labelledby="cv-guide-h" tabindex="-1">
@@ -182,9 +206,10 @@
               <li id="src-1">CVE counts, descriptions and CVSS scores: <a href="https://nvd.nist.gov/developers/vulnerabilities" target="_blank" rel="noopener noreferrer">NVD CVE API, NIST</a>. Counts are records published in each month (UTC), excluding rejected CVEs. This product uses data from the NVD API but is not endorsed or certified by the NVD.</li>
               <li id="src-2">Microsoft per month: CVE records whose assigning organisation is Microsoft (NVD source secure@microsoft.com). Third-party CVEs that Microsoft ships fixes for, such as browser engine bugs, are not counted.</li>
               <li id="src-3">Patch Tuesday totals: <a href="https://msrc.microsoft.com/update-guide" target="_blank" rel="noopener noreferrer">Microsoft Security Response Center, Security Update Guide</a> (CVRF API). Totals are Microsoft-assigned CVEs in each monthly release; exploited and publicly disclosed are Microsoft&#39;s own flags at release.</li>
-              <li id="src-4">Known exploited vulnerabilities: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA Known Exploited Vulnerabilities catalog</a>, including its known ransomware campaign use flag. Time to KEV compares the date CISA added an entry with the date the NVD published the CVE.</li>
+              <li id="src-4">Known exploited vulnerabilities, including the latest entries listed here: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA Known Exploited Vulnerabilities catalog</a>, including its known ransomware campaign use flag. Time to KEV compares the date CISA added an entry with the date the NVD published the CVE.</li>
               <li id="src-5">Exploit prediction: <a href="https://www.first.org/epss" target="_blank" rel="noopener noreferrer">EPSS from FIRST</a>, the probability of exploitation activity in the next 30 days, updated daily.</li>
               <li id="src-6">Severity, weakness types and vendors for recent months are worked out from the full NVD records. Severity uses the first CVSS score found (v3.1, v4.0, v3.0, then v2), preferring the NVD&#39;s own score. Vendors come from the assigning organisation&#39;s affected-product data.</li>
+              <li id="src-7">Alerts and advisories: <a href="https://www.cisa.gov/news-events/cybersecurity-advisories" target="_blank" rel="noopener noreferrer">CISA cybersecurity alerts and advisories</a> feed, the same feed as the homepage. Each item opens on cisa.gov in a new tab.</li>
             </ol>
           </details>
         </div>
@@ -213,6 +238,7 @@
     <p class="noscript wrap">The CVE analytics need JavaScript to load <code>/api/cve-stats</code>.</p>
   </noscript>
 
-  <script src="/cve-page.js?v=46b3db882e" defer></script>
+  <script src="/kev-rows.js?v=3a592ea1bc" defer></script>
+  <script src="/cve-page.js?v=10585564de" defer></script>
 </body>
 </html>

@@ -32,6 +32,7 @@ SERVED = [
     "cves/index.html",
     "cve-page.js",
     "cve-page.css",
+    "kev-rows.js",
     "news-page.js",
     "news-page.css",
     "live.js",
