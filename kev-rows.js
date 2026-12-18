@@ -157,5 +157,5 @@
     });
   })();
 
-  window.GAKevRows = { esc: esc, fmtDate: fmtDate, daysAgo: daysAgo, epssPill: epssPill, epssWord: epssWord, linkText: linkText, kevRow: kevRow, kevListRow: kevListRow, cisaAlertRow: cisaAlertRow };
+  window.GAKevRows = { esc: esc, fmtDate: fmtDate, daysAgo: daysAgo, epssPill: epssPill, epssWord: epssWord, linkText: linkText, kevRow: kevRow, kevListRow: kevListRow, cisaAlertRow: cisaAlertRow, item: item };
 })();

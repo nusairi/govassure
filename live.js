@@ -118,6 +118,7 @@
 
   // EPSS explainer, EPSS chips, KEV rows and CISA alert rows: shared with /cves/ (kev-rows.js).
   var epssWord = K.epssWord, linkText = K.linkText;
+  var item = K.item;
 
   // CISA KEV
   get("/api/kev").then(function (data) {
