@@ -28,10 +28,16 @@ function ok(name, cond) { if (!cond) { failed++; console.error("FAIL", name); } 
   // CVSS choice
   const cve = { metrics: {
     cvssMetricV40: [{ type: "Secondary", cvssData: { baseScore: 9.3, baseSeverity: "CRITICAL" } }],
-    cvssMetricV31: [{ type: "Secondary", cvssData: { baseScore: 7.5, baseSeverity: "HIGH", vectorString: "CVSS:3.1/AV:N" } }, { type: "Primary", cvssData: { baseScore: 9.8, baseSeverity: "CRITICAL" } }],
+    cvssMetricV31: [{ type: "Secondary", source: "cna@example.com", cvssData: { baseScore: 7.5, baseSeverity: "HIGH", vectorString: "CVSS:3.1/AV:N" } }, { type: "Primary", source: "nvd@nist.gov", cvssData: { baseScore: 9.8, baseSeverity: "CRITICAL" } }],
   } };
   const b = nvd.bestCvss(cve);
-  ok("CVSS prefers v3.1 and the NVD's own (Primary) score", b.version === "3.1" && b.score === 9.8 && b.severity === "critical" && b.by === "NVD");
+  ok("CVSS prefers v3.1 and an nvd@nist.gov score", b.version === "3.1" && b.score === 9.8 && b.severity === "critical" && b.by === "NVD");
+  const cnaPrimary = nvd.bestCvss({ metrics: { cvssMetricV31: [
+    { type: "Primary", source: "secure@microsoft.com", cvssData: { baseScore: 4.0, baseSeverity: "MEDIUM" } },
+    { type: "Secondary", source: "nvd@nist.gov", cvssData: { baseScore: 8.1, baseSeverity: "HIGH" } },
+  ] } });
+  ok("a CNA Primary metric is not labelled NVD; nvd@nist.gov is preferred", cnaPrimary.by === "NVD" && cnaPrimary.score === 8.1);
+  ok("a CNA-only Primary stays CNA", nvd.bestCvss({ metrics: { cvssMetricV31: [{ type: "Primary", source: "secure@microsoft.com", cvssData: { baseScore: 7.5, baseSeverity: "HIGH" } }] } }).by === "CNA");
   ok("CVSS falls back to v4.0", nvd.bestCvss({ metrics: { cvssMetricV40: [{ type: "Secondary", cvssData: { baseScore: 5, baseSeverity: "MEDIUM" } }] } }).version === "4.0");
   ok("no score gives null", nvd.bestCvss({ metrics: {} }) === null);
   ok("English description is trimmed", nvd.englishDescription({ descriptions: [{ lang: "es", value: "x" }, { lang: "en", value: " a  b " }] }) === "a b");
@@ -77,6 +83,12 @@ function ok(name, cond) { if (!cond) { failed++; console.error("FAIL", name); } 
     { cve: { id: "CVE-2026-1003", published: "2026-12-01T17:00:00", metrics: {} } },
   ] });
   ok("Microsoft list: newest day first, then highest score", r.items.map((x) => x.id).join() === "CVE-2026-1002,CVE-2026-1001,CVE-2026-1003" && r.count === 3);
+  ok("the last NVD page starts at totalResults minus the page size", stats.tailStartIndex(2500, 2000, 2000) === 500 && stats.tailStartIndex(2000, 2000, 2000) === null);
+  const tail = stats.msRecent(stats.appendTail(
+    { totalResults: 2500, vulnerabilities: [{ cve: { id: "CVE-2026-0001", published: "2026-11-01T00:00:00" } }] },
+    { vulnerabilities: [{ cve: { id: "CVE-2026-9000", published: "2026-12-17T12:00:00" } }, { cve: { id: "CVE-2026-0001", published: "2026-11-01T00:00:00" } }] }
+  ));
+  ok("msRecent keeps the newest CVE from the tail page and the full total", tail.items[0].id === "CVE-2026-9000" && tail.items[1].id === "CVE-2026-0001" && tail.count === 2500);
 
   if (failed) { console.error(failed + " failed"); process.exit(1); }
   console.log("all passed");

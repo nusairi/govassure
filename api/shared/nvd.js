@@ -64,20 +64,22 @@ function lastMonths(n, now = Date.now()) {
   return out;
 }
 
-// The CVSS score shown for a record: NVD's own (Primary) score when there is one, else the CNA's, trying
-// CVSS v3.1, v4.0, v3.0 and v2 in that order.
+// The CVSS score shown for a record. Prefer a metric whose source is the NVD (nvd@nist.gov), then a
+// Primary metric, then the first one. Version order is v3.1, v4.0, v3.0, v2. "Primary" is not the NVD:
+// a CNA can be the primary source, so the scorer comes from source, not type.
 const METRICS = [["cvssMetricV31", "3.1"], ["cvssMetricV40", "4.0"], ["cvssMetricV30", "3.0"], ["cvssMetricV2", "2.0"]];
+function isNvdSource(m) { return String((m && m.source) || "").toLowerCase() === "nvd@nist.gov"; }
 function bestCvss(cve) {
   const m = (cve && cve.metrics) || {};
   for (const [k, ver] of METRICS) {
     const list = Array.isArray(m[k]) ? m[k] : [];
     if (!list.length) continue;
-    const pick = list.find((x) => x && x.type === "Primary") || list[0];
+    const pick = list.find(isNvdSource) || list.find((x) => x && x.type === "Primary") || list[0];
     const d = (pick && pick.cvssData) || {};
     const score = Number(d.baseScore);
-    const sev = String(d.baseSeverity || pick.baseSeverity || "").toLowerCase();
+    const sev = String(d.baseSeverity || (pick && pick.baseSeverity) || "").toLowerCase();
     if (!Number.isFinite(score)) continue;
-    return { version: ver, score, severity: /^(critical|high|medium|low|none)$/.test(sev) ? sev : null, vector: typeof d.vectorString === "string" ? d.vectorString.slice(0, 200) : null, by: pick.type === "Primary" ? "NVD" : "CNA" };
+    return { version: ver, score, severity: /^(critical|high|medium|low|none)$/.test(sev) ? sev : null, vector: typeof d.vectorString === "string" ? d.vectorString.slice(0, 200) : null, by: isNvdSource(pick) ? "NVD" : "CNA" };
   }
   return null;
 }
