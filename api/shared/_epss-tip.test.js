@@ -85,6 +85,7 @@ const liveCss = fs.readFileSync(path.join(root, "live.css"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const newsHtml = fs.readFileSync(path.join(root, "news/index.html"), "utf8");
 const sha1 = (buf) => crypto.createHash("sha1").update(buf).digest("hex").slice(0, 10);
+const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex").slice(0, 10);
 
 // live.js uses the shared KEV row code, which kev-rows.js puts on window.GAKevRows (loaded before live.js on the homepage).
 const sandbox = {
@@ -122,8 +123,8 @@ ok("a mouse hover opens the same fallback", tip.hasAttribute("data-open") && btn
 fire("pointerout", btn, { relatedTarget: body });
 ok("leaving the button closes an unpinned tip", !tip.hasAttribute("data-open"));
 ok("fallback CSS hides a tip that has neither popover nor data-open", /\.lv-tip:not\(\[popover\]\):not\(\[data-open\]\)\{display:none\}/.test(liveCss));
-ok("live.js and live.css stamps are the first 10 hex of their SHA-1",
-  indexHtml.includes("/live.js?v=" + sha1(liveJs)) &&
+ok("live.js stamp is the first 10 hex of its SHA-256", indexHtml.includes("/live.js?v=" + sha256(liveJs)));
+ok("live.css stamps are the first 10 hex of their SHA-1",
   indexHtml.includes("/live.css?v=" + sha1(liveCss)) &&
   newsHtml.includes("/live.css?v=" + sha1(liveCss)));
 
