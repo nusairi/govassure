@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CVE analytics — GOV Assured</title>
+  <meta name="description" content="CVE analytics from a community view: CVEs published per month and year, Microsoft CVEs and Patch Tuesday, severity, EPSS scores, known exploited vulnerabilities and a CVE lookup.">
+  <link rel="canonical" href="https://www.govassured.com/cves/">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta name="author" content="GOV Assured">
+  <meta name="theme-color" content="#021c17">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GOV Assured">
+  <meta property="og:title" content="CVE analytics — GOV Assured">
+  <meta property="og:description" content="Monthly and yearly CVE counts, Microsoft CVEs and Patch Tuesday, severity, EPSS scores, a patch-first list of exploited vulnerabilities and a CVE lookup.">
+  <meta property="og:url" content="https://www.govassured.com/cves/">
+  <meta property="og:image" content="https://www.govassured.com/public/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GOV Assured. A gold crown above a gold serif wordmark on a dark green field.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CVE analytics — GOV Assured">
+  <meta name="twitter:description" content="Monthly and yearly CVE counts, Microsoft CVEs and Patch Tuesday, severity, EPSS scores, a patch-first list of exploited vulnerabilities and a CVE lookup.">
+  <meta name="twitter:image" content="https://www.govassured.com/public/og.jpg">
+  <link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
+  <link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
+  <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
+  <link rel="stylesheet" href="/live.css?v=9183b0f27c">
+  <link rel="stylesheet" href="/cve-page.css?v=e9cd5f76cd">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <a class="brand" href="https://www.govassured.com/">
+        <img class="brand-mark" src="/public/wordmark.png" width="782" height="694" alt="GOV Assured home">
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/#threats">Live threats</a>
+        <a href="/news/">News</a>
+        <a href="/cves/" aria-current="page">CVEs</a>
+        <a href="/govmap/">Government map</a>
+        <a href="/#tools">Featured tools</a>
+        <a href="/apps" class="nav-apps">All apps</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  
+  <main id="main" tabindex="-1">
+    <section class="cv" aria-labelledby="cv-title">
+      <div class="wrap">
+        <nav class="cv-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">CVEs</li>
+          </ol>
+        </nav>
+        <header class="cv-head">
+          <p class="cv-kicker">Community vulnerability desk</p>
+          <h1 id="cv-title" class="section-title cv-h1">CVE analytics</h1>
+          <p class="section-intro">This page starts with <strong>actively exploited flaws (CISA KEV)</strong>: the vulnerabilities attackers are using right now, and the ones to patch first. <strong>All published CVEs</strong> come further down, for wider context. Counts update automatically.</p>
+        </header>
+
+        <section class="cv-sec cv-highlights" id="cv-kev-highlights" aria-labelledby="cv-kev-highlights-h" tabindex="-1">
+          <h2 class="cv-h2" id="cv-kev-highlights-h">Actively exploited flaws (CISA KEV) at a glance</h2>
+          <p class="cv-intro">CISA KEV is the US cyber security agency's list of flaws confirmed to be used in real attacks. The figures here count only those exploited flaws, not every published CVE.</p>
+          <div class="cv-kpis" id="cv-kevkpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+        </section>
+
+        <section class="cv-lookup cv-lookup--compact lv-panel" id="cv-lookup" aria-labelledby="cv-lookup-h">
+          <h2 class="cv-h2" id="cv-lookup-h">Look up a CVE</h2>
+          <form class="cv-form" id="cv-form" novalidate>
+            <label for="cv-id">CVE ID <span class="cv-hint" id="cv-id-hint">for example CVE-2024-3400</span></label>
+            <div class="cv-form-row">
+              <input id="cv-id" name="id" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="CVE-2024-3400" aria-describedby="cv-id-hint cv-id-err">
+              <button type="submit" class="btn btn-primary">Look up</button>
+            </div>
+            <p class="cv-err" id="cv-id-err" role="alert"></p>
+          </form>
+          <div class="cv-result" id="cv-result" aria-live="polite"></div>
+        </section>
+
+        <nav class="cv-toc" aria-label="On this page">
+          <ul>
+            <li><a href="#cv-cisa">Exploited flaws (KEV)</a></li>
+            <li><a href="#cv-other">Wider CVE trends</a></li>
+            <li><a href="#cv-lists">Detailed lists</a></li>
+            <li><a href="#cv-lookup">Look up a CVE</a></li>
+          </ul>
+        </nav>
+
+        <section class="cv-sec cv-cisa" id="cv-cisa" aria-labelledby="cv-cisa-h" tabindex="-1">
+          <h2 class="cv-h2" id="cv-cisa-h">Exploited flaws (CISA KEV): the graphs</h2>
+          <p class="cv-intro">How many exploited flaws CISA adds over time, how many are linked to ransomware, how their EPSS scores are spread, and how quickly they are added after a CVE is published.</p>
+
+          <div class="cv-sub-sec" id="cv-kev">
+            <h3 class="cv-h3 cv-h3--first" id="cv-kev-h">How many exploited flaws are added each month</h3>
+            <p class="cv-take" id="take-kevmonth"></p>
+            <div class="cv-chart" id="ch-kevmonth"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+
+            <h3 class="cv-h3" id="cv-kev-ransom-h">Exploited flaws linked to ransomware</h3>
+            <p class="cv-take" id="take-kevransom"></p>
+            <div class="cv-chart" id="ch-kevransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+          </div>
+
+          <div class="cv-pair">
+            <div class="cv-sub-sec" id="cv-kev-epss">
+              <h3 class="cv-h3">EPSS scores of exploited flaws</h3>
+              <p class="cv-intro">EPSS estimates how likely a flaw is to be attacked in the next 30 days, from 0% to 100%. Everything on KEV is already being exploited, so patch it whatever the score.</p>
+              <p class="cv-take" id="take-kev-epss"></p>
+              <div class="cv-chart" id="ch-kev-epss"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+            <div class="cv-sub-sec" id="cv-kev-lag">
+              <h3 class="cv-h3">How soon after publication flaws are added to KEV</h3>
+              <p class="cv-take" id="take-lag"></p>
+              <div class="cv-chart" id="ch-lag"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </div>
+
+          <details class="cv-fold cv-more-fold" id="cv-kev-weak">
+            <summary>More about exploited flaws: common flaw types, vendors and products</summary>
+            <div class="cv-fold-body">
+              <p class="cv-intro">The most common kinds of mistake behind exploited flaws (common flaw types, called CWE), and the vendors and products that appear most often, among flaws added to KEV in the last 12 months.</p>
+              <div class="cv-grid" id="cv-tops-kev"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </details>
+        </section>
+
+        <section class="cv-sec cv-other" id="cv-other" aria-labelledby="cv-other-h" tabindex="-1">
+          <h2 class="cv-h2" id="cv-other-h">Wider CVE trends (all published CVEs)</h2>
+          <p class="cv-intro">Every CVE that is published, whether or not it is known to be exploited. These numbers are much larger than the exploited-flaw counts above, because most published CVEs are never added to KEV.</p>
+          <div class="cv-sub-sec" id="cv-overview" tabindex="-1">
+            <h3 class="cv-h3 cv-h3--first" id="cv-overview-h">All published CVEs at a glance</h3>
+            <div class="cv-kpis" id="cv-kpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+          </div>
+          <div class="cv-sub-sec" id="cv-monthly" tabindex="-1">
+            <h3 class="cv-h3" id="cv-monthly-h">All CVEs published per month</h3>
+            <p class="cv-take" id="take-monthly"></p>
+            <div class="cv-chart" id="ch-monthly"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+          </div>
+          <div class="cv-sub-sec" id="cv-yearly" tabindex="-1">
+            <h3 class="cv-h3" id="cv-yearly-h">All CVEs published per year</h3>
+            <p class="cv-take" id="take-yearly"></p>
+            <div class="cv-chart" id="ch-yearly"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+          </div>
+
+          <details class="cv-fold cv-more-fold" id="cv-more-cves">
+            <summary>More CVE breakdowns: severity, Microsoft, all-CVE EPSS and top flaw types</summary>
+            <div class="cv-fold-body">
+              <div class="cv-sub-sec" id="cv-severity" tabindex="-1">
+                <h3 class="cv-h3 cv-h3--first" id="cv-severity-h">Severity by month</h3>
+                <p class="cv-intro">How the CVEs published in each of the last six months were scored for severity (CVSS). Unscored records are often still waiting for analysis.</p>
+                <div class="cv-chart" id="ch-severity"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+              <div class="cv-sub-sec" id="cv-microsoft" tabindex="-1">
+                <h3 class="cv-h3" id="cv-microsoft-h">Microsoft CVEs per month</h3>
+                <p class="cv-intro">CVEs that Microsoft assigned itself, per month.</p>
+                <div class="cv-chart" id="ch-ms"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+              <div class="cv-sub-sec" id="cv-epss" tabindex="-1">
+                <h3 class="cv-h3" id="cv-epss-h">EPSS scores of all CVEs</h3>
+                <p class="cv-intro">EPSS estimates how likely a flaw is to be attacked in the next 30 days, from 0% to 100%. Most CVEs score very low; a small group scores high, and those deserve attention first.</p>
+                <div class="cv-chart" id="ch-epss"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+              <div class="cv-sub-sec" id="cv-weak" tabindex="-1">
+                <h3 class="cv-h3" id="cv-weak-h">Common flaw types (CWE) and vendors in new CVEs</h3>
+                <p class="cv-intro">The kinds of mistake behind vulnerabilities (common flaw types, called CWE) and the vendors that appear most often among all CVEs published in the last 90 days.</p>
+                <div class="cv-grid" id="cv-tops-nvd"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="cv-sec cv-lists" id="cv-lists" aria-labelledby="cv-lists-h" tabindex="-1">
+          <h2 class="cv-h2" id="cv-lists-h">Detailed lists</h2>
+          <p class="cv-intro">Open a list to see the entries. Each list is folded away until you open it.</p>
+
+          <details class="cv-fold" id="cv-patch">
+            <summary id="cv-patch-h">Patch first: exploited flaws with the highest EPSS<span class="cv-fold-n" id="cv-patch-n"></span></summary>
+            <div class="cv-fold-body">
+              <p class="cv-intro">Flaws already known to be exploited (on the CISA KEV list), ranked by their EPSS score, the estimated chance of attack in the next 30 days. If you run any of these, they come first.</p>
+              <div class="lv-panel cv-list" id="cv-patchfirst"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </details>
+
+          <details class="cv-fold" id="cv-kev-latest">
+            <summary>Latest CISA KEV entries<span class="cv-fold-n" id="cv-kev-latest-n"></span></summary>
+            <div class="cv-fold-body">
+              <p class="cv-intro">The newest exploited flaws, as on the homepage. Select an EPSS chip to see what the score means.</p>
+              <div class="lv-panel cv-list" id="cv-kevlist"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </details>
+
+          <details class="cv-fold" id="cv-cisa-alerts">
+            <summary>Latest CISA alerts and advisories<span class="cv-fold-n" id="cv-cisa-alerts-n"></span></summary>
+            <div class="cv-fold-body">
+              <div class="lv-panel cv-list cv-compact" id="cv-alertslist"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </details>
+
+          <details class="cv-fold" id="cv-ransom-list">
+            <summary>Newest ransomware-linked KEV entries<span class="cv-fold-n" id="cv-ransom-n"></span></summary>
+            <div class="cv-fold-body">
+              <div class="lv-panel cv-list" id="cv-ransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </details>
+
+          <details class="cv-fold" id="cv-ms-releases">
+            <summary>Patch Tuesday releases and newest Microsoft CVEs</summary>
+            <div class="cv-fold-body">
+              <h3 class="cv-h3 cv-h3--first">Patch Tuesday releases</h3>
+              <div id="cv-msrc"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              <h3 class="cv-h3">Newest Microsoft CVEs</h3>
+              <div class="lv-panel cv-list" id="cv-msrecent"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </details>
+
+          <details class="cv-fold" id="cv-epss-top">
+            <summary>Highest EPSS scores today<span class="cv-fold-n" id="cv-epss-top-n"></span></summary>
+            <div class="cv-fold-body">
+              <div class="lv-panel cv-list" id="cv-epsstop"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+            </div>
+          </details>
+        </section>
+
+        <section class="cv-sec cv-guide-sec" aria-labelledby="cv-guide-h">
+          <details class="cv-fold" id="cv-guide">
+            <summary id="cv-guide-h">How to use this</summary>
+            <div class="cv-fold-body">
+              <ul class="cv-tips">
+                <li><strong>Start with Patch first.</strong> Anything known to be exploited beats any score. Then work down by EPSS.</li>
+                <li><strong>Severity is not likelihood.</strong> CVSS says how bad it could be; EPSS says how likely it is to be used soon. Use both.</li>
+                <li><strong>Patch Tuesday is the second Tuesday of each month.</strong> Plan Microsoft updates around it, and act on anything marked exploited straight away.</li>
+                <li><strong>Watch the time to exploit.</strong> Many KEV entries are exploited within days of publication, so a monthly patch cycle can be too slow for internet-facing systems.</li>
+                <li><strong>Know what you run.</strong> These numbers only help if you have an asset list to match them against.</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+      </section>
+
+        <div class="cv-foot">
+          <p class="lv-foot" id="cv-asof">Counts are refreshed automatically. Not exhaustive; for guidance only.</p>
+          <details class="cv-sources" id="cv-sources">
+            <summary>Sources and method</summary>
+            <ol class="cv-src-list">
+              <li id="src-1">CVE counts, descriptions and CVSS scores: <a href="https://nvd.nist.gov/developers/vulnerabilities" target="_blank" rel="noopener noreferrer">NVD CVE API, NIST</a>. Counts are records published in each month (UTC), excluding rejected CVEs. This product uses data from the NVD API but is not endorsed or certified by the NVD.</li>
+              <li id="src-2">Microsoft per month: CVE records whose assigning organisation is Microsoft (NVD source secure@microsoft.com). Third-party CVEs that Microsoft ships fixes for, such as browser engine bugs, are not counted.</li>
+              <li id="src-3">Patch Tuesday totals: <a href="https://msrc.microsoft.com/update-guide" target="_blank" rel="noopener noreferrer">Microsoft Security Response Center, Security Update Guide</a> (CVRF API). Totals are Microsoft-assigned CVEs in each monthly release; exploited and publicly disclosed are Microsoft&#39;s own flags at release.</li>
+              <li id="src-4">Known exploited vulnerabilities, including the latest entries listed here: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA Known Exploited Vulnerabilities catalog</a>, including its known ransomware campaign use flag. Time to KEV compares the date CISA added an entry with the date the NVD published the CVE.</li>
+              <li id="src-5">Exploit prediction: <a href="https://www.first.org/epss" target="_blank" rel="noopener noreferrer">EPSS from FIRST</a>, the probability of exploitation activity in the next 30 days, updated daily.</li>
+              <li id="src-6">Severity, weakness types and vendors for recent months are worked out from the full NVD records. Severity uses the first CVSS score found (v3.1, v4.0, v3.0, then v2), preferring the NVD&#39;s own score. Vendors come from the assigning organisation&#39;s affected-product data.</li>
+              <li id="src-7">Alerts and advisories: <a href="https://www.cisa.gov/news-events/cybersecurity-advisories" target="_blank" rel="noopener noreferrer">CISA cybersecurity alerts and advisories</a> feed, the same feed as the homepage. Each item opens on cisa.gov in a new tab.</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p><strong>GOV Assured</strong> — an open source community for cyber security, resilience and assurance.</p>
+        <p class="footer-note">This is not a government website and is not affiliated with NCSC, the Cabinet Office or any UK government department.</p>
+      </div>
+      <div class="social">
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener noreferrer" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+        <a class="icon-link" href="https://github.com/nusairi/govassure" target="_blank" rel="noopener noreferrer" aria-label="GOV Assured on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.42 7.86 10.95.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.39.97.11-.75.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.42.36.79 1.08.79 2.18 0 1.58-.01 2.85-.01 3.24 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12.02C23.5 5.73 18.27.5 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="noscript wrap">The CVE analytics need JavaScript to load <code>/api/cve-stats</code>.</p>
+  </noscript>
+
+  <script src="/kev-rows.js?v=3a592ea1bc" defer></script>
+  <script src="/cve-page.js?v=aed8b8b797" defer></script>
+</body>
+</html>
