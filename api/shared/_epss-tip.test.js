@@ -86,7 +86,8 @@ const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const newsHtml = fs.readFileSync(path.join(root, "news/index.html"), "utf8");
 const sha1 = (buf) => crypto.createHash("sha1").update(buf).digest("hex").slice(0, 10);
 
-vm.runInNewContext(liveJs, {
+// live.js uses the shared KEV row code, which kev-rows.js puts on window.GAKevRows (loaded before live.js on the homepage).
+const sandbox = {
   document,
   fetch: () => new Promise(() => {}),
   history: { pushState() {} },
@@ -95,7 +96,11 @@ vm.runInNewContext(liveJs, {
   clearInterval() {},
   clearTimeout() {},
   console,
-}, { filename: "live.js" });
+};
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, "kev-rows.js"), "utf8"), sandbox, { filename: "kev-rows.js" });
+vm.runInContext(liveJs.toString("utf8"), sandbox, { filename: "live.js" });
 
 const btn = document.createElement("button");
 btn.className = "lv-pill lv-epss-pill";
