@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
   <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
   <link rel="stylesheet" href="/live.css?v=9183b0f27c">
-  <link rel="stylesheet" href="/cve-page.css?v=dbd557280e">
+  <link rel="stylesheet" href="/cve-page.css?v=e9cd5f76cd">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -67,12 +67,12 @@
         <header class="cv-head">
           <p class="cv-kicker">Community vulnerability desk</p>
           <h1 id="cv-title" class="section-title cv-h1">CVE analytics</h1>
-          <p class="section-intro">Which vulnerabilities attackers are actively using, from the CISA Known Exploited Vulnerabilities (KEV) catalogue, and what to patch first. The graphs are below; the detailed lists are folded further down. Counts update automatically.</p>
+          <p class="section-intro">This page starts with <strong>actively exploited flaws (CISA KEV)</strong>: the vulnerabilities attackers are using right now, and the ones to patch first. <strong>All published CVEs</strong> come further down, for wider context. Counts update automatically.</p>
         </header>
 
         <section class="cv-sec cv-highlights" id="cv-kev-highlights" aria-labelledby="cv-kev-highlights-h" tabindex="-1">
-          <h2 class="cv-h2" id="cv-kev-highlights-h">CISA known exploited vulnerabilities (KEV) at a glance</h2>
-          <p class="cv-intro">KEV is CISA's catalogue of vulnerabilities that are confirmed to be exploited in real attacks. These are the ones to deal with first. The figures below count KEV entries only, not every published CVE.</p>
+          <h2 class="cv-h2" id="cv-kev-highlights-h">Actively exploited flaws (CISA KEV) at a glance</h2>
+          <p class="cv-intro">CISA KEV is the US cyber security agency's list of flaws confirmed to be used in real attacks. The figures here count only those exploited flaws, not every published CVE.</p>
           <div class="cv-kpis" id="cv-kevkpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
         </section>
 
@@ -91,79 +91,93 @@
 
         <nav class="cv-toc" aria-label="On this page">
           <ul>
-            <li><a href="#cv-kev-highlights">CISA KEV highlights</a></li>
-            <li><a href="#cv-lookup">Look up a CVE</a></li>
-            <li><a href="#cv-kev">KEV graphs</a></li>
-            <li><a href="#cv-other">Other CVE statistics</a></li>
+            <li><a href="#cv-cisa">Exploited flaws (KEV)</a></li>
+            <li><a href="#cv-other">Wider CVE trends</a></li>
             <li><a href="#cv-lists">Detailed lists</a></li>
-            <li><a href="#cv-patch">Patch first</a></li>
-            <li><a href="#cv-guide">How to use this</a></li>
+            <li><a href="#cv-lookup">Look up a CVE</a></li>
           </ul>
         </nav>
 
         <section class="cv-sec cv-cisa" id="cv-cisa" aria-labelledby="cv-cisa-h" tabindex="-1">
-          <h2 class="cv-h2" id="cv-cisa-h">CISA KEV graphs</h2>
-          <p class="cv-intro">What the CISA Known Exploited Vulnerabilities (KEV) catalogue shows over time: entries added each month, links to ransomware, EPSS scores, how quickly exploitation follows publication, and the weaknesses, vendors and products involved.</p>
+          <h2 class="cv-h2" id="cv-cisa-h">Exploited flaws (CISA KEV): the graphs</h2>
+          <p class="cv-intro">How many exploited flaws CISA adds over time, how many are linked to ransomware, how their EPSS scores are spread, and how quickly they are added after a CVE is published.</p>
 
-          <div class="cv-sub-sec cv-kevgroup" id="cv-kev-group">
-            <div class="cv-sub-sec" id="cv-kev">
-              <h3 class="cv-h3 cv-h3--first" id="cv-kev-h">KEV trends and ransomware</h3>
-              <div class="cv-chart" id="ch-kevmonth"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-              <div class="cv-chart" id="ch-kevransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-            </div>
+          <div class="cv-sub-sec" id="cv-kev">
+            <h3 class="cv-h3 cv-h3--first" id="cv-kev-h">How many exploited flaws are added each month</h3>
+            <p class="cv-take" id="take-kevmonth"></p>
+            <div class="cv-chart" id="ch-kevmonth"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+
+            <h3 class="cv-h3" id="cv-kev-ransom-h">Exploited flaws linked to ransomware</h3>
+            <p class="cv-take" id="take-kevransom"></p>
+            <div class="cv-chart" id="ch-kevransom"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+          </div>
+
+          <div class="cv-pair">
             <div class="cv-sub-sec" id="cv-kev-epss">
-              <h3 class="cv-h3">EPSS scores of KEV entries</h3>
-              <p class="cv-intro">How FIRST's EPSS scores are spread across the KEV catalogue. Everything on KEV is already being exploited, so patch it whatever the score.</p>
+              <h3 class="cv-h3">EPSS scores of exploited flaws</h3>
+              <p class="cv-intro">EPSS estimates how likely a flaw is to be attacked in the next 30 days, from 0% to 100%. Everything on KEV is already being exploited, so patch it whatever the score.</p>
+              <p class="cv-take" id="take-kev-epss"></p>
               <div class="cv-chart" id="ch-kev-epss"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             </div>
             <div class="cv-sub-sec" id="cv-kev-lag">
-              <h3 class="cv-h3">Time from publication to KEV</h3>
+              <h3 class="cv-h3">How soon after publication flaws are added to KEV</h3>
+              <p class="cv-take" id="take-lag"></p>
               <div class="cv-chart" id="ch-lag"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             </div>
-            <div class="cv-sub-sec" id="cv-kev-weak">
-              <h3 class="cv-h3">Weaknesses, vendors and products in KEV</h3>
+          </div>
+
+          <details class="cv-fold cv-more-fold" id="cv-kev-weak">
+            <summary>More about exploited flaws: common flaw types, vendors and products</summary>
+            <div class="cv-fold-body">
+              <p class="cv-intro">The most common kinds of mistake behind exploited flaws (common flaw types, called CWE), and the vendors and products that appear most often, among flaws added to KEV in the last 12 months.</p>
               <div class="cv-grid" id="cv-tops-kev"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             </div>
-          </div>
+          </details>
         </section>
 
         <section class="cv-sec cv-other" id="cv-other" aria-labelledby="cv-other-h" tabindex="-1">
-          <h2 class="cv-h2" id="cv-other-h">Other CVE statistics</h2>
-          <p class="cv-intro">Wider figures about every published CVE, including those not known to be exploited.</p>
+          <h2 class="cv-h2" id="cv-other-h">Wider CVE trends (all published CVEs)</h2>
+          <p class="cv-intro">Every CVE that is published, whether or not it is known to be exploited. These numbers are much larger than the exploited-flaw counts above, because most published CVEs are never added to KEV.</p>
           <div class="cv-sub-sec" id="cv-overview" tabindex="-1">
             <h3 class="cv-h3 cv-h3--first" id="cv-overview-h">All published CVEs at a glance</h3>
             <div class="cv-kpis" id="cv-kpis" aria-live="polite"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
           </div>
           <div class="cv-sub-sec" id="cv-monthly" tabindex="-1">
-            <h3 class="cv-h3" id="cv-monthly-h">CVEs published per month</h3>
-            <p class="cv-intro">New CVE records published each month over the last two years. The current month is still filling up.</p>
+            <h3 class="cv-h3" id="cv-monthly-h">All CVEs published per month</h3>
+            <p class="cv-take" id="take-monthly"></p>
             <div class="cv-chart" id="ch-monthly"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
           </div>
           <div class="cv-sub-sec" id="cv-yearly" tabindex="-1">
-            <h3 class="cv-h3" id="cv-yearly-h">CVEs published per year</h3>
-            <p class="cv-intro">The last ten years. This year is so far.</p>
+            <h3 class="cv-h3" id="cv-yearly-h">All CVEs published per year</h3>
+            <p class="cv-take" id="take-yearly"></p>
             <div class="cv-chart" id="ch-yearly"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
           </div>
-          <div class="cv-sub-sec" id="cv-severity" tabindex="-1">
-            <h3 class="cv-h3" id="cv-severity-h">Severity by month</h3>
-            <p class="cv-intro">How the CVEs published in each of the last six months were scored (CVSS). Unscored records are often still waiting for analysis.</p>
-            <div class="cv-chart" id="ch-severity"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </div>
-          <div class="cv-sub-sec" id="cv-microsoft" tabindex="-1">
-            <h3 class="cv-h3" id="cv-microsoft-h">Microsoft CVEs per month</h3>
-            <p class="cv-intro">CVEs that Microsoft assigned itself, per month.</p>
-            <div class="cv-chart" id="ch-ms"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </div>
-          <div class="cv-sub-sec" id="cv-epss" tabindex="-1">
-            <h3 class="cv-h3" id="cv-epss-h">EPSS: chance of exploitation</h3>
-            <p class="cv-intro">EPSS estimates the chance that a CVE will be exploited in the next 30 days. Most CVEs score very low; a small group scores high, and those deserve attention first.</p>
-            <div class="cv-chart" id="ch-epss"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </div>
-          <div class="cv-sub-sec" id="cv-weak" tabindex="-1">
-            <h3 class="cv-h3" id="cv-weak-h">Weaknesses and vendors in new CVEs</h3>
-            <p class="cv-intro">The kinds of mistake behind vulnerabilities (CWE weakness types) and the vendors that appear most often among all CVEs published in the last 90 days.</p>
-            <div class="cv-grid" id="cv-tops-nvd"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
-          </div>
+
+          <details class="cv-fold cv-more-fold" id="cv-more-cves">
+            <summary>More CVE breakdowns: severity, Microsoft, all-CVE EPSS and top flaw types</summary>
+            <div class="cv-fold-body">
+              <div class="cv-sub-sec" id="cv-severity" tabindex="-1">
+                <h3 class="cv-h3 cv-h3--first" id="cv-severity-h">Severity by month</h3>
+                <p class="cv-intro">How the CVEs published in each of the last six months were scored for severity (CVSS). Unscored records are often still waiting for analysis.</p>
+                <div class="cv-chart" id="ch-severity"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+              <div class="cv-sub-sec" id="cv-microsoft" tabindex="-1">
+                <h3 class="cv-h3" id="cv-microsoft-h">Microsoft CVEs per month</h3>
+                <p class="cv-intro">CVEs that Microsoft assigned itself, per month.</p>
+                <div class="cv-chart" id="ch-ms"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+              <div class="cv-sub-sec" id="cv-epss" tabindex="-1">
+                <h3 class="cv-h3" id="cv-epss-h">EPSS scores of all CVEs</h3>
+                <p class="cv-intro">EPSS estimates how likely a flaw is to be attacked in the next 30 days, from 0% to 100%. Most CVEs score very low; a small group scores high, and those deserve attention first.</p>
+                <div class="cv-chart" id="ch-epss"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+              <div class="cv-sub-sec" id="cv-weak" tabindex="-1">
+                <h3 class="cv-h3" id="cv-weak-h">Common flaw types (CWE) and vendors in new CVEs</h3>
+                <p class="cv-intro">The kinds of mistake behind vulnerabilities (common flaw types, called CWE) and the vendors that appear most often among all CVEs published in the last 90 days.</p>
+                <div class="cv-grid" id="cv-tops-nvd"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
+              </div>
+            </div>
+          </details>
         </section>
 
         <section class="cv-sec cv-lists" id="cv-lists" aria-labelledby="cv-lists-h" tabindex="-1">
@@ -171,9 +185,9 @@
           <p class="cv-intro">Open a list to see the entries. Each list is folded away until you open it.</p>
 
           <details class="cv-fold" id="cv-patch">
-            <summary id="cv-patch-h">Patch first: highest EPSS in KEV<span class="cv-fold-n" id="cv-patch-n"></span></summary>
+            <summary id="cv-patch-h">Patch first: exploited flaws with the highest EPSS<span class="cv-fold-n" id="cv-patch-n"></span></summary>
             <div class="cv-fold-body">
-              <p class="cv-intro">Vulnerabilities already known to be exploited (on the CISA KEV list), ranked by their EPSS score. If you run any of these, they come first.</p>
+              <p class="cv-intro">Flaws already known to be exploited (on the CISA KEV list), ranked by their EPSS score, the estimated chance of attack in the next 30 days. If you run any of these, they come first.</p>
               <div class="lv-panel cv-list" id="cv-patchfirst"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             </div>
           </details>
@@ -181,7 +195,7 @@
           <details class="cv-fold" id="cv-kev-latest">
             <summary>Latest CISA KEV entries<span class="cv-fold-n" id="cv-kev-latest-n"></span></summary>
             <div class="cv-fold-body">
-              <p class="cv-intro">Newest first, as on the homepage. Select an EPSS chip to see what the score means.</p>
+              <p class="cv-intro">The newest exploited flaws, as on the homepage. Select an EPSS chip to see what the score means.</p>
               <div class="lv-panel cv-list" id="cv-kevlist"><div class="lv-skel"><div class="lv-bar lv-w70"></div><div class="lv-bar lv-w85"></div><div class="lv-bar lv-w55"></div></div></div>
             </div>
           </details>
@@ -276,6 +290,6 @@
   </noscript>
 
   <script src="/kev-rows.js?v=3a592ea1bc" defer></script>
-  <script src="/cve-page.js?v=ae33de9375" defer></script>
+  <script src="/cve-page.js?v=075540035d" defer></script>
 </body>
 </html>
