@@ -171,6 +171,19 @@
       }
     },
     {
+      "route": "/architect/cryptography",
+      "rewrite": "/architect/cryptography/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/architect/cryptography/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
       "route": "/architect/templates",
       "rewrite": "/architect/templates/index.html",
       "headers": {

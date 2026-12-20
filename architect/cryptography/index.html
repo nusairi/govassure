@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cryptography for security architects — GOV Assured</title>
+  <meta name="description" content="A practical cryptography guide for security architects on UK public services: trust boundaries, approved primitives, key custody, PKI, post-quantum migration and design-review questions.">
+  <link rel="canonical" href="https://www.govassured.com/architect/cryptography/">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta name="author" content="GOV Assured">
+  <meta name="theme-color" content="#021c17">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GOV Assured">
+  <meta property="og:title" content="Cryptography for security architects — GOV Assured">
+  <meta property="og:description" content="A practical cryptography guide for security architects on UK public services: trust boundaries, approved primitives, key custody, PKI, post-quantum migration and design-review questions.">
+  <meta property="og:url" content="https://www.govassured.com/architect/cryptography/">
+  <meta property="og:image" content="https://www.govassured.com/public/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GOV Assured. A gold crown above a gold serif wordmark on a dark green field.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cryptography for security architects — GOV Assured">
+  <meta name="twitter:description" content="A practical cryptography guide for security architects on UK public services: trust boundaries, approved primitives, key custody, PKI, post-quantum migration and design-review questions.">
+  <meta name="twitter:image" content="https://www.govassured.com/public/og.jpg">
+  <link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
+  <link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
+  <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
+  <link rel="stylesheet" href="/architect.css?v=80322216e4">
+  <link rel="stylesheet" href="/architect-cryptography.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <a class="brand" href="https://www.govassured.com/">
+        <img class="brand-mark" src="/public/wordmark.png" width="782" height="694" alt="GOV Assured home">
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/#threats">Live threats</a>
+        <a href="/#tools">Featured tools</a>
+        <a href="/apps" class="nav-apps">All apps</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <nav class="arch-crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/architect/">Security Architect Corner</a></li>
+          <li aria-current="page">Cryptography</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="band arch-hero" aria-labelledby="crypto-title">
+      <div class="wrap">
+        <p class="eyebrow">Security Architect Corner</p>
+        <h1 id="crypto-title">Cryptography for security architects</h1>
+        <p class="lede">Use cryptography to keep data confidential, intact and attributable, then spend most of your time on keys, trust boundaries and where plaintext actually lives. This guide is written for design reviews on UK public services, not as a maths lecture.</p>
+        <nav class="arch-toc crypto-toc" aria-label="On this page">
+          <h2 class="arch-toc-h">On this page</h2>
+          <ol>
+            <li><a href="#lens">The architect’s lens</a></li>
+            <li><a href="#plaintext">Trust boundaries and plaintext</a></li>
+            <li><a href="#lifecycle">Lifecycle map</a></li>
+            <li><a href="#primitives">Approved primitives</a></li>
+            <li><a href="#reject">Do not use</a></li>
+            <li><a href="#matrix">Use-case decision matrix</a></li>
+            <li><a href="#custody">Key custody and envelope encryption</a></li>
+            <li><a href="#pki">PKI, certificates and tokens</a></li>
+            <li><a href="#suppliers">Questions for suppliers</a></li>
+            <li><a href="#pqc">Post-quantum cryptography</a></li>
+            <li><a href="#review">Design review challenge kit</a></li>
+            <li><a href="#references">Further reading</a></li>
+          </ol>
+        </nav>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="lens" aria-labelledby="lens-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="lens-title">The architect’s lens</h2>
+        <p>Cryptography is a control, not a product. On a live service it is useful only when you can say what it protects, who can decrypt or verify, and what happens when a key is lost or stolen.</p>
+        <ul class="crypto-grid">
+          <li class="crypto-card"><h3>Confidentiality</h3><p>Only the intended parties can read the data. Encryption without access control is a locked box with the key taped to the lid.</p></li>
+          <li class="crypto-card"><h3>Integrity</h3><p>You can detect that data or a message was changed. Unauthenticated encryption does not give you this.</p></li>
+          <li class="crypto-card"><h3>Authenticity</h3><p>You can tell who produced a message or signed an artefact, using a key or certificate you already trust.</p></li>
+          <li class="crypto-card"><h3>Non-repudiation</h3><p>A signer cannot later deny a signature, provided the private key was held only by them and the audit trail is intact.</p></li>
+          <li class="crypto-card"><h3>Forward secrecy</h3><p>Stealing a long-term key later does not unlock earlier sessions. Prefer ephemeral key agreement in TLS and similar protocols.</p></li>
+        </ul>
+        <p class="crypto-note"><strong>Kerckhoffs’s principle:</strong> assume the attacker knows the algorithm, the protocol and the software. Security sits in the key and in how you generate, store, rotate and destroy it. Homegrown ciphers and “secret” modes fail this test.</p>
+        <p>In design reviews, broken ciphers are rare. Failed key management and leaky trust boundaries are common: keys in source control, one key shared across environments, TLS terminated at a CDN with plaintext behind it, or backups that still hold the wrapping key.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="plaintext" aria-labelledby="plaintext-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="plaintext-title">Trust boundaries and where plaintext lives</h2>
+        <p>Draw the path of the data and mark every place it is decrypted. That map is more useful than a list of algorithms.</p>
+        <ul class="crypto-plain">
+          <li><strong>TLS termination.</strong> A CDN, WAF or ingress controller often decrypts traffic, then re-encrypts or forwards plaintext to the application. Record who operates that hop, which certificates it holds, and whether internal hops stay encrypted.</li>
+          <li><strong>Inspection versus end-to-end encryption.</strong> Government and enterprise networks often need to inspect content at a boundary, while citizens and partners expect end-to-end protection. Design an explicit inspection point, with a named owner and a re-encryption hop, rather than ad-hoc TLS interception on random boxes. Renegotiate session keys when a time or volume limit is reached.</li>
+          <li><strong>Application memory.</strong> Once the process decrypts a record, plaintext sits in RAM, swap, crash dumps and sometimes in language runtimes that keep strings around. Limit who can attach a debugger or take a memory dump in production.</li>
+          <li><strong>Logs and traces.</strong> Request bodies, tokens, connection strings and decrypted fields leak into application logs, API gateways and support tools. Redact before write, and treat log stores as sensitive.</li>
+          <li><strong>Caches.</strong> Redis, CDN caches and browser storage can hold plaintext or session material after the original request has gone.</li>
+          <li><strong>Data at rest.</strong> Protect integrity as well as confidentiality: a store that can be silently altered is not safe just because it is unreadable. Use layered encryption in proportion to risk, for example full-disk or media encryption plus database or field encryption where the threat model needs both.</li>
+          <li><strong>Backups and replicas.</strong> Encrypted disks do not help if the backup job writes plaintext, or if the same key wraps production and the backup vault.</li>
+          <li><strong>Support tooling.</strong> Admin consoles, data-fix scripts and supplier support sessions often need plaintext. Give them a controlled path, not a standing decrypt role.</li>
+        </ul>
+        <p>Ask, for each hop: who can see plaintext, which identity is used, and whether that hop is in the threat model. If you cannot answer, the design is not ready for beta.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="lifecycle" aria-labelledby="lifecycle-title">
+      <div class="wrap crypto-wrap">
+        <h2 id="lifecycle-title">Lifecycle map for cryptography</h2>
+        <p class="section-intro">Cryptographic decisions belong in the same service phases as the rest of the architecture. Capture them as evidence, not as a late configuration task.</p>
+        <div class="crypto-phases">
+          <article class="crypto-phase" id="phase-discovery">
+            <h3>Discovery</h3>
+            <p>Find out what must stay confidential, for how long, and who already holds keys.</p>
+            <ul>
+              <li>Record data classes and retention in the <a href="/architect/templates/data-and-sensitivity-summary/">data and sensitivity summary</a>.</li>
+              <li>Note existing platforms: cloud KMS, certificate services, identity providers and supplier-held keys.</li>
+              <li>Flag long-lived secrets and any data that must remain confidential for 10 years or more, because that drives post-quantum planning.</li>
+              <li>Start cryptographic risks on the <a href="/architect/templates/risk-register/">risk register</a>.</li>
+            </ul>
+          </article>
+          <article class="crypto-phase" id="phase-alpha">
+            <h3>Alpha</h3>
+            <p>Choose an approach and write it down before the team builds around a default.</p>
+            <ul>
+              <li>Compare options in a <a href="/architect/templates/decision-record/">decision record</a>: where TLS terminates, which KMS tier, and which primitives are in or out.</li>
+              <li>Ask suppliers the questions in <a href="#suppliers">this guide</a> and capture answers in <a href="/architect/templates/supplier-assurance/">supplier assurance</a>.</li>
+              <li>Sketch key custody using the <a href="/architect/patterns/secrets-and-key-management/">secrets and key management</a> pattern.</li>
+              <li>Decide whether envelope encryption, customer-managed keys or a dedicated HSM is justified.</li>
+            </ul>
+          </article>
+          <article class="crypto-phase" id="phase-beta">
+            <h3>Beta</h3>
+            <p>Prove the design in the build, not only on a slide.</p>
+            <ul>
+              <li>Put algorithms, key IDs, rotation and TLS termination points in the <a href="/architect/templates/security-design/">security design</a>.</li>
+              <li>Show that production keys are generated in a KMS or HSM, reached by workload identity, and absent from code and pipelines.</li>
+              <li>Include certificate automation, secret scanning and a decrypt-path test in beta evidence.</li>
+              <li>Record residual cryptographic risk for sign-off before go-live.</li>
+            </ul>
+          </article>
+          <article class="crypto-phase" id="phase-live">
+            <h3>Live</h3>
+            <p>Keep keys, certificates and algorithms current while the service runs.</p>
+            <ul>
+              <li>Put rotation, expiry alerts, access reviews and compromise steps in the <a href="/architect/templates/live-security-plan/">live security plan</a>.</li>
+              <li>Send KMS, HSM and certificate events to the SIEM, and name who acts on them.</li>
+              <li>Revisit the cryptographic bill of materials when a library, cipher suite or supplier changes.</li>
+              <li>Practise the emergency rotation runbook, including dual-running old and new keys.</li>
+            </ul>
+          </article>
+          <article class="crypto-phase" id="phase-retire">
+            <h3>Retire</h3>
+            <p>Close the service without leaving keys or recoverable copies behind.</p>
+            <ul>
+              <li>Follow the <a href="/architect/templates/decommission-and-disposal-plan/">decommission and disposal plan</a>.</li>
+              <li>Revoke certificates, disable keys, and destroy wrapping keys when crypto-shredding is the erasure method.</li>
+              <li>Confirm suppliers have deleted their copies of keys and plaintext extracts.</li>
+              <li>Keep only the audit evidence you are required to retain, under the same classification as the live service.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="primitives" aria-labelledby="primitives-title">
+      <div class="wrap crypto-wrap">
+        <h2 id="primitives-title">Approved primitives</h2>
+        <p class="section-intro">Prefer these building blocks. Status tags are for architects choosing defaults on a new UK public service, not a substitute for your organisation’s cryptographic policy.</p>
+        <ul class="crypto-plain">
+          <li><strong>Encrypt-then-MAC.</strong> When you combine encryption and a MAC, compute the MAC after encryption. Prefer an AEAD mode so this is built in.</li>
+          <li><strong>No inline compression.</strong> Keep compression as a separate step. Compression that runs alongside encryption, including TLS compression, enables CRIME and BREACH class attacks.</li>
+          <li><strong>PKCS#1 v2.2 minimum.</strong> Asymmetric padding must be PKCS#1 v2.2 or later, with no fallback to v1.5.</li>
+          <li><strong>ECC and DH parameters.</strong> Use elliptic curves from FIPS 186. Where Diffie-Hellman is used, stick to DH groups 19, 20 and 21.</li>
+        </ul>
+        <div class="crypto-filters" data-crypto-filters role="group" aria-label="Filter primitives by family">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="symmetric" aria-pressed="false">Symmetric</button>
+          <button type="button" data-filter="asymmetric" aria-pressed="false">Asymmetric</button>
+          <button type="button" data-filter="hash" aria-pressed="false">Hashing &amp; KDF</button>
+          <button type="button" data-filter="pqc" aria-pressed="false">Post-Quantum</button>
+        </div>
+        <p id="crypto-filter-status" class="crypto-note" aria-live="polite">All primitives shown</p>
+        <ul class="crypto-prims">
+          <li class="crypto-prim" data-crypto-family="symmetric">
+            <div class="crypto-prim-head"><h3>AES-256-GCM</h3><span class="crypto-status crypto-status--default">Default</span></div>
+            <p>Authenticated encryption for data at rest and for application-level payloads. Use a unique 96-bit nonce per key. Never reuse a nonce with the same key.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="symmetric">
+            <div class="crypto-prim-head"><h3>ChaCha20-Poly1305</h3><span class="crypto-status crypto-status--recommended">Recommended</span></div>
+            <p>AEAD alternative when AES hardware is weak or unavailable, including many TLS stacks. Same nonce rule: unique per key.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="symmetric">
+            <div class="crypto-prim-head"><h3>AES-256-GCM-SIV</h3><span class="crypto-status crypto-status--recommended">Recommended</span></div>
+            <p>Use when you cannot guarantee unique nonces, for example some offline or retry-heavy writers. Prefer ordinary GCM when nonces are well managed.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="asymmetric">
+            <div class="crypto-prim-head"><h3>X25519</h3><span class="crypto-status crypto-status--default">Default</span></div>
+            <p>Key agreement for new designs. Pair with a KDF such as HKDF. Plan a hybrid with ML-KEM where harvest-now, decrypt-later matters.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="asymmetric">
+            <div class="crypto-prim-head"><h3>Ed25519</h3><span class="crypto-status crypto-status--default">Default</span></div>
+            <p>Signatures for new APIs, artefacts and internal tokens when the ecosystem supports it. Keep private keys in a KMS or HSM.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="asymmetric">
+            <div class="crypto-prim-head"><h3>ECDSA P-256 / P-384</h3><span class="crypto-status crypto-status--recommended">Recommended</span></div>
+            <p>Use when a platform, certificate authority or partner still requires NIST curves. Prefer P-384 for longer-lived roots.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="asymmetric">
+            <div class="crypto-prim-head"><h3>RSA-3072 OAEP / PSS</h3><span class="crypto-status crypto-status--legacy">Legacy</span></div>
+            <p>Accept only for compatibility. Use OAEP for encryption and PSS for signatures, with keys of at least 3072 bits. Do not start new designs on RSA if you can avoid it.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="hash">
+            <div class="crypto-prim-head"><h3>SHA-256 / SHA-384 / SHA-3</h3><span class="crypto-status crypto-status--default">Default</span></div>
+            <p>General hashing, HMAC and signatures. SHA-256 is enough for most service work. Do not use a bare hash to store passwords.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="hash">
+            <div class="crypto-prim-head"><h3>HMAC-SHA256</h3><span class="crypto-status crypto-status--default">Default</span></div>
+            <p>Message authentication for webhooks and internal APIs. Compare tags in constant time. Rotate the MAC key independently of TLS certificates.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="hash">
+            <div class="crypto-prim-head"><h3>HKDF</h3><span class="crypto-status crypto-status--default">Default</span></div>
+            <p>Derive distinct keys from a shared secret. Bind context with the info field so one secret cannot be reused for unrelated purposes.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="hash">
+            <div class="crypto-prim-head"><h3>Argon2id</h3><span class="crypto-status crypto-status--default">Default</span></div>
+            <p>Password hashing. Use a unique salt, memory-hard parameters sized for your login path, and a pepper held outside the password database where policy requires it.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="pqc">
+            <div class="crypto-prim-head"><h3>ML-KEM (FIPS 203)</h3><span class="crypto-status crypto-status--plan">Plan migration</span></div>
+            <p>Post-quantum key encapsulation. Prefer hybrid use with X25519, such as X25519MLKEM768, until stacks and suppliers are ready for PQC-only.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="pqc">
+            <div class="crypto-prim-head"><h3>ML-DSA (FIPS 204)</h3><span class="crypto-status crypto-status--plan">Plan migration</span></div>
+            <p>Post-quantum signatures for certificates, code signing and long-lived attestations. Inventory where classical signatures sit today.</p>
+          </li>
+          <li class="crypto-prim" data-crypto-family="pqc">
+            <div class="crypto-prim-head"><h3>SLH-DSA (FIPS 205)</h3><span class="crypto-status crypto-status--plan">Plan migration</span></div>
+            <p>Hash-based signatures with conservative assumptions. Useful for roots and high-assurance signing where larger signatures are acceptable.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="reject" aria-labelledby="reject-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="reject-title">Do not use</h2>
+        <p>If a design still depends on any of these, treat it as a finding. Record a migration, not a waiver by silence.</p>
+        <ul class="crypto-reject">
+          <li><strong>MD5.</strong> Broken for collision resistance. Not acceptable for signatures, certificates or integrity of security-sensitive data.</li>
+          <li><strong>SHA-1.</strong> Broken for signatures. Remove it from TLS, code signing and certificate chains.</li>
+          <li><strong>DES, 3DES and RC4.</strong> Obsolete ciphers. 3DES is too small and too slow; RC4 is biased and banned in modern TLS.</li>
+          <li><strong>AES-ECB.</strong> Leaks patterns in the plaintext. Never use ECB for structured records or files.</li>
+          <li><strong>Unauthenticated AES-CBC.</strong> Confidentiality without integrity invites padding and bit-flipping attacks. Use an AEAD mode.</li>
+          <li><strong>RSA PKCS#1 v1.5 encryption.</strong> Fragile padding. Require PKCS#1 v2.2 or later, with no fallback. Use RSA-OAEP if RSA encryption is unavoidable, or move to hybrid KEM designs.</li>
+          <li><strong>TLS 1.0 and TLS 1.1.</strong> Deprecated. Require TLS 1.2 as a floor and TLS 1.3 where both ends support it. Follow <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data" target="_blank" rel="noopener">NCSC guidance on using TLS to protect data<span class="visually-hidden"> (opens in a new tab)</span></a>.</li>
+          <li><strong>Bare SHA-256 for passwords.</strong> Fast hashes are cheap to crack. Use Argon2id, or scrypt / bcrypt only where Argon2id is unavailable.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="matrix" aria-labelledby="matrix-title">
+      <div class="wrap crypto-wrap">
+        <h2 id="matrix-title">Use-case decision matrix</h2>
+        <p class="section-intro">Start from the job, then pick the default, the parameter baseline and the usual failure mode to test in review.</p>
+        <div class="crypto-table-wrap" tabindex="0">
+          <table class="crypto-table">
+            <caption>Default cryptographic choices for common service jobs</caption>
+            <thead>
+              <tr><th scope="col">Job</th><th scope="col">Default choice</th><th scope="col">Parameter baseline</th><th scope="col">Common failure</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Public HTTPS and gRPC</th><td>TLS 1.3, TLS 1.2 only as a floor</td><td>AEAD suites, forward secrecy, managed certificates, HSTS on public sites</td><td>TLS ends at the CDN and the hop to the app is plaintext</td></tr>
+              <tr><th scope="row">Cloud database or blob at rest</th><td>Platform encryption plus envelope encryption for sensitive fields</td><td>AES-256-GCM, unique DEKs, KEK in KMS or HSM, AAD bound to tenant or record</td><td>One data key reused across tenants, or the KEK stored beside the data</td></tr>
+              <tr><th scope="row">Password storage</th><td>Argon2id</td><td>Unique salt, memory-hard cost sized for login latency, optional pepper in KMS</td><td>Bare SHA-256, shared salt, or reversible “encryption” of passwords</td></tr>
+              <tr><th scope="row">API or JWT signing</th><td>Ed25519 or ECDSA P-256</td><td>Asymmetric keys in KMS, short-lived tokens, published JWKS with rotation</td><td>Shared HMAC secret in every service, or accepting <code>alg: none</code></td></tr>
+              <tr><th scope="row">Webhook MACs</th><td>HMAC-SHA256</td><td>Per-subscriber secret, timestamp or nonce, constant-time compare</td><td>Verifying a signature with a key taken from the request</td></tr>
+              <tr><th scope="row">Key derivation</th><td>HKDF</td><td>Distinct info / context per purpose, no reuse of the raw shared secret</td><td>Using the TLS or ECDH output directly as an application key</td></tr>
+              <tr><th scope="row">Software or artefact signing</th><td>Ed25519 or ECDSA, moving to ML-DSA</td><td>Keys in HSM, signed provenance, verification in the deploy path</td><td>Signing on a developer laptop, or verifying only in CI and not at deploy</td></tr>
+              <tr><th scope="row">Sensitive data kept 10+ years</th><td>AES-256-GCM now, hybrid PQC for key establishment</td><td>Inventory classical public-key use, CBOM, harvest-now decrypt-later assessment</td><td>Assuming disk encryption today protects archives against a future quantum computer</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="custody" aria-labelledby="custody-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="custody-title">Key custody, envelope encryption and separation of duties</h2>
+        <p>Envelope encryption keeps bulk data keys close to the workload, and keeps the wrapping key in a KMS or HSM that the application cannot export. That split is what makes rotation, audit and crypto-shredding practical.</p>
+
+        <figure class="crypto-diagram" aria-describedby="envelope-desc">
+          <svg viewBox="0 0 920 280" role="img" aria-labelledby="envelope-title envelope-desc">
+            <title id="envelope-title">Envelope encryption flow</title>
+            <desc id="envelope-desc">The application asks a KMS or HSM to wrap or unwrap a data key. The application then encrypts or decrypts locally with that data key and additional authenticated data. Ciphertext and the wrapped data key are stored in the database or blob store. The wrapping key never leaves the KMS or HSM.</desc>
+            <rect x="16" y="70" width="180" height="120" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="106" y="118" text-anchor="middle" fill="#f6f0e4" font-size="16" font-family="Georgia, serif">Application</text>
+            <text x="106" y="142" text-anchor="middle" fill="#d2c8b4" font-size="12">workload identity</text>
+            <text x="106" y="160" text-anchor="middle" fill="#d2c8b4" font-size="12">no exported KEK</text>
+
+            <path d="M204 130 H248" stroke="#f0c987" stroke-width="2"/>
+            <polygon points="248,124 260,130 248,136" fill="#f0c987"/>
+
+            <rect x="268" y="70" width="180" height="120" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="358" y="112" text-anchor="middle" fill="#f6f0e4" font-size="16" font-family="Georgia, serif">KMS / HSM</text>
+            <text x="358" y="136" text-anchor="middle" fill="#d2c8b4" font-size="12">holds the KEK</text>
+            <text x="358" y="154" text-anchor="middle" fill="#d2c8b4" font-size="12">wraps and unwraps DEKs</text>
+
+            <path d="M456 130 H500" stroke="#f0c987" stroke-width="2"/>
+            <polygon points="500,124 512,130 500,136" fill="#f0c987"/>
+
+            <rect x="520" y="70" width="180" height="120" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="610" y="112" text-anchor="middle" fill="#f6f0e4" font-size="16" font-family="Georgia, serif">Local AEAD</text>
+            <text x="610" y="136" text-anchor="middle" fill="#d2c8b4" font-size="12">DEK + AAD</text>
+            <text x="610" y="154" text-anchor="middle" fill="#d2c8b4" font-size="12">AES-256-GCM</text>
+
+            <path d="M708 130 H752" stroke="#f0c987" stroke-width="2"/>
+            <polygon points="752,124 764,130 752,136" fill="#f0c987"/>
+
+            <rect x="772" y="70" width="132" height="120" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="838" y="118" text-anchor="middle" fill="#f6f0e4" font-size="16" font-family="Georgia, serif">Database</text>
+            <text x="838" y="140" text-anchor="middle" fill="#d2c8b4" font-size="12">or blob store</text>
+            <text x="838" y="158" text-anchor="middle" fill="#d2c8b4" font-size="12">ciphertext + wrapped DEK</text>
+
+            <text x="460" y="230" text-anchor="middle" fill="#d2c8b4" font-size="13">AAD binds ciphertext to tenant or record ID, so a copied blob cannot be swapped onto another record.</text>
+            <text x="460" y="252" text-anchor="middle" fill="#d2c8b4" font-size="13">Destroying the KEK or DEK crypto-shreds the data for UK GDPR erasure when copies cannot all be rewritten.</text>
+          </svg>
+          <figcaption><strong>What the diagram shows:</strong> the application authenticates with workload identity and asks the KMS or HSM to wrap or unwrap a data encryption key. Bulk encryption happens locally with that DEK and with additional authenticated data. The store holds ciphertext and the wrapped DEK. The key-encryption key stays in the KMS or HSM.</figcaption>
+        </figure>
+
+        <h3>Why AAD matters</h3>
+        <p>Additional authenticated data is not encrypted, but it is covered by the authentication tag. Put the tenant ID, record ID or object path in AAD. If an attacker copies ciphertext from one row onto another, decryption fails instead of silently returning the wrong person’s data. That is the confused-deputy case envelope encryption is meant to stop.</p>
+        <p>Crypto-shredding supports UK GDPR erasure when backups, replicas or supplier copies cannot all be rewritten: destroy the DEK, or the KEK that wraps it, and the remaining ciphertext is unreadable. Record that method in the disposal plan, and confirm the key destruction is irreversible.</p>
+
+        <h3>Module assurance and supportability</h3>
+        <p>UK government procurement commonly asks for independently assured modules: FIPS 140 Level 3 or higher for HSMs, TPM 2.0 or higher, FIPS 140 Level 2 or higher for software packages, and FIPS 140 Level 1 or higher for software libraries. Older contracts may still cite NCSC Commercial Product Assurance. Operate the product as its validation manual requires, keep it under active vendor support or inside its validation period, and monitor cryptographic systems for unusual patterns.</p>
+
+        <h3>Choosing a custody tier</h3>
+        <div class="crypto-table-wrap" tabindex="0">
+          <table class="crypto-table">
+            <caption>Custody options for wrapping keys and secrets</caption>
+            <thead>
+              <tr><th scope="col">Tier</th><th scope="col">Blast radius</th><th scope="col">Separation of duties</th><th scope="col">Availability risk</th><th scope="col">When it is justified</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Cloud KMS (managed)</th><td>Keys stay in the cloud control plane; a stolen workload identity can use, not usually export, a key</td><td>Split key admins from data users with IAM; cloud operator still runs the service</td><td>Depends on the cloud KMS region and quotas</td><td>Default for most OFFICIAL services on a major cloud</td></tr>
+              <tr><th scope="row">Dedicated cloud HSM / FIPS 140-3 Level 3</th><td>Smaller: keys generated and used inside the HSM partition</td><td>Stronger split between HSM officers and application identities</td><td>You own cluster sizing, patching windows and failover design</td><td>OFFICIAL-SENSITIVE, regulated workloads, or policy that requires a dedicated module</td></tr>
+              <tr><th scope="row">BYOK / HYOK</th><td>You can revoke or hold the wrapping key outside the data platform</td><td>Your key custodians stay separate from the SaaS operator</td><td>If your HSM or hold-your-own-key path is down, the data plane may be unusable</td><td>When a supplier must not be able to decrypt, or when exit and crypto-shredding need your key</td></tr>
+              <tr><th scope="row">Secrets manager</th><td>A leaked secret is immediately usable; rotation limits the window</td><td>Secret owners, readers and rotators should be different roles</td><td>Applications fail closed if the manager is unreachable and caches expire</td><td>API keys, webhook secrets and certificates; not a substitute for a KMS wrapping key</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Key lifecycle</h3>
+        <ol class="crypto-life">
+          <li><strong>Generate</strong> keys with a CSPRNG inside the KMS or HSM. Do not generate production wrapping keys on a laptop or in application code.</li>
+          <li><strong>Store and identify</strong> keys by ID. Workloads fetch or use them through workload identity, not through a shared password in configuration.</li>
+          <li><strong>Authorise</strong> least privilege: encrypt, decrypt, sign or wrap as separate permissions. Key custodians are not the same people as data users.</li>
+          <li><strong>Rotate</strong> with zero downtime: introduce the new key, dual-read or dual-verify, then retire the old key after the overlap window.</li>
+          <li><strong>Audit</strong> every administrative and cryptographic use to the SIEM. Alert on export attempts, unusual decrypt volume and policy changes.</li>
+          <li><strong>Respond</strong> to compromise with a written runbook: revoke, rotate, re-encrypt where needed, notify the risk owner, and check supplier copies.</li>
+        </ol>
+        <p>The <a href="/architect/patterns/secrets-and-key-management/">secrets and key management</a> pattern covers vaults, workload identity and rotation in more operational detail. The <a href="https://kms.govassured.com">Key Management Lifecycle</a> tool helps plan those steps against NCSC guidance.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="pki" aria-labelledby="pki-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="pki-title">PKI, certificates and tokens</h2>
+        <p>Certificates fail in operations more often than in mathematics: expiry, forgotten intermediates, and private keys copied into too many places.</p>
+        <ul>
+          <li><strong>Short-lived certificates and ACME.</strong> Automate issue and renewal. A 90-day public certificate with ACME is easier to run safely than a two-year certificate renewed by calendar reminder.</li>
+          <li><strong>Workload identity.</strong> Prefer mTLS or SPIFFE-style identities for service-to-service calls, so a stolen bearer token is not enough on its own.</li>
+          <li><strong>Revocation.</strong> CRLs are often stale or unused. Prefer short lifetimes plus OCSP stapling, and know what your clients actually check.</li>
+          <li><strong>DNS CAA and Certificate Transparency.</strong> Publish CAA records so only chosen authorities can issue for your names. Watch CT logs for unexpected certificates.</li>
+          <li><strong>JWT and OIDC pitfalls.</strong> Pin the expected algorithm. Reject <code>alg: none</code> and algorithm confusion between HMAC and RSA. Rotate JWKS with an overlap window, and cache keys with a bounded lifetime.</li>
+          <li><strong>In-house authorities.</strong> Keep the root CA offline or otherwise isolated, and protect subordinate CAs with HSMs. Publish a Certification Practice Statement. Synchronise certificate systems to an authenticated time source so validity periods mean what they say.</li>
+        </ul>
+        <p>If you run an in-house authority, follow <a href="https://www.ncsc.gov.uk/collection/in-house-public-key-infrastructure" target="_blank" rel="noopener">NCSC guidance on designing and building a public key infrastructure<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="suppliers" aria-labelledby="suppliers-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="suppliers-title">Questions to ask suppliers</h2>
+        <p>Use these in alpha and again at annual review. Put the answers in the <a href="/architect/templates/supplier-assurance/">supplier assurance questionnaire</a>.</p>
+        <ol>
+          <li>Where is data encrypted in transit, and where does TLS terminate inside your service?</li>
+          <li>How is data encrypted at rest, including backups, replicas and support extracts?</li>
+          <li>Do you support customer-managed keys or BYOK / HYOK, and can we revoke those keys without your staff decrypting our data?</li>
+          <li>What is your key-compromise notification SLA, and who is allowed to use our keys?</li>
+          <li>Which sub-processors can access keys or plaintext, and in which countries?</li>
+          <li>What is your post-quantum roadmap, including hybrid TLS and signature migration dates?</li>
+        </ol>
+        <p>Push contract clauses for key ownership, a breach or key-compromise notification SLA, audit rights, and adherence to the organisation’s cryptographic standards. Those four points are what let you operate the keys after go-live.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="pqc" aria-labelledby="pqc-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="pqc-title">Post-quantum cryptography and crypto-agility</h2>
+        <p>A future cryptographically relevant quantum computer breaks widely used public-key algorithms. Symmetric algorithms and hashes need larger parameters, not a wholesale replacement. The urgent architectural risk is harvest now, decrypt later: an attacker stores today’s ciphertext and waits.</p>
+        <p>Crypto-agility means you can change algorithms, key sizes and libraries without rewriting the service. Keep a cryptographic bill of materials: protocols, libraries, certificates, key stores and supplier dependencies.</p>
+
+        <div class="crypto-pqc-toggle" data-crypto-pqc role="group" aria-label="Choose a post-quantum view">
+          <button type="button" data-pqc="nist" aria-pressed="true">NIST standards</button>
+          <button type="button" data-pqc="ncsc" aria-pressed="false">UK NCSC migration roadmap</button>
+        </div>
+
+        <div class="crypto-pqc-panel" data-pqc-panel="nist">
+          <h3>NIST standards</h3>
+          <ul>
+            <li><strong>FIPS 203, ML-KEM.</strong> Module-lattice key encapsulation, the replacement path for classical key establishment.</li>
+            <li><strong>FIPS 204, ML-DSA.</strong> Module-lattice signatures for general signing and certificates.</li>
+            <li><strong>FIPS 205, SLH-DSA.</strong> Stateless hash-based signatures, larger but with conservative assumptions.</li>
+          </ul>
+          <p>Read the standards on <a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener">NIST FIPS 203<span class="visually-hidden"> (opens in a new tab)</span></a>, <a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">NIST FIPS 204<span class="visually-hidden"> (opens in a new tab)</span></a> and <a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener">NIST FIPS 205<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+        </div>
+
+        <div class="crypto-pqc-panel" data-pqc-panel="ncsc">
+          <h3>UK NCSC migration roadmap</h3>
+          <ul>
+            <li><strong>By 2028:</strong> define migration goals, complete discovery of cryptography across the estate, and build an initial plan. A cryptographic bill of materials is the practical output of that discovery.</li>
+            <li><strong>By 2031:</strong> complete the earliest, highest-priority migration activities and refine the roadmap.</li>
+            <li><strong>By 2035:</strong> complete migration to PQC for systems, services and products, with only a small set of rarely used technologies expected to take longer.</li>
+          </ul>
+          <p>See <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" target="_blank" rel="noopener">NCSC timelines for migration to post-quantum cryptography<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+        </div>
+
+        <h3>What to do on a current design</h3>
+        <ul>
+          <li>Treat long-lived confidential data as already exposed to harvest-now, decrypt-later collection.</li>
+          <li>Prefer hybrid key establishment such as <strong>X25519MLKEM768</strong> where clients and servers support it, so a break in either half is not enough on its own.</li>
+          <li>Ask suppliers for their PQC dates, not only their current TLS version.</li>
+          <li>Use the community <a href="https://pqc.govassured.com/">PQC migration guide</a> for discovery, lifecycle stages and toolkit material.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="review" aria-labelledby="review-title">
+      <div class="wrap crypto-wrap">
+        <h2 id="review-title">HLD and LLD design review challenge kit</h2>
+        <p class="section-intro">Use this in high-level and low-level design reviews. Strong signals mean the team can operate the cryptography. Red flags mean the design still depends on hope.</p>
+        <div class="crypto-split">
+          <section class="crypto-split--good" aria-labelledby="signals-title">
+            <h3 id="signals-title">Strong design signals</h3>
+            <ul>
+              <li>TLS termination points and internal re-encryption are drawn on the data-flow diagram.</li>
+              <li>Approved AEAD, signature and password-hashing choices are named, with parameters.</li>
+              <li>Wrapping keys live in a KMS or HSM and are reached by workload identity.</li>
+              <li>AAD or equivalent context binds ciphertext to tenant and record.</li>
+              <li>Rotation, dual-running and emergency compromise steps are written down.</li>
+              <li>A cryptographic bill of materials exists, including supplier algorithms.</li>
+              <li>Long-lived data has a harvest-now, decrypt-later assessment and a PQC path.</li>
+            </ul>
+          </section>
+          <section class="crypto-split--bad" aria-labelledby="flags-title">
+            <h3 id="flags-title">Design review red flags</h3>
+            <ul>
+              <li>“Encrypted at rest” with no statement of who holds the keys.</li>
+              <li>TLS 1.0/1.1, SHA-1, 3DES, AES-ECB or unauthenticated CBC still in the design.</li>
+              <li>Passwords stored with a fast hash, or encrypted so they can be recovered.</li>
+              <li>One key shared across environments, tenants or purposes.</li>
+              <li>Private keys or webhook secrets in source control or pipeline logs.</li>
+              <li>JWT verification that trusts the algorithm named in the token.</li>
+              <li>No owner for certificate expiry, key rotation or PQC discovery.</li>
+            </ul>
+          </section>
+        </div>
+        <h3>Ten challenge questions</h3>
+        <ol class="crypto-challenge">
+          <li>Where does TLS terminate, and who can see plaintext after that hop?</li>
+          <li>Which algorithms and modes are used, and are any of them on the do-not-use list?</li>
+          <li>Where are keys generated, and can the application export a wrapping key?</li>
+          <li>Can the same people who use production data also administer the keys?</li>
+          <li>How do you rotate a key or certificate without downtime?</li>
+          <li>What do you do in the first hour after a key is suspected compromised?</li>
+          <li>How are passwords stored, and what stops an offline cracking attack?</li>
+          <li>How are certificates issued, renewed, revoked and watched in Certificate Transparency?</li>
+          <li>Which data must stay confidential for 10 years or more, and what is the PQC plan for it?</li>
+          <li>How would you crypto-shred a tenant’s data, including backups, for UK GDPR erasure?</li>
+        </ol>
+        <p class="crypto-note">Record answers that change the design in a <a href="/architect/templates/decision-record/">decision record</a>, and carry leftover risk on the <a href="/architect/templates/risk-register/">risk register</a>.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="references" aria-labelledby="references-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="references-title">Further reading</h2>
+        <p>This guide is general UK public-sector and enterprise practice. DWP’s published GOV.UK standards are a real-world example of how one department writes those expectations down.</p>
+        <ul class="arch-refs">
+          <li><a href="https://www.gov.uk/government/publications/dwp-procurement-security-policies-and-standards/cryptographic-key-management-policy" target="_blank" rel="noopener">DWP Cryptographic Key Management Policy<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://assets.publishing.service.gov.uk/media/686fb94b2cfe301b5fb67a16/ss-007-security-standard-use-cryptography-v2-1.pdf" target="_blank" rel="noopener">DWP Security Standard SS-007: Use of Cryptography<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" target="_blank" rel="noopener">NCSC timelines for migration to post-quantum cryptography<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener">NIST Post-Quantum Cryptography<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://pqc.govassured.com/">GOV Assured PQC migration guide</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p><strong>GOV Assured</strong> — an open source community for cyber security, resilience and assurance.</p>
+        <p class="footer-note">Not a government website. Not affiliated with or endorsed by NCSC or any UK government department.</p>
+      </div>
+      <div class="social">
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+        <a class="icon-link" href="https://github.com/nusairi/govassure" target="_blank" rel="noopener" aria-label="GOV Assured on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.42 7.86 10.95.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.39.97.11-.75.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.42.36.79 1.08.79 2.18 0 1.58-.01 2.85-.01 3.24 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12.02C23.5 5.73 18.27.5 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <script src="/architect-cryptography.js" defer></script>
+</body>
+</html>
