@@ -59,6 +59,7 @@ async function common(p, tag, errs) {
     let r = await p.goto(B + '/architect/', {waitUntil: 'networkidle'});
     ok(r.status() === 200, `${size} hub: 200`);
     ok(await p.$('a[href="/architect/cryptography/"]') !== null, `${size} hub: cryptography link present`);
+    ok(await p.$('a[href="/architect/cryptography/aws-analytics-example/"]') !== null, `${size} hub: worked example link`);
     await p.locator('#cryptography').screenshot({path: `${SHOTS}/${size}-hub-cryptography.png`});
     await common(p, `${size} hub`, errs);
 
@@ -77,6 +78,7 @@ async function common(p, tag, errs) {
     ok(await p.$('figure.crypto-diagram svg') !== null, `${size} guide: envelope diagram present`);
     ok(await p.$('a[href="https://pqc.govassured.com/"]') !== null, `${size} guide: PQC tool link`);
     ok(await p.$('a[href="/architect/patterns/secrets-and-key-management/"]') !== null, `${size} guide: secrets pattern link`);
+    ok(await p.$('a[href="/architect/cryptography/aws-analytics-example/"]') !== null, `${size} guide: worked example link`);
 
     const allCount = await p.$$eval('[data-crypto-family]', x => x.length);
     ok(allCount >= 14, `${size} guide: primitive cards (${allCount})`);
@@ -112,6 +114,50 @@ async function common(p, tag, errs) {
       await actx.close();
       ok(ax.length === 0, `${size} guide: axe ${ax.length ? JSON.stringify(ax) : '0 violations'}`);
     }
+
+    errs.length = 0;
+    r = await p.goto(B + '/architect/cryptography/aws-analytics-example/', {waitUntil: 'networkidle'});
+    ok(r.status() === 200, `${size} example: 200`);
+    if (!LOCAL) {
+      ok((r.headers()['content-security-policy'] || '').includes("script-src 'self'"), `${size} example: CSP header present`);
+      const slashless = await ctx.request.get(B + '/architect/cryptography/aws-analytics-example');
+      ok(slashless.status() === 200, `${size} example: slashless URL 200`);
+    }
+    ok((await p.textContent('h1')).includes('Worked example: AWS Data Analytics'), `${size} example: title`);
+    ok((await p.textContent('.eyebrow')).includes('Example architecture'), `${size} example: labelled as example architecture`);
+    const exampleCrumbs = await p.$$eval('.arch-crumbs li', x => x.map(e => [e.textContent.trim(), e.querySelector('a') ? e.querySelector('a').getAttribute('href') : null]));
+    ok(JSON.stringify(exampleCrumbs) === JSON.stringify([['Home', '/'], ['Security Architect Corner', '/architect/'], ['Cryptography', '/architect/cryptography/'], ['AWS Analytics & ML worked example', null]]), `${size} example: breadcrumb`);
+    ok(await p.$('figure.crypto-diagram svg') !== null, `${size} example: architecture diagram present`);
+    const mapCount = await p.$$eval('[data-aws-layer]', x => x.length);
+    ok(mapCount >= 10, `${size} example: service map cards (${mapCount})`);
+    await p.click('[data-aws-filter="s3"]');
+    const s3 = await p.$$eval('[data-aws-layer]', xs => xs.filter(x => !x.hidden).map(x => x.getAttribute('data-aws-layer')));
+    ok(s3.length > 0 && s3.every(f => f === 's3'), `${size} example: S3 filter (${s3.length})`);
+    await p.click('[data-aws-filter="sagemaker"]');
+    const smk = await p.$$eval('[data-aws-layer]', xs => xs.filter(x => !x.hidden).map(x => x.getAttribute('data-aws-layer')));
+    ok(smk.length > 0 && smk.every(f => f === 'sagemaker'), `${size} example: SageMaker filter (${smk.length})`);
+    await p.click('[data-aws-filter="all"]');
+    ok(await p.$$eval('[data-aws-layer]', xs => xs.every(x => !x.hidden)), `${size} example: all filter restores cards`);
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await p.click('button[data-copy="kms-policy"]');
+    await p.waitForFunction(() => document.querySelector('button[data-copy="kms-policy"]').textContent === 'Copied');
+    ok(await p.$eval('button[data-copy="kms-policy"]', el => el.textContent === 'Copied'), `${size} example: KMS policy copy button`);
+    const copied = await p.evaluate(() => navigator.clipboard.readText());
+    ok(copied.includes('KeyAdminsCannotDecrypt') && copied.includes('kms:ViaService'), `${size} example: clipboard holds KMS policy`);
+    await p.click('button[data-copy="s3-policy"]');
+    await p.waitForFunction(() => document.querySelector('button[data-copy="s3-policy"]').textContent === 'Copied');
+    ok((await p.evaluate(() => navigator.clipboard.readText())).includes('aws:SecureTransport'), `${size} example: S3 policy copy button`);
+    await common(p, `${size} example`, errs);
+    await p.screenshot({path: `${SHOTS}/${size}-aws-example.png`, fullPage: true});
+    if (axe.enabled()) {
+      const actx = await b.newContext({viewport: vp, bypassCSP: true});
+      const ap = await actx.newPage();
+      await ap.goto(B + '/architect/cryptography/aws-analytics-example/', {waitUntil: 'networkidle'});
+      const ax = await axe.scan(ap);
+      await actx.close();
+      ok(ax.length === 0, `${size} example: axe ${ax.length ? JSON.stringify(ax) : '0 violations'}`);
+    }
+
     await ctx.close();
   }
 

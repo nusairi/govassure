@@ -29,7 +29,7 @@ pages = ["architect/templates", "architect/patterns", "architect/document-trail"
 pages += [f"architect/beginners/{d.name}" for d in sorted((ROOT / "architect" / "beginners").iterdir()) if d.is_dir()]
 pages += [f"architect/templates/{t[1]}" for t in TEMPLATES]
 pages += [f"architect/patterns/{d.name}" for d in sorted((ROOT / "architect" / "patterns").iterdir()) if d.is_dir()]
-pages += ["architect/cryptography"]
+pages += ["architect/cryptography", "architect/cryptography/aws-analytics-example"]
 for p in pages:
     if not (ROOT / p / "index.html").is_file():
         problems.append(f"missing page {p}/index.html")
@@ -62,6 +62,10 @@ if 'href="/architect/cryptography/"' not in arch:
 secrets = (ROOT / "architect" / "patterns" / "secrets-and-key-management" / "index.html").read_text(encoding="utf-8")
 if 'href="/architect/cryptography/"' not in secrets:
     problems.append("secrets-and-key-management does not link the cryptography guide")
+
+crypto = (ROOT / "architect" / "cryptography" / "index.html").read_text(encoding="utf-8")
+if 'href="/architect/cryptography/aws-analytics-example/"' not in crypto:
+    problems.append("cryptography guide does not link the AWS analytics worked example")
 
 slugs = {t[1] for t in TEMPLATES}
 for name, href, kind, _cells in DOCS:

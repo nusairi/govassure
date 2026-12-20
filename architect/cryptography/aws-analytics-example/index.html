@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worked example: AWS Data Analytics &amp; ML with Personal Data — Cryptography &amp; Privacy Architecture — GOV Assured</title>
+  <meta name="description" content="Example architecture for a UK public-sector claims and fraud analytics platform in eu-west-2: trust boundaries, pseudonymisation, KMS key separation, Lake Formation and UK GDPR controls.">
+  <link rel="canonical" href="https://www.govassured.com/architect/cryptography/aws-analytics-example/">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta name="author" content="GOV Assured">
+  <meta name="theme-color" content="#021c17">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GOV Assured">
+  <meta property="og:title" content="Worked example: AWS Data Analytics &amp; ML with Personal Data — Cryptography &amp; Privacy Architecture — GOV Assured">
+  <meta property="og:description" content="Example architecture for a UK public-sector claims and fraud analytics platform in eu-west-2: trust boundaries, pseudonymisation, KMS key separation, Lake Formation and UK GDPR controls.">
+  <meta property="og:url" content="https://www.govassured.com/architect/cryptography/aws-analytics-example/">
+  <meta property="og:image" content="https://www.govassured.com/public/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GOV Assured. A gold crown above a gold serif wordmark on a dark green field.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Worked example: AWS Data Analytics &amp; ML with Personal Data — Cryptography &amp; Privacy Architecture — GOV Assured">
+  <meta name="twitter:description" content="Example architecture for a UK public-sector claims and fraud analytics platform in eu-west-2: trust boundaries, pseudonymisation, KMS key separation, Lake Formation and UK GDPR controls.">
+  <meta name="twitter:image" content="https://www.govassured.com/public/og.jpg">
+  <link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
+  <link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
+  <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
+  <link rel="stylesheet" href="/architect.css?v=80322216e4">
+  <link rel="stylesheet" href="/architect-cryptography.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <a class="brand" href="https://www.govassured.com/">
+        <img class="brand-mark" src="/public/wordmark.png" width="782" height="694" alt="GOV Assured home">
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/#threats">Live threats</a>
+        <a href="/#tools">Featured tools</a>
+        <a href="/apps" class="nav-apps">All apps</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <nav class="arch-crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/architect/">Security Architect Corner</a></li>
+          <li><a href="/architect/cryptography/">Cryptography</a></li>
+          <li aria-current="page">AWS Analytics &amp; ML worked example</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="band arch-hero" aria-labelledby="aws-title">
+      <div class="wrap">
+        <p class="eyebrow">Example architecture</p>
+        <h1 id="aws-title">Worked example: AWS Data Analytics &amp; ML with Personal Data — Cryptography &amp; Privacy Architecture</h1>
+        <p class="lede">A teaching design for a UK public-sector Citizen Claims &amp; Fraud Analytics Platform in <code>eu-west-2</code>, handling OFFICIAL-SENSITIVE personal data. It is not a live service and not a substitute for your organisation’s own design authority.</p>
+        <nav class="arch-toc crypto-toc" aria-label="On this page">
+          <h2 class="arch-toc-h">On this page</h2>
+          <ol>
+            <li><a href="#scenario">Example scenario and threat model</a></li>
+            <li><a href="#architecture">Architecture and trust boundaries</a></li>
+            <li><a href="#gdpr">Personal data and UK GDPR calls</a></li>
+            <li><a href="#map">Service-by-service cryptography map</a></li>
+            <li><a href="#kms">KMS key hierarchy</a></li>
+            <li><a href="#guardrails">Copyable reference guardrails</a></li>
+            <li><a href="#operations">Operations, cost and post-quantum readiness</a></li>
+            <li><a href="#signoff">Red flags and sign-off artefacts</a></li>
+          </ol>
+        </nav>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="scenario" aria-labelledby="scenario-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="scenario-title">Example scenario and threat model</h2>
+        <p>Daily claims feeds land in Amazon S3, are cleaned and partitioned with AWS Glue, queried in Amazon Athena, and used to train and serve fraud-scoring models in Amazon SageMaker. The platform runs in <code>eu-west-2</code>, holds OFFICIAL-SENSITIVE personal data, and keeps records for seven years.</p>
+        <p class="crypto-note"><strong>Architect’s job:</strong> AWS handles the raw cipher math. Your job is trust boundaries, personal-data minimisation, key separation, and stopping silent data leakage. Encryption at rest does not stop an authorised role exporting millions of rows, and a shared CMK does not give you separation of duties.</p>
+        <p>The threats that matter here are bulk export by a legitimate role, re-identification after a join, plaintext left in Spark shuffle or query results, a SageMaker notebook with internet egress, and a key that can decrypt every zone.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="architecture" aria-labelledby="architecture-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="architecture-title">End-to-end architecture and trust boundaries</h2>
+        <p>Follow the data, then mark every hop that can see plaintext. Control-plane services sit beside the path, not inside the citizen record.</p>
+        <figure class="crypto-diagram" aria-describedby="aws-arch-desc">
+          <svg viewBox="0 0 920 520" role="img" aria-labelledby="aws-arch-title aws-arch-desc">
+            <title id="aws-arch-title">Claims analytics trust-boundary diagram</title>
+            <desc id="aws-arch-desc">Daily claims enter through Transfer Family or API Gateway, land in an S3 raw zone and identity vault, are cleaned by Glue in a private VPC, written as pseudonymised Parquet or Iceberg to the curated zone, then queried by Athena workgroups and used by VPC-only SageMaker. AWS KMS holds five zone keys. PrivateLink, CloudTrail, Macie and GuardDuty sit on the control plane.</desc>
+            <rect x="20" y="24" width="160" height="78" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="100" y="56" text-anchor="middle" fill="#f6f0e4" font-size="14" font-family="Georgia, serif">Ingestion</text>
+            <text x="100" y="76" text-anchor="middle" fill="#d2c8b4" font-size="11">Transfer Family</text>
+            <text x="100" y="90" text-anchor="middle" fill="#d2c8b4" font-size="11">API Gateway</text>
+            <path d="M180 63 H214" stroke="#f0c987" stroke-width="2"/>
+            <polygon points="214,57 226,63 214,69" fill="#f0c987"/>
+            <rect x="226" y="24" width="170" height="78" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="311" y="56" text-anchor="middle" fill="#f6f0e4" font-size="14" font-family="Georgia, serif">S3 Raw</text>
+            <text x="311" y="76" text-anchor="middle" fill="#d2c8b4" font-size="11">+ Identity Vault</text>
+            <path d="M396 63 H430" stroke="#f0c987" stroke-width="2"/>
+            <polygon points="430,57 442,63 430,69" fill="#f0c987"/>
+            <rect x="442" y="24" width="170" height="78" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="527" y="56" text-anchor="middle" fill="#f6f0e4" font-size="14" font-family="Georgia, serif">AWS Glue ETL</text>
+            <text x="527" y="76" text-anchor="middle" fill="#d2c8b4" font-size="11">Private VPC</text>
+            <path d="M612 63 H646" stroke="#f0c987" stroke-width="2"/>
+            <polygon points="646,57 658,63 646,69" fill="#f0c987"/>
+            <rect x="658" y="24" width="242" height="78" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="779" y="52" text-anchor="middle" fill="#f6f0e4" font-size="14" font-family="Georgia, serif">S3 Curated</text>
+            <text x="779" y="72" text-anchor="middle" fill="#d2c8b4" font-size="11">Pseudonymised Parquet</text>
+            <text x="779" y="88" text-anchor="middle" fill="#d2c8b4" font-size="11">or Iceberg tables</text>
+
+            <path d="M779 102 V138" stroke="#f0c987" stroke-width="2"/>
+            <polygon points="773,138 779,150 785,138" fill="#f0c987"/>
+            <rect x="470" y="150" width="200" height="78" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="570" y="182" text-anchor="middle" fill="#f6f0e4" font-size="14" font-family="Georgia, serif">Amazon Athena</text>
+            <text x="570" y="202" text-anchor="middle" fill="#d2c8b4" font-size="11">Enforced workgroups</text>
+            <rect x="690" y="150" width="210" height="78" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="795" y="178" text-anchor="middle" fill="#f6f0e4" font-size="14" font-family="Georgia, serif">Amazon SageMaker</text>
+            <text x="795" y="198" text-anchor="middle" fill="#d2c8b4" font-size="11">VPC-only Studio,</text>
+            <text x="795" y="212" text-anchor="middle" fill="#d2c8b4" font-size="11">training and endpoints</text>
+
+            <rect x="20" y="270" width="880" height="100" rx="10" fill="#102e26" stroke="#f0c987" stroke-width="2"/>
+            <text x="460" y="300" text-anchor="middle" fill="#f6f0e4" font-size="15" font-family="Georgia, serif">Control plane</text>
+            <text x="460" y="324" text-anchor="middle" fill="#d2c8b4" font-size="12">AWS KMS: five zone CMKs · PrivateLink / VPC endpoints · CloudTrail</text>
+            <text x="460" y="346" text-anchor="middle" fill="#d2c8b4" font-size="12">Amazon Macie on curated and results buckets · GuardDuty on decrypt and GetObject spikes</text>
+
+            <text x="460" y="410" text-anchor="middle" fill="#d2c8b4" font-size="13">Plaintext still exists in Glue Spark RAM and shuffle disk, the Athena engine and results bucket,</text>
+            <text x="460" y="432" text-anchor="middle" fill="#d2c8b4" font-size="13">and SageMaker EFS, EBS and RAM. Bound each of those, or the S3 encryption story is incomplete.</text>
+            <text x="460" y="470" text-anchor="middle" fill="#d2c8b4" font-size="13">Raw identifiers stay in the Identity Vault. Analytics and models see tokens and banded features.</text>
+          </svg>
+          <figcaption><strong>What the diagram shows:</strong> claims are ingested, identifiers are split into an identity vault, Glue writes a pseudonymised curated zone, and Athena plus SageMaker consume that zone over private networking. Five KMS keys, CloudTrail, Macie and GuardDuty watch the control plane.</figcaption>
+        </figure>
+
+        <h3>Where plaintext lives</h3>
+        <ul class="crypto-plain">
+          <li><strong>Glue Spark RAM and shuffle disk.</strong> ETL must see fields to tokenise them. Keep jobs in a private VPC, encrypt shuffle and spill, and give the Glue role only the raw and curated keys it needs.</li>
+          <li><strong>Athena query engine and results bucket.</strong> Query output is a new copy of personal or pseudonymised data. Force an enforced workgroup, encrypt results with the Athena CMK, and expire them after 7 to 14 days.</li>
+          <li><strong>SageMaker EFS, EBS and RAM.</strong> Studio home directories and training volumes hold features and model artefacts. Use VPC-only Studio, customer-managed keys, and no local download path.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="gdpr" aria-labelledby="gdpr-title">
+      <div class="wrap crypto-wrap">
+        <h2 id="gdpr-title">Personal data and UK GDPR: six big calls</h2>
+        <p class="section-intro">These are the decisions a security architect has to land before beta. Each one fails closed only if it is designed, not hoped for.</p>
+        <ol class="crypto-calls">
+          <li><strong>Identity vault and pseudonymisation before analytics or ML.</strong> Strip direct identifiers — name, National Insurance number, date of birth, address — on ingestion. Replace them with keyed deterministic tokens using HMAC-SHA256 and a KMS-held pepper. Curated tables keep banded features such as age band and postcode district, not the raw values.</li>
+          <li><strong>Access control beyond encryption.</strong> SSE-KMS does not stop an authorised role exporting millions of rows. Pair zone CMKs with AWS Lake Formation row, column and cell-level permissions, Athena workgroup result expiry of 7 to 14 days, and scan or egress limits.</li>
+          <li><strong>SageMaker and ML privacy boundaries.</strong> Run Studio as <code>VpcOnly</code>, with no internet egress and no root access. Pull packages from a private vetted mirror such as AWS CodeArtifact. Block local downloads. Classify models at the same sensitivity as the training data, because models can memorise. Keep raw personal data out of CloudWatch inference logs.</li>
+          <li><strong>Retention and the right to erasure.</strong> Use Apache Iceberg, which Glue, Athena and S3 Tables support, for row-level <code>DELETE</code> in S3. Delete or crypto-shred the matching Identity Vault entry so the token cannot be reversed.</li>
+          <li><strong>Re-identification and DPIA governance.</strong> Joins in Athena can silently re-identify people when tokens, postcode district and rare attributes line up. Require a DPIA, a lawful basis, Article 9 safeguards for special category data, and DPO or SIRO sign-off in Discovery and Alpha.</li>
+          <li><strong>Continuous personal-data drift detection.</strong> Run Amazon Macie on curated and Athena-results buckets. Send SIEM and GuardDuty alerts on abnormal <code>kms:Decrypt</code> or bulk <code>GetObject</code> spikes.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="map" aria-labelledby="map-title">
+      <div class="wrap crypto-wrap">
+        <h2 id="map-title">Service-by-service cryptography map</h2>
+        <p class="section-intro">Filter by service. Each card names the AWS resource, encryption at rest, encryption in transit, the architect guardrail, and the priority.</p>
+        <div class="crypto-filters" data-aws-filters role="group" aria-label="Filter controls by AWS service">
+          <button type="button" data-aws-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-aws-filter="s3" aria-pressed="false">S3 Storage</button>
+          <button type="button" data-aws-filter="glue" aria-pressed="false">Glue ETL</button>
+          <button type="button" data-aws-filter="athena" aria-pressed="false">Athena</button>
+          <button type="button" data-aws-filter="sagemaker" aria-pressed="false">SageMaker</button>
+          <button type="button" data-aws-filter="kms" aria-pressed="false">KMS &amp; Audit</button>
+        </div>
+        <p id="aws-filter-status" class="crypto-note" aria-live="polite">All controls shown</p>
+        <ul class="crypto-map">
+          <li class="crypto-map-card" data-aws-layer="s3">
+            <div class="crypto-prim-head"><h3>S3 raw and curated buckets</h3><span class="crypto-priority crypto-priority--mandatory">Mandatory</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>SSE-KMS with the zone CMK and S3 Bucket Keys.</dd>
+              <dt>Encryption in transit</dt><dd>TLS only. Deny requests where <code>aws:SecureTransport</code> is false.</dd>
+              <dt>Architect guardrail</dt><dd>Block public access, require the exact CMK on <code>PutObject</code>, and keep raw and curated buckets apart.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="s3">
+            <div class="crypto-prim-head"><h3>Identity vault store</h3><span class="crypto-priority crypto-priority--core">Core control</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>SSE-KMS with a key that analytics roles cannot use.</dd>
+              <dt>Encryption in transit</dt><dd>PrivateLink to the vault API or table.</dd>
+              <dt>Architect guardrail</dt><dd>Only the tokenisation job can reverse a token, and only for a named erasure or investigation case.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="glue">
+            <div class="crypto-prim-head"><h3>Glue jobs and crawlers</h3><span class="crypto-priority crypto-priority--mandatory">Mandatory</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>Encrypt job bookmarks, shuffle and spill with the Glue or curated CMK.</dd>
+              <dt>Encryption in transit</dt><dd>Private VPC endpoints to S3, KMS and Glue.</dd>
+              <dt>Architect guardrail</dt><dd>Tokenise before the curated write. Do not leave direct identifiers in Glue logs.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="glue">
+            <div class="crypto-prim-head"><h3>Glue Data Catalog</h3><span class="crypto-priority crypto-priority--missed">Often missed</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>Catalog encryption with a CMK, plus Lake Formation permissions.</dd>
+              <dt>Encryption in transit</dt><dd>TLS to the Glue API through a VPC endpoint.</dd>
+              <dt>Architect guardrail</dt><dd>A readable catalog plus a decrypt right is enough to find every table. Limit who can see raw schemas.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="athena">
+            <div class="crypto-prim-head"><h3>Athena workgroups</h3><span class="crypto-priority crypto-priority--mandatory">Mandatory</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>Enforce workgroup encryption of results with the Athena CMK.</dd>
+              <dt>Encryption in transit</dt><dd>TLS from the analyst path; no public result URLs.</dd>
+              <dt>Architect guardrail</dt><dd>Enforced workgroups, 7 to 14 day result expiry, and scan limits.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="athena">
+            <div class="crypto-prim-head"><h3>Athena results bucket</h3><span class="crypto-priority crypto-priority--missed">Often missed</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>SSE-KMS with <code>alias/analytics-athena-results</code>.</dd>
+              <dt>Encryption in transit</dt><dd>TLS only, same as other zone buckets.</dd>
+              <dt>Architect guardrail</dt><dd>Treat results as a fresh personal-data store. Macie it, expire it, and do not reuse the curated key.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="sagemaker">
+            <div class="crypto-prim-head"><h3>SageMaker Studio and training</h3><span class="crypto-priority crypto-priority--core">Core control</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>CMK on EFS, EBS and model artefacts via <code>alias/analytics-sagemaker</code>.</dd>
+              <dt>Encryption in transit</dt><dd>VPC-only Studio, no internet egress, private package mirror.</dd>
+              <dt>Architect guardrail</dt><dd>No root access, blocked downloads, and no raw personal data in training extracts.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="sagemaker">
+            <div class="crypto-prim-head"><h3>SageMaker endpoints and logs</h3><span class="crypto-priority crypto-priority--missed">Often missed</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>Encrypt endpoint storage and CloudWatch log groups with the SageMaker CMK.</dd>
+              <dt>Encryption in transit</dt><dd>Private invocation path; TLS to the endpoint.</dd>
+              <dt>Architect guardrail</dt><dd>Inference logs must not contain raw personal data. Models inherit the training-data classification.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="kms">
+            <div class="crypto-prim-head"><h3>Five zone CMKs</h3><span class="crypto-priority crypto-priority--mandatory">Mandatory</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>Each zone has its own customer managed key.</dd>
+              <dt>Encryption in transit</dt><dd>KMS API calls over TLS, preferably through a VPC endpoint.</dd>
+              <dt>Architect guardrail</dt><dd>Key admins cannot decrypt. Workload roles decrypt only through <code>kms:ViaService</code> in <code>eu-west-2</code>.</dd>
+            </dl>
+          </li>
+          <li class="crypto-map-card" data-aws-layer="kms">
+            <div class="crypto-prim-head"><h3>CloudTrail, Macie and GuardDuty</h3><span class="crypto-priority crypto-priority--assurance">Assurance</span></div>
+            <dl>
+              <dt>Encryption at rest</dt><dd>Audit logs in their own bucket under <code>alias/analytics-audit-logs</code>.</dd>
+              <dt>Encryption in transit</dt><dd>TLS to the log archive and SIEM.</dd>
+              <dt>Architect guardrail</dt><dd>Alert on decrypt spikes, bulk reads, and Macie findings in curated or results buckets.</dd>
+            </dl>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="kms" aria-labelledby="kms-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="kms-title">KMS key hierarchy and envelope decryption</h2>
+        <p>One shared CMK is simpler to run and worse to lose. A single decrypt grant then opens raw claims, curated tables, query results, models and audit logs. Separate keys keep blast radius and duties apart.</p>
+        <div class="crypto-table-wrap" tabindex="0">
+          <table class="crypto-table">
+            <caption>Five separated customer managed keys</caption>
+            <thead>
+              <tr><th scope="col">Key alias</th><th scope="col">Protects</th><th scope="col">Who may decrypt</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>alias/analytics-raw</code></th><td>Raw claims objects and landing data</td><td>Ingestion and Glue tokenisation roles only</td></tr>
+              <tr><th scope="row"><code>alias/analytics-curated</code></th><td>Pseudonymised Parquet or Iceberg tables</td><td>Glue writers, Athena and approved SageMaker training roles</td></tr>
+              <tr><th scope="row"><code>alias/analytics-athena-results</code></th><td>Query result objects</td><td>Athena workgroup role and named analyst roles</td></tr>
+              <tr><th scope="row"><code>alias/analytics-sagemaker</code></th><td>Studio volumes, training output and endpoints</td><td>SageMaker execution roles</td></tr>
+              <tr><th scope="row"><code>alias/analytics-audit-logs</code></th><td>CloudTrail, Macie and GuardDuty archives</td><td>Security logging roles, not analytics users</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>How Athena or SageMaker reads a curated object</h3>
+        <ol class="crypto-flow">
+          <li><strong>The workload asks S3 for the object</strong> using its own role. S3 sees SSE-KMS and a Bucket Key, so it does not call KMS for every object.</li>
+          <li><strong>S3 asks KMS to unwrap the data key</strong> with <code>kms:ViaService</code> set to <code>s3.eu-west-2.amazonaws.com</code>. A direct decrypt from a laptop role should fail.</li>
+          <li><strong>KMS checks the key policy and grants</strong> for that zone CMK only. The Athena role cannot unwrap a raw-zone key.</li>
+          <li><strong>S3 returns plaintext to the authorised service</strong> over TLS. Athena or SageMaker then holds plaintext in its own bounded compute.</li>
+          <li><strong>CloudTrail records the decrypt</strong> against the CMK, role and source. GuardDuty and the SIEM watch for volume that does not match the job.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="guardrails" aria-labelledby="guardrails-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="guardrails-title">Copyable reference guardrails</h2>
+        <p>These are teaching examples with placeholder account and key IDs. Adapt them to your organisation’s IAM model before use.</p>
+        <div class="crypto-code">
+          <div class="crypto-code-bar">
+            <p id="kms-policy-label">KMS key policy: admins cannot decrypt</p>
+            <button type="button" class="btn btn-quiet" data-copy="kms-policy" data-copy-label="Copy">Copy</button>
+          </div>
+          <pre id="kms-policy" tabindex="0" aria-labelledby="kms-policy-label"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;KeyAdminsCannotDecrypt&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: { &quot;AWS&quot;: &quot;arn:aws:iam::111122223333:role/analytics-key-admin&quot; },
+      &quot;Action&quot;: [
+        &quot;kms:Create*&quot;, &quot;kms:Describe*&quot;, &quot;kms:Enable*&quot;, &quot;kms:List*&quot;,
+        &quot;kms:Put*&quot;, &quot;kms:Update*&quot;, &quot;kms:Revoke*&quot;, &quot;kms:Disable*&quot;,
+        &quot;kms:Get*&quot;, &quot;kms:TagResource&quot;, &quot;kms:UntagResource&quot;,
+        &quot;kms:ScheduleKeyDeletion&quot;, &quot;kms:CancelKeyDeletion&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;AthenaUsesCuratedKeyOnlyViaS3&quot;,
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: { &quot;AWS&quot;: &quot;arn:aws:iam::111122223333:role/analytics-athena&quot; },
+      &quot;Action&quot;: [&quot;kms:Decrypt&quot;, &quot;kms:GenerateDataKey&quot;],
+      &quot;Resource&quot;: &quot;*&quot;,
+      &quot;Condition&quot;: {
+        &quot;StringEquals&quot;: {
+          &quot;kms:ViaService&quot;: &quot;s3.eu-west-2.amazonaws.com&quot;,
+          &quot;kms:CallerAccount&quot;: &quot;111122223333&quot;
+        }
+      }
+    }
+  ]
+}</code></pre>
+        </div>
+        <div class="crypto-code">
+          <div class="crypto-code-bar">
+            <p id="s3-policy-label">S3 bucket policy: TLS and the curated CMK</p>
+            <button type="button" class="btn btn-quiet" data-copy="s3-policy" data-copy-label="Copy">Copy</button>
+          </div>
+          <pre id="s3-policy" tabindex="0" aria-labelledby="s3-policy-label"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;DenyInsecureTransport&quot;,
+      &quot;Effect&quot;: &quot;Deny&quot;,
+      &quot;Principal&quot;: &quot;*&quot;,
+      &quot;Action&quot;: &quot;s3:*&quot;,
+      &quot;Resource&quot;: [
+        &quot;arn:aws:s3:::claims-curated-eu-west-2&quot;,
+        &quot;arn:aws:s3:::claims-curated-eu-west-2/*&quot;
+      ],
+      &quot;Condition&quot;: { &quot;Bool&quot;: { &quot;aws:SecureTransport&quot;: &quot;false&quot; } }
+    },
+    {
+      &quot;Sid&quot;: &quot;DenyPutUnlessKms&quot;,
+      &quot;Effect&quot;: &quot;Deny&quot;,
+      &quot;Principal&quot;: &quot;*&quot;,
+      &quot;Action&quot;: &quot;s3:PutObject&quot;,
+      &quot;Resource&quot;: &quot;arn:aws:s3:::claims-curated-eu-west-2/*&quot;,
+      &quot;Condition&quot;: {
+        &quot;StringNotEquals&quot;: { &quot;s3:x-amz-server-side-encryption&quot;: &quot;aws:kms&quot; }
+      }
+    },
+    {
+      &quot;Sid&quot;: &quot;DenyPutUnlessCuratedCmk&quot;,
+      &quot;Effect&quot;: &quot;Deny&quot;,
+      &quot;Principal&quot;: &quot;*&quot;,
+      &quot;Action&quot;: &quot;s3:PutObject&quot;,
+      &quot;Resource&quot;: &quot;arn:aws:s3:::claims-curated-eu-west-2/*&quot;,
+      &quot;Condition&quot;: {
+        &quot;StringNotEquals&quot;: {
+          &quot;s3:x-amz-server-side-encryption-aws-kms-key-id&quot;: &quot;arn:aws:kms:eu-west-2:111122223333:key/curated-cmk-id&quot;
+        }
+      }
+    }
+  ]
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="operations" aria-labelledby="operations-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="operations-title">Operations, cost and post-quantum readiness</h2>
+        <ul>
+          <li><strong>S3 Bucket Keys</strong> cut KMS request cost by about 99 percent on busy prefixes, because S3 reuses a bucket-level data key instead of calling KMS for every object.</li>
+          <li><strong>Annual automatic CMK rotation</strong> keeps key material moving without changing the key ID that buckets and grants already use.</li>
+          <li><strong>Hybrid post-quantum TLS</strong> is arriving on AWS KMS and S3 endpoints. Use current SDKs so clients can negotiate ML-KEM hybrids as AWS enables them, and track that in the cryptographic bill of materials.</li>
+          <li><strong>Deletion and compromise.</strong> Use the 30-day KMS deletion wait, and keep an emergency runbook: disable the key, revoke grants, rotate application secrets, and tell the risk owner.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="signoff" aria-labelledby="signoff-title">
+      <div class="wrap crypto-wrap crypto-prose">
+        <h2 id="signoff-title">HLD red flags and beta or live sign-off artefacts</h2>
+        <div class="crypto-split">
+          <section class="crypto-split--bad" aria-labelledby="aws-flags-title">
+            <h3 id="aws-flags-title">Design review red flags</h3>
+            <ul>
+              <li>One CMK for raw, curated, results, models and logs.</li>
+              <li>SSE-KMS described as the access-control model.</li>
+              <li>Athena results left in a default bucket with no expiry.</li>
+              <li>SageMaker Studio with internet egress or downloadable notebooks.</li>
+              <li>Direct identifiers still present in curated tables or training sets.</li>
+              <li>No DPIA, or no plan for erasure across Iceberg tables and the identity vault.</li>
+            </ul>
+          </section>
+          <section class="crypto-split--good" aria-labelledby="aws-artefacts-title">
+            <h3 id="aws-artefacts-title">Eight sign-off artefacts</h3>
+            <ul>
+              <li>Data-flow diagram with every plaintext hop named.</li>
+              <li>DPIA, lawful basis and DPO or SIRO sign-off.</li>
+              <li>Inventory of the five CMKs, admins and decrypt roles.</li>
+              <li>Lake Formation permission matrix for rows, columns and cells.</li>
+              <li>Macie baseline for curated and results buckets.</li>
+              <li>SageMaker network, download and logging evidence.</li>
+              <li>Erasure test: Iceberg delete plus identity-vault shred.</li>
+              <li>Key-compromise runbook rehearsal, including the 30-day deletion wait.</li>
+            </ul>
+          </section>
+        </div>
+        <h3>Authoritative references</h3>
+        <ul class="arch-refs">
+          <li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/overview.html" target="_blank" rel="noopener">AWS KMS overview<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html" target="_blank" rel="noopener">Amazon S3 Bucket Keys<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html" target="_blank" rel="noopener">AWS Lake Formation<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html" target="_blank" rel="noopener">Amazon Macie<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://docs.aws.amazon.com/sagemaker/latest/dg/studio-notebooks-and-internet-access.html" target="_blank" rel="noopener">SageMaker Studio internet access<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html" target="_blank" rel="noopener">AWS KMS key rotation<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles" target="_blank" rel="noopener">NCSC cloud security principles<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data" target="_blank" rel="noopener">NCSC using TLS to protect data<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" target="_blank" rel="noopener">NCSC timelines for migration to post-quantum cryptography<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/how-do-we-do-a-dpia" target="_blank" rel="noopener">ICO guidance on data protection impact assessments<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        </ul>
+        <p><a href="/architect/cryptography/">Back to the cryptography guide</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p><strong>GOV Assured</strong> — an open source community for cyber security, resilience and assurance.</p>
+        <p class="footer-note">Not a government website. Not affiliated with or endorsed by NCSC or any UK government department.</p>
+      </div>
+      <div class="social">
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+        <a class="icon-link" href="https://github.com/nusairi/govassure" target="_blank" rel="noopener" aria-label="GOV Assured on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.42 7.86 10.95.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.39.97.11-.75.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.42.36.79 1.08.79 2.18 0 1.58-.01 2.85-.01 3.24 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12.02C23.5 5.73 18.27.5 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <script src="/architect-cryptography.js" defer></script>
+</body>
+</html>

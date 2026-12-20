@@ -1,5 +1,5 @@
-/* Cryptography guide: primitive filters and PQC roadmap toggle.
-   Without JavaScript every primitive and both PQC panels stay visible. */
+/* Cryptography guide: primitive filters, PQC roadmap toggle, AWS map filters and copy buttons.
+   Without JavaScript every card stays visible and the policy text remains selectable. */
 (function () {
   "use strict";
 
@@ -59,4 +59,52 @@
     });
     showPanel("nist");
   }
+
+  var awsFilters = document.querySelector("[data-aws-filters]");
+  var awsCards = Array.prototype.slice.call(document.querySelectorAll("[data-aws-layer]"));
+  var awsLive = document.getElementById("aws-filter-status");
+
+  function applyAwsFilter(layer) {
+    var shown = 0;
+    awsCards.forEach(function (card) {
+      var match = layer === "all" || card.getAttribute("data-aws-layer") === layer;
+      card.hidden = !match;
+      if (match) shown += 1;
+    });
+    if (awsFilters) {
+      Array.prototype.forEach.call(awsFilters.querySelectorAll("button"), function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-aws-filter") === layer ? "true" : "false");
+      });
+    }
+    if (awsLive) {
+      awsLive.textContent = shown + (shown === 1 ? " control" : " controls") + " shown";
+    }
+  }
+
+  if (awsFilters && awsCards.length) {
+    awsFilters.addEventListener("click", function (event) {
+      var el = event.target;
+      if (el && el.nodeType !== 1) el = el.parentElement;
+      var btn = el && el.closest ? el.closest("button[data-aws-filter]") : null;
+      if (!btn) return;
+      applyAwsFilter(btn.getAttribute("data-aws-filter"));
+    });
+    applyAwsFilter("all");
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-copy]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var node = document.getElementById(btn.getAttribute("data-copy"));
+      if (!node) return;
+      var text = node.textContent;
+      var original = btn.getAttribute("data-copy-label") || btn.textContent;
+      function done() {
+        btn.textContent = "Copied";
+        window.setTimeout(function () { btn.textContent = original; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {});
+      }
+    });
+  });
 })();

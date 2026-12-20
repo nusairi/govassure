@@ -70,6 +70,7 @@ SERVED = [
     "govmap/budget/index.html",
     "architect/index.html",
     "architect/cryptography/index.html",
+    "architect/cryptography/aws-analytics-example/index.html",
     "architect/beginners/index.html",
     "architect/beginners/1-role/index.html",
     "architect/beginners/2-principles/index.html",
@@ -135,6 +136,13 @@ ALLOWED_EXACT = {
     # Security Architect Corner standards cheat-sheet (official standard pages).
     "https://www.iso.org/standard/27001",
     "https://www.nist.gov/cyberframework",
+    # AWS analytics worked example: official AWS documentation pages.
+    "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html",
+    "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+    "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+    "https://docs.aws.amazon.com/sagemaker/latest/dg/studio-notebooks-and-internet-access.html",
+    "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
     # Architect templates: ICO data protection impact assessment template and guide.
     "https://ico.org.uk/media2/migrated/2553993/dpia-template.docx",
     "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/how-do-we-do-a-dpia",

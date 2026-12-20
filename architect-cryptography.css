@@ -304,3 +304,135 @@
   .crypto-prim[hidden],
   .crypto-pqc-panel[hidden] { display: block; }
 }
+
+/* Worked example page */
+.crypto-example-banner {
+  margin: 1.4rem 0 0;
+  padding: 1.05rem 1.2rem 1.15rem;
+  max-width: 42rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+}
+.crypto-example-banner h2,
+.crypto-example-banner h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+.crypto-example-banner p { margin: 0 0 0.85rem; color: var(--ink-soft); }
+.crypto-example-banner p:last-child { margin-bottom: 0; }
+
+.crypto-calls {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.crypto-calls li {
+  margin: 0;
+  padding: 0.9rem 1.05rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink-soft);
+}
+.crypto-calls strong { color: var(--ink); }
+
+.crypto-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crypto-map-card {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.crypto-map-card[hidden] { display: none; }
+.crypto-map-card h3 { margin: 0; font-size: 1.02rem; }
+.crypto-map-card dl { margin: 0.55rem 0 0; }
+.crypto-map-card dt { font-weight: 700; color: var(--ink); font-size: 0.88rem; }
+.crypto-map-card dd { margin: 0.1rem 0 0.45rem; color: var(--ink-soft); font-size: 0.94rem; }
+.crypto-priority {
+  display: inline-block;
+  padding: 0.08rem 0.45rem 0.12rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.crypto-priority--mandatory { color: #005a30; background: #cce2d8; }
+.crypto-priority--missed { color: #594d00; background: #fff7bf; }
+.crypto-priority--core { color: #0c2d4a; background: #bbd4ea; }
+.crypto-priority--assurance { color: #3d2375; background: #dbd5e9; }
+
+.crypto-code {
+  margin: 1rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  overflow: hidden;
+}
+.crypto-code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+}
+.crypto-code-bar p { margin: 0; font-weight: 700; }
+.crypto-code pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.crypto-code code {
+  color: var(--ink);
+  font-size: 0.86rem;
+  white-space: pre;
+}
+
+.crypto-flow {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: aws-step;
+}
+.crypto-flow li {
+  counter-increment: aws-step;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.7rem;
+  margin: 0 0 0.7rem;
+  color: var(--ink-soft);
+}
+.crypto-flow li::before {
+  content: counter(aws-step);
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--field);
+  font-weight: 700;
+}
+.crypto-flow strong { color: var(--ink); }
+
+@media print {
+  .crypto-map-card[hidden] { display: block; }
+  .crypto-code-bar button { display: none; }
+}
