@@ -197,6 +197,19 @@
       }
     },
     {
+      "route": "/architect/checklist",
+      "rewrite": "/architect/checklist/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/architect/checklist/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
       "route": "/architect/templates",
       "rewrite": "/architect/templates/index.html",
       "headers": {

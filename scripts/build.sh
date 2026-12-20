@@ -22,6 +22,7 @@ HUB_FILES=(index.html 404.html apps/index.html app.js styles.css live.js live.cs
            architect-patterns.css
            architect-beginners.css architect-beginners.js
            architect-cryptography.css architect-cryptography.js
+           architect-checklist.css architect-checklist.js
            start-journey.css start-journey.js news-page.js news-page.css kev-rows.js
            cve-page.js cve-page.css
            security-vendor-origins.css security-vendor-origins.js)

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Architect Project Checklist — GOV Assured</title>
+  <meta name="description" content="A repeatable project checklist covering all nine core security architecture domains, mapped from Discovery through Live and Retirement with the artefacts to produce at each gate.">
+  <link rel="canonical" href="https://www.govassured.com/architect/checklist/">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta name="author" content="GOV Assured">
+  <meta name="theme-color" content="#021c17">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GOV Assured">
+  <meta property="og:title" content="Security Architect Project Checklist — GOV Assured">
+  <meta property="og:description" content="A repeatable project checklist covering all nine core security architecture domains, mapped from Discovery through Live and Retirement with the artefacts to produce at each gate.">
+  <meta property="og:url" content="https://www.govassured.com/architect/checklist/">
+  <meta property="og:image" content="https://www.govassured.com/public/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GOV Assured. A gold crown above a gold serif wordmark on a dark green field.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Security Architect Project Checklist — GOV Assured">
+  <meta name="twitter:description" content="A repeatable project checklist covering all nine core security architecture domains, mapped from Discovery through Live and Retirement with the artefacts to produce at each gate.">
+  <meta name="twitter:image" content="https://www.govassured.com/public/og.jpg">
+  <link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
+  <link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
+  <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
+  <link rel="stylesheet" href="/architect.css?v=80322216e4">
+  <link rel="stylesheet" href="/architect-checklist.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <a class="brand" href="https://www.govassured.com/">
+        <img class="brand-mark" src="/public/wordmark.png" width="782" height="694" alt="GOV Assured home">
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/#threats">Live threats</a>
+        <a href="/#tools">Featured tools</a>
+        <a href="/apps" class="nav-apps">All apps</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <nav class="arch-crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/architect/">Security Architect Corner</a></li>
+          <li aria-current="page">Project checklist</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="band arch-hero" aria-labelledby="chk-title">
+      <div class="wrap">
+        <p class="eyebrow">Security Architect Corner</p>
+        <h1 id="chk-title">Security Architect Project Checklist</h1>
+        <p class="lede">A repeatable project checklist covering all nine core security architecture domains, mapped from Discovery through Live and Retirement with the artefacts to produce at each gate.</p>
+        <nav class="arch-toc chk-toc" aria-label="On this page">
+          <h2 class="arch-toc-h">On this page</h2>
+          <ol>
+            <li><a href="#how-to-use">How to use this per project</a></li>
+            <li><a href="#checklist">Interactive project checklist</a></li>
+            <li><a href="#where-work-lands">Where the work lands across a project</a></li>
+            <li><a href="#minimum-artefacts">Minimum artefacts to produce or sign off</a></li>
+            <li><a href="#markdown">Copyable Markdown template</a></li>
+          </ol>
+        </nav>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="how-to-use" aria-labelledby="how-title">
+      <div class="wrap chk-wrap chk-prose">
+        <h2 id="how-title" class="section-title">How to use this per project</h2>
+        <p class="chk-callout"><strong>How to use this per project.</strong> Filter by domain, GOV.UK delivery phase, or search term to review what applies to your current stage, or copy the Markdown template at the bottom straight into a Jira ticket, Confluence page, Azure DevOps work item, or GitHub issue.</p>
+        <p>Use it as a working list with the delivery team, not as a substitute for your organisation’s own assurance process. Tick items as you go; ticks stay in this browser only.</p>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="checklist" aria-labelledby="checklist-title">
+      <div class="wrap chk-wrap">
+        <h2 id="checklist-title" class="section-title">Interactive project checklist</h2>
+        <p class="section-intro">All 36 checks across the nine core security architecture domains. Filter by domain, phase or search term. The live count updates as you filter.</p>
+        <div class="chk-controls">
+          <div class="chk-field">
+            <label for="chk-domain">Domain</label>
+            <select id="chk-domain">
+              <option value="all">All domains (9)</option>
+              <option value="data">Data &amp; Classification</option>
+              <option value="privacy">Personal Info &amp; Privacy</option>
+              <option value="application">Application Security</option>
+              <option value="cryptography">Cryptography &amp; Keys</option>
+              <option value="identity">Identity &amp; Access</option>
+              <option value="cloud">Cloud &amp; Network</option>
+              <option value="logging">Logging &amp; Detection</option>
+              <option value="third-parties">Third Parties</option>
+              <option value="governance">Governance &amp; Risk</option>
+            </select>
+          </div>
+          <div class="chk-field">
+            <label for="chk-search">Search</label>
+            <input id="chk-search" type="search" placeholder="e.g. DPIA, encryption, SIEM, keys, OWASP" autocomplete="off">
+          </div>
+          <div>
+            <p id="chk-phase-label" class="chk-field"><strong>Phase</strong></p>
+            <div class="chk-phases" data-chk-phases role="group" aria-labelledby="chk-phase-label">
+              <button type="button" data-phase="all" aria-pressed="true">All phases</button>
+              <button type="button" data-phase="discovery" aria-pressed="false">Discovery</button>
+              <button type="button" data-phase="alpha" aria-pressed="false">Alpha</button>
+              <button type="button" data-phase="beta" aria-pressed="false">Beta</button>
+              <button type="button" data-phase="live" aria-pressed="false">Live &amp; Retirement</button>
+            </div>
+          </div>
+        </div>
+        <p class="chk-status">
+          <span id="chk-count" aria-live="polite">Showing 36 of 36 checks</span>
+          <span id="chk-progress">0 of 36 marked done in this browser</span>
+        </p>
+        <p class="arch-table-hint">The table scrolls sideways on a small screen. Use the arrow keys when the table is focused.</p>
+        <div class="chk-table-wrap" role="region" tabindex="0" aria-labelledby="chk-caption">
+          <table class="chk-table" id="chk-table">
+            <caption id="chk-caption">Security architect checks by domain, phase and artefact</caption>
+            <thead>
+              <tr>
+                <th scope="col">Done</th>
+                <th scope="col">Domain</th>
+                <th scope="col">What to check</th>
+                <th scope="col">Phase</th>
+                <th scope="col">Artefact / evidence</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr data-check="1" data-domain="data" data-phase="discovery" data-search="Data &amp; Classification Discovery Identify all data types, sources, owners, and highest sensitivity or classification level. Data inventory and classification summary Data inventory and classification summary">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-1" data-check-done="1">
+                <label class="visually-hidden" for="chk-1">Mark check 1 as done</label>
+              </td>
+              <th scope="row">Data &amp; Classification</th>
+              <td>Identify all data types, sources, owners, and highest sensitivity or classification level.</td>
+              <td><span class="chk-phase chk-phase--discovery">Discovery</span></td>
+              <td><a href="/architect/templates/data-and-sensitivity-summary/">Data inventory and classification summary</a></td>
+            </tr>
+            <tr data-check="2" data-domain="data" data-phase="alpha" data-search="Data &amp; Classification Alpha Map end-to-end data flows across trust boundaries, including caches, queues, exports, and backups. Data flow diagram (DFD)">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-2" data-check-done="2">
+                <label class="visually-hidden" for="chk-2">Mark check 2 as done</label>
+              </td>
+              <th scope="row">Data &amp; Classification</th>
+              <td>Map end-to-end data flows across trust boundaries, including caches, queues, exports, and backups.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td>Data flow diagram (DFD)</td>
+            </tr>
+            <tr data-check="3" data-domain="data" data-phase="beta" data-search="Data &amp; Classification Beta Enforce data loss prevention (DLP), egress controls, and safe handling for non-production test data (no live sensitive data in dev/test). Environment data-handling policy">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-3" data-check-done="3">
+                <label class="visually-hidden" for="chk-3">Mark check 3 as done</label>
+              </td>
+              <th scope="row">Data &amp; Classification</th>
+              <td>Enforce data loss prevention (DLP), egress controls, and safe handling for non-production test data (no live sensitive data in dev/test).</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>Environment data-handling policy</td>
+            </tr>
+            <tr data-check="4" data-domain="data" data-phase="live" data-search="Data &amp; Classification Live &amp; Retirement Define retention schedules, automated purging, backup recovery targets (RPO/RTO), and cryptographic erasure at retirement. Retention and disposal schedule Retention and disposal schedule">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-4" data-check-done="4">
+                <label class="visually-hidden" for="chk-4">Mark check 4 as done</label>
+              </td>
+              <th scope="row">Data &amp; Classification</th>
+              <td>Define retention schedules, automated purging, backup recovery targets (RPO/RTO), and cryptographic erasure at retirement.</td>
+              <td><span class="chk-phase chk-phase--live">Live &amp; Retirement</span></td>
+              <td><a href="/architect/templates/decommission-and-disposal-plan/">Retention and disposal schedule</a></td>
+            </tr>
+            <tr data-check="5" data-domain="privacy" data-phase="discovery" data-search="Personal Info &amp; Privacy Discovery Confirm whether personal data or special-category data is processed and identify the lawful basis under UK GDPR / Data Protection Act. DPIA screening / lawful basis record">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-5" data-check-done="5">
+                <label class="visually-hidden" for="chk-5">Mark check 5 as done</label>
+              </td>
+              <th scope="row">Personal Info &amp; Privacy</th>
+              <td>Confirm whether personal data or special-category data is processed and identify the lawful basis under UK GDPR / Data Protection Act.</td>
+              <td><span class="chk-phase chk-phase--discovery">Discovery</span></td>
+              <td>DPIA screening / lawful basis record</td>
+            </tr>
+            <tr data-check="6" data-domain="privacy" data-phase="alpha" data-search="Personal Info &amp; Privacy Alpha Complete a Data Protection Impact Assessment (DPIA) with the DPO and apply data minimisation, pseudonymisation, or anonymisation. Signed-off DPIA">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-6" data-check-done="6">
+                <label class="visually-hidden" for="chk-6">Mark check 6 as done</label>
+              </td>
+              <th scope="row">Personal Info &amp; Privacy</th>
+              <td>Complete a Data Protection Impact Assessment (DPIA) with the DPO and apply data minimisation, pseudonymisation, or anonymisation.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td>Signed-off DPIA</td>
+            </tr>
+            <tr data-check="7" data-domain="privacy" data-phase="beta" data-search="Personal Info &amp; Privacy Beta Design technical support for data subject rights (access, rectification, erasure, portability) and prevent PII leaking into logs or telemetry. Privacy-by-design checklist">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-7" data-check-done="7">
+                <label class="visually-hidden" for="chk-7">Mark check 7 as done</label>
+              </td>
+              <th scope="row">Personal Info &amp; Privacy</th>
+              <td>Design technical support for data subject rights (access, rectification, erasure, portability) and prevent PII leaking into logs or telemetry.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>Privacy-by-design checklist</td>
+            </tr>
+            <tr data-check="8" data-domain="privacy" data-phase="beta" data-search="Personal Info &amp; Privacy Beta Verify data residency, cross-border transfer mechanisms, and privacy notices before go-live. Residency and transfer assessment">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-8" data-check-done="8">
+                <label class="visually-hidden" for="chk-8">Mark check 8 as done</label>
+              </td>
+              <th scope="row">Personal Info &amp; Privacy</th>
+              <td>Verify data residency, cross-border transfer mechanisms, and privacy notices before go-live.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>Residency and transfer assessment</td>
+            </tr>
+            <tr data-check="9" data-domain="application" data-phase="alpha" data-search="Application Security Alpha Validate architecture against OWASP ASVS / API Security Top 10: input validation, output encoding, CSRF, SSRF, and object-level authorisation. Application security architecture review">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-9" data-check-done="9">
+                <label class="visually-hidden" for="chk-9">Mark check 9 as done</label>
+              </td>
+              <th scope="row">Application Security</th>
+              <td>Validate architecture against OWASP ASVS / API Security Top 10: input validation, output encoding, CSRF, SSRF, and object-level authorisation.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td>Application security architecture review</td>
+            </tr>
+            <tr data-check="10" data-domain="application" data-phase="beta" data-search="Application Security Beta Enforce secure SDLC gates in CI/CD: SAST, SCA dependency scanning, secret scanning, container scanning, and signed builds. CI/CD security gate configuration">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-10" data-check-done="10">
+                <label class="visually-hidden" for="chk-10">Mark check 10 as done</label>
+              </td>
+              <th scope="row">Application Security</th>
+              <td>Enforce secure SDLC gates in CI/CD: SAST, SCA dependency scanning, secret scanning, container scanning, and signed builds.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>CI/CD security gate configuration</td>
+            </tr>
+            <tr data-check="11" data-domain="application" data-phase="beta" data-search="Application Security Beta Confirm APIs use strict schemas, rate limiting, mutual TLS or token validation, and deny-by-default CORS and CSP headers. API and browser security baseline">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-11" data-check-done="11">
+                <label class="visually-hidden" for="chk-11">Mark check 11 as done</label>
+              </td>
+              <th scope="row">Application Security</th>
+              <td>Confirm APIs use strict schemas, rate limiting, mutual TLS or token validation, and deny-by-default CORS and CSP headers.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>API and browser security baseline</td>
+            </tr>
+            <tr data-check="12" data-domain="application" data-phase="beta" data-search="Application Security Beta Scope and complete an independent penetration test (or ITHC) and track remediation of critical and high findings before launch. Pen test scope and remediation sign-off Pen test scope and remediation sign-off">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-12" data-check-done="12">
+                <label class="visually-hidden" for="chk-12">Mark check 12 as done</label>
+              </td>
+              <th scope="row">Application Security</th>
+              <td>Scope and complete an independent penetration test (or ITHC) and track remediation of critical and high findings before launch.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td><a href="/architect/templates/ready-for-beta/">Pen test scope and remediation sign-off</a></td>
+            </tr>
+            <tr data-check="13" data-domain="application" data-phase="live" data-search="Application Security Live &amp; Retirement Establish patching SLAs for frameworks, dependencies, and base images, plus a vulnerability disclosure route. Vulnerability management SLA Vulnerability management SLA">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-13" data-check-done="13">
+                <label class="visually-hidden" for="chk-13">Mark check 13 as done</label>
+              </td>
+              <th scope="row">Application Security</th>
+              <td>Establish patching SLAs for frameworks, dependencies, and base images, plus a vulnerability disclosure route.</td>
+              <td><span class="chk-phase chk-phase--live">Live &amp; Retirement</span></td>
+              <td><a href="/architect/templates/live-security-plan/">Vulnerability management SLA</a></td>
+            </tr>
+            <tr data-check="14" data-domain="cryptography" data-phase="alpha" data-search="Cryptography &amp; Keys Alpha Specify approved algorithms and protocols only (TLS 1.2+/1.3 in transit, AES-256-GCM at rest, Argon2id/scrypt for passwords, SHA-256/384). Cryptography standard selection Cryptography standard selection">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-14" data-check-done="14">
+                <label class="visually-hidden" for="chk-14">Mark check 14 as done</label>
+              </td>
+              <th scope="row">Cryptography &amp; Keys</th>
+              <td>Specify approved algorithms and protocols only (TLS 1.2+/1.3 in transit, AES-256-GCM at rest, Argon2id/scrypt for passwords, SHA-256/384).</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/cryptography/">Cryptography standard selection</a></td>
+            </tr>
+            <tr data-check="15" data-domain="cryptography" data-phase="alpha" data-search="Cryptography &amp; Keys Alpha Decide key ownership and custody (platform-managed vs customer-managed keys in KMS/HSM) and separation of duties for key admins. Key management design Key management design">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-15" data-check-done="15">
+                <label class="visually-hidden" for="chk-15">Mark check 15 as done</label>
+              </td>
+              <th scope="row">Cryptography &amp; Keys</th>
+              <td>Decide key ownership and custody (platform-managed vs customer-managed keys in KMS/HSM) and separation of duties for key admins.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/cryptography/">Key management design</a></td>
+            </tr>
+            <tr data-check="16" data-domain="cryptography" data-phase="beta" data-search="Cryptography &amp; Keys Beta Keep all secrets, API keys, and certificates out of source code and images; store in a managed vault with short-lived credentials. Secrets management verification Secrets management verification">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-16" data-check-done="16">
+                <label class="visually-hidden" for="chk-16">Mark check 16 as done</label>
+              </td>
+              <th scope="row">Cryptography &amp; Keys</th>
+              <td>Keep all secrets, API keys, and certificates out of source code and images; store in a managed vault with short-lived credentials.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td><a href="/architect/patterns/secrets-and-key-management/">Secrets management verification</a></td>
+            </tr>
+            <tr data-check="17" data-domain="cryptography" data-phase="live" data-search="Cryptography &amp; Keys Live &amp; Retirement Automate certificate renewal, key rotation, revocation procedures, and secure key destruction when data is retired. Key lifecycle runbook Key lifecycle runbook">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-17" data-check-done="17">
+                <label class="visually-hidden" for="chk-17">Mark check 17 as done</label>
+              </td>
+              <th scope="row">Cryptography &amp; Keys</th>
+              <td>Automate certificate renewal, key rotation, revocation procedures, and secure key destruction when data is retired.</td>
+              <td><span class="chk-phase chk-phase--live">Live &amp; Retirement</span></td>
+              <td><a href="/architect/cryptography/">Key lifecycle runbook</a></td>
+            </tr>
+            <tr data-check="18" data-domain="identity" data-phase="alpha" data-search="Identity &amp; Access Alpha Use federated SSO (OIDC/SAML) with phishing-resistant MFA for workforce users and appropriate identity assurance for end users. Authentication architecture Authentication architecture">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-18" data-check-done="18">
+                <label class="visually-hidden" for="chk-18">Mark check 18 as done</label>
+              </td>
+              <th scope="row">Identity &amp; Access</th>
+              <td>Use federated SSO (OIDC/SAML) with phishing-resistant MFA for workforce users and appropriate identity assurance for end users.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/patterns/zero-trust-access/">Authentication architecture</a></td>
+            </tr>
+            <tr data-check="19" data-domain="identity" data-phase="alpha" data-search="Identity &amp; Access Alpha Design least-privilege RBAC/ABAC roles, tenant isolation, and break-glass / just-in-time (JIT) privileged access. Access control matrix">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-19" data-check-done="19">
+                <label class="visually-hidden" for="chk-19">Mark check 19 as done</label>
+              </td>
+              <th scope="row">Identity &amp; Access</th>
+              <td>Design least-privilege RBAC/ABAC roles, tenant isolation, and break-glass / just-in-time (JIT) privileged access.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td>Access control matrix</td>
+            </tr>
+            <tr data-check="20" data-domain="identity" data-phase="beta" data-search="Identity &amp; Access Beta Replace static workload credentials with managed identities or short-lived OIDC tokens for service-to-service calls. Workload identity review">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-20" data-check-done="20">
+                <label class="visually-hidden" for="chk-20">Mark check 20 as done</label>
+              </td>
+              <th scope="row">Identity &amp; Access</th>
+              <td>Replace static workload credentials with managed identities or short-lived OIDC tokens for service-to-service calls.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>Workload identity review</td>
+            </tr>
+            <tr data-check="21" data-domain="identity" data-phase="live" data-search="Identity &amp; Access Live &amp; Retirement Automate joiner-mover-leaver deprovisioning and schedule periodic access reviews for privileged roles. Access review schedule Access review schedule">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-21" data-check-done="21">
+                <label class="visually-hidden" for="chk-21">Mark check 21 as done</label>
+              </td>
+              <th scope="row">Identity &amp; Access</th>
+              <td>Automate joiner-mover-leaver deprovisioning and schedule periodic access reviews for privileged roles.</td>
+              <td><span class="chk-phase chk-phase--live">Live &amp; Retirement</span></td>
+              <td><a href="/architect/templates/live-security-plan/">Access review schedule</a></td>
+            </tr>
+            <tr data-check="22" data-domain="cloud" data-phase="alpha" data-search="Cloud &amp; Network Alpha Segment network tiers and environments (prod vs non-prod), isolate data stores on private endpoints, and restrict egress. Network segmentation diagram Network segmentation diagram">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-22" data-check-done="22">
+                <label class="visually-hidden" for="chk-22">Mark check 22 as done</label>
+              </td>
+              <th scope="row">Cloud &amp; Network</th>
+              <td>Segment network tiers and environments (prod vs non-prod), isolate data stores on private endpoints, and restrict egress.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/patterns/secure-cloud-landing-zone/">Network segmentation diagram</a></td>
+            </tr>
+            <tr data-check="23" data-domain="cloud" data-phase="beta" data-search="Cloud &amp; Network Beta Deploy infrastructure as code (IaC) with automated policy-as-code checks, CIS/cloud hardening baselines, and immutable builds. IaC security scan report">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-23" data-check-done="23">
+                <label class="visually-hidden" for="chk-23">Mark check 23 as done</label>
+              </td>
+              <th scope="row">Cloud &amp; Network</th>
+              <td>Deploy infrastructure as code (IaC) with automated policy-as-code checks, CIS/cloud hardening baselines, and immutable builds.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>IaC security scan report</td>
+            </tr>
+            <tr data-check="24" data-domain="cloud" data-phase="beta" data-search="Cloud &amp; Network Beta Protect public endpoints with WAF, DDoS mitigation, and DNSSEC/email authentication (SPF, DKIM, DMARC) where relevant. Edge protection checklist">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-24" data-check-done="24">
+                <label class="visually-hidden" for="chk-24">Mark check 24 as done</label>
+              </td>
+              <th scope="row">Cloud &amp; Network</th>
+              <td>Protect public endpoints with WAF, DDoS mitigation, and DNSSEC/email authentication (SPF, DKIM, DMARC) where relevant.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>Edge protection checklist</td>
+            </tr>
+            <tr data-check="25" data-domain="cloud" data-phase="live" data-search="Cloud &amp; Network Live &amp; Retirement Verify resilience, tested immutable backups, and clean decommissioning of DNS records, IPs, and storage to avoid dangling takeovers. Decommissioning checklist Decommissioning checklist">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-25" data-check-done="25">
+                <label class="visually-hidden" for="chk-25">Mark check 25 as done</label>
+              </td>
+              <th scope="row">Cloud &amp; Network</th>
+              <td>Verify resilience, tested immutable backups, and clean decommissioning of DNS records, IPs, and storage to avoid dangling takeovers.</td>
+              <td><span class="chk-phase chk-phase--live">Live &amp; Retirement</span></td>
+              <td><a href="/architect/templates/decommission-and-disposal-plan/">Decommissioning checklist</a></td>
+            </tr>
+            <tr data-check="26" data-domain="logging" data-phase="alpha" data-search="Logging &amp; Detection Alpha Define security-relevant events to log (auth, privilege changes, data access, admin actions, key use) with synchronized UTC timestamps. Security logging specification Security logging specification">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-26" data-check-done="26">
+                <label class="visually-hidden" for="chk-26">Mark check 26 as done</label>
+              </td>
+              <th scope="row">Logging &amp; Detection</th>
+              <td>Define security-relevant events to log (auth, privilege changes, data access, admin actions, key use) with synchronized UTC timestamps.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/patterns/logging-to-a-siem/">Security logging specification</a></td>
+            </tr>
+            <tr data-check="27" data-domain="logging" data-phase="beta" data-search="Logging &amp; Detection Beta Ship logs to a central, tamper-evident SIEM with agreed retention, scrubbing sensitive tokens and unnecessary PII before ingestion. SIEM onboarding confirmation SIEM onboarding confirmation">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-27" data-check-done="27">
+                <label class="visually-hidden" for="chk-27">Mark check 27 as done</label>
+              </td>
+              <th scope="row">Logging &amp; Detection</th>
+              <td>Ship logs to a central, tamper-evident SIEM with agreed retention, scrubbing sensitive tokens and unnecessary PII before ingestion.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td><a href="/architect/patterns/logging-to-a-siem/">SIEM onboarding confirmation</a></td>
+            </tr>
+            <tr data-check="28" data-domain="logging" data-phase="beta" data-search="Logging &amp; Detection Beta Write and test high-signal detection rules and incident response playbooks with named on-call ownership. Detection rules and IR playbook">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-28" data-check-done="28">
+                <label class="visually-hidden" for="chk-28">Mark check 28 as done</label>
+              </td>
+              <th scope="row">Logging &amp; Detection</th>
+              <td>Write and test high-signal detection rules and incident response playbooks with named on-call ownership.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td>Detection rules and IR playbook</td>
+            </tr>
+            <tr data-check="29" data-domain="logging" data-phase="live" data-search="Logging &amp; Detection Live &amp; Retirement Run a tabletop or game-day incident exercise and confirm SOC escalation paths work end to end. Tabletop exercise notes">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-29" data-check-done="29">
+                <label class="visually-hidden" for="chk-29">Mark check 29 as done</label>
+              </td>
+              <th scope="row">Logging &amp; Detection</th>
+              <td>Run a tabletop or game-day incident exercise and confirm SOC escalation paths work end to end.</td>
+              <td><span class="chk-phase chk-phase--live">Live &amp; Retirement</span></td>
+              <td>Tabletop exercise notes</td>
+            </tr>
+            <tr data-check="30" data-domain="third-parties" data-phase="discovery" data-search="Third Parties Discovery List all SaaS, cloud, API, and sub-processor dependencies and check what data each can access or store. Third-party dependency register">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-30" data-check-done="30">
+                <label class="visually-hidden" for="chk-30">Mark check 30 as done</label>
+              </td>
+              <th scope="row">Third Parties</th>
+              <td>List all SaaS, cloud, API, and sub-processor dependencies and check what data each can access or store.</td>
+              <td><span class="chk-phase chk-phase--discovery">Discovery</span></td>
+              <td>Third-party dependency register</td>
+            </tr>
+            <tr data-check="31" data-domain="third-parties" data-phase="alpha" data-search="Third Parties Alpha Review supplier security posture (ISO 27001, SOC 2, Cyber Essentials Plus, recent pen test) and contractual breach-notification clauses. Supplier assurance summary Supplier assurance summary">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-31" data-check-done="31">
+                <label class="visually-hidden" for="chk-31">Mark check 31 as done</label>
+              </td>
+              <th scope="row">Third Parties</th>
+              <td>Review supplier security posture (ISO 27001, SOC 2, Cyber Essentials Plus, recent pen test) and contractual breach-notification clauses.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/templates/supplier-assurance/">Supplier assurance summary</a></td>
+            </tr>
+            <tr data-check="32" data-domain="third-parties" data-phase="beta" data-search="Third Parties Beta Scope third-party integrations to least privilege, pin versions/SBOMs, and verify data-return and exit provisions. Integration and exit review Integration and exit review">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-32" data-check-done="32">
+                <label class="visually-hidden" for="chk-32">Mark check 32 as done</label>
+              </td>
+              <th scope="row">Third Parties</th>
+              <td>Scope third-party integrations to least privilege, pin versions/SBOMs, and verify data-return and exit provisions.</td>
+              <td><span class="chk-phase chk-phase--beta">Beta</span></td>
+              <td><a href="/architect/patterns/safe-third-party-integration/">Integration and exit review</a></td>
+            </tr>
+            <tr data-check="33" data-domain="governance" data-phase="discovery" data-search="Governance &amp; Risk Discovery Name the service owner and senior risk owner (SRO) and agree risk appetite, applicable standards (e.g. NCSC CAF, Secure by Design), and sign-off gates. Governance and risk owner record Governance and risk owner record">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-33" data-check-done="33">
+                <label class="visually-hidden" for="chk-33">Mark check 33 as done</label>
+              </td>
+              <th scope="row">Governance &amp; Risk</th>
+              <td>Name the service owner and senior risk owner (SRO) and agree risk appetite, applicable standards (e.g. NCSC CAF, Secure by Design), and sign-off gates.</td>
+              <td><span class="chk-phase chk-phase--discovery">Discovery</span></td>
+              <td><a href="/architect/templates/risk-owners-and-sign-off/">Governance and risk owner record</a></td>
+            </tr>
+            <tr data-check="34" data-domain="governance" data-phase="alpha" data-search="Governance &amp; Risk Alpha Run a collaborative threat model (e.g. STRIDE) with developers and capture threats, mitigations, and residual risks in plain English. Threat model and initial risk register Threat model risk register">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-34" data-check-done="34">
+                <label class="visually-hidden" for="chk-34">Mark check 34 as done</label>
+              </td>
+              <th scope="row">Governance &amp; Risk</th>
+              <td>Run a collaborative threat model (e.g. STRIDE) with developers and capture threats, mitigations, and residual risks in plain English.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/templates/threat-model/">Threat model</a> and initial <a href="/architect/templates/risk-register/">risk register</a></td>
+            </tr>
+            <tr data-check="35" data-domain="governance" data-phase="alpha" data-search="Governance &amp; Risk Alpha Record major security trade-offs and exceptions as Architecture Decision Records (ADRs) with expiry dates on any temporary waivers. Security ADRs and exception log Security ADRs and exception log">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-35" data-check-done="35">
+                <label class="visually-hidden" for="chk-35">Mark check 35 as done</label>
+              </td>
+              <th scope="row">Governance &amp; Risk</th>
+              <td>Record major security trade-offs and exceptions as Architecture Decision Records (ADRs) with expiry dates on any temporary waivers.</td>
+              <td><span class="chk-phase chk-phase--alpha">Alpha</span></td>
+              <td><a href="/architect/templates/decision-record/">Security ADRs and exception log</a></td>
+            </tr>
+            <tr data-check="36" data-domain="governance" data-phase="live" data-search="Governance &amp; Risk Live &amp; Retirement Secure formal residual-risk acceptance before go-live and review the threat model whenever scope, data, or architecture changes. Signed residual risk acceptance Signed residual risk acceptance">
+              <td class="chk-done">
+                <input type="checkbox" id="chk-36" data-check-done="36">
+                <label class="visually-hidden" for="chk-36">Mark check 36 as done</label>
+              </td>
+              <th scope="row">Governance &amp; Risk</th>
+              <td>Secure formal residual-risk acceptance before go-live and review the threat model whenever scope, data, or architecture changes.</td>
+              <td><span class="chk-phase chk-phase--live">Live &amp; Retirement</span></td>
+              <td><a href="/architect/templates/risk-owners-and-sign-off/">Signed residual risk acceptance</a></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="chk-empty" id="chk-empty" hidden>No checks match those filters. Clear the search or choose another domain or phase.</p>
+        <noscript>
+          <p class="chk-callout">Filters, ticks and Copy Markdown need JavaScript. The full checklist is still readable above.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="where-work-lands" aria-labelledby="lands-title">
+      <div class="wrap chk-wrap chk-prose">
+        <h2 id="lands-title" class="section-title">Where the work lands across a project</h2>
+        <p>Most architecture decisions happen in Discovery and Alpha, when they are cheapest to get right. Beta is where those decisions are built and evidenced. Live and Retirement keep the service secure and close it down without leaving data or access behind.</p>
+        <div class="chk-bars">
+          <ul class="chk-legend">
+            <li><span class="chk-swatch chk-swatch--early" aria-hidden="true"></span> Discovery &amp; Alpha</li>
+            <li><span class="chk-swatch chk-swatch--beta" aria-hidden="true"></span> Beta (Build)</li>
+            <li><span class="chk-swatch chk-swatch--live" aria-hidden="true"></span> Live &amp; Retirement</li>
+          </ul>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Data &amp; Classification</div>
+          <div class="chk-bar" role="img" aria-label="Data &amp; Classification: 2 Discovery and Alpha, 1 Beta, 1 Live and Retirement, 4 checks"><span class="early chk-n-2"></span><span class="beta chk-n-1"></span><span class="live chk-n-1"></span></div>
+          <div class="chk-bar-count">4</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Personal Info &amp; Privacy</div>
+          <div class="chk-bar" role="img" aria-label="Personal Info &amp; Privacy: 2 Discovery and Alpha, 2 Beta, 0 Live and Retirement, 4 checks"><span class="early chk-n-2"></span><span class="beta chk-n-2"></span></div>
+          <div class="chk-bar-count">4</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Application Security</div>
+          <div class="chk-bar" role="img" aria-label="Application Security: 1 Discovery and Alpha, 3 Beta, 1 Live and Retirement, 5 checks"><span class="early chk-n-1"></span><span class="beta chk-n-3"></span><span class="live chk-n-1"></span></div>
+          <div class="chk-bar-count">5</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Cryptography &amp; Keys</div>
+          <div class="chk-bar" role="img" aria-label="Cryptography &amp; Keys: 2 Discovery and Alpha, 1 Beta, 1 Live and Retirement, 4 checks"><span class="early chk-n-2"></span><span class="beta chk-n-1"></span><span class="live chk-n-1"></span></div>
+          <div class="chk-bar-count">4</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Identity &amp; Access</div>
+          <div class="chk-bar" role="img" aria-label="Identity &amp; Access: 2 Discovery and Alpha, 1 Beta, 1 Live and Retirement, 4 checks"><span class="early chk-n-2"></span><span class="beta chk-n-1"></span><span class="live chk-n-1"></span></div>
+          <div class="chk-bar-count">4</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Cloud &amp; Network</div>
+          <div class="chk-bar" role="img" aria-label="Cloud &amp; Network: 1 Discovery and Alpha, 2 Beta, 1 Live and Retirement, 4 checks"><span class="early chk-n-1"></span><span class="beta chk-n-2"></span><span class="live chk-n-1"></span></div>
+          <div class="chk-bar-count">4</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Logging &amp; Detection</div>
+          <div class="chk-bar" role="img" aria-label="Logging &amp; Detection: 1 Discovery and Alpha, 2 Beta, 1 Live and Retirement, 4 checks"><span class="early chk-n-1"></span><span class="beta chk-n-2"></span><span class="live chk-n-1"></span></div>
+          <div class="chk-bar-count">4</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Third Parties</div>
+          <div class="chk-bar" role="img" aria-label="Third Parties: 2 Discovery and Alpha, 1 Beta, 0 Live and Retirement, 3 checks"><span class="early chk-n-2"></span><span class="beta chk-n-1"></span></div>
+          <div class="chk-bar-count">3</div>
+        </div>
+        <div class="chk-bar-row">
+          <div class="chk-bar-name">Governance &amp; Risk</div>
+          <div class="chk-bar" role="img" aria-label="Governance &amp; Risk: 3 Discovery and Alpha, 0 Beta, 1 Live and Retirement, 4 checks"><span class="early chk-n-3"></span><span class="live chk-n-1"></span></div>
+          <div class="chk-bar-count">4</div>
+        </div>
+        </div>
+        <table class="chk-bar-table">
+          <caption>Checks per domain, grouped by project stage</caption>
+          <thead>
+            <tr>
+              <th scope="col">Domain</th>
+              <th scope="col">Discovery &amp; Alpha</th>
+              <th scope="col">Beta (Build)</th>
+              <th scope="col">Live &amp; Retirement</th>
+              <th scope="col">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">Data &amp; Classification</th><td>2</td><td>1</td><td>1</td><td>4</td></tr>
+          <tr><th scope="row">Personal Info &amp; Privacy</th><td>2</td><td>2</td><td>0</td><td>4</td></tr>
+          <tr><th scope="row">Application Security</th><td>1</td><td>3</td><td>1</td><td>5</td></tr>
+          <tr><th scope="row">Cryptography &amp; Keys</th><td>2</td><td>1</td><td>1</td><td>4</td></tr>
+          <tr><th scope="row">Identity &amp; Access</th><td>2</td><td>1</td><td>1</td><td>4</td></tr>
+          <tr><th scope="row">Cloud &amp; Network</th><td>1</td><td>2</td><td>1</td><td>4</td></tr>
+          <tr><th scope="row">Logging &amp; Detection</th><td>1</td><td>2</td><td>1</td><td>4</td></tr>
+          <tr><th scope="row">Third Parties</th><td>2</td><td>1</td><td>0</td><td>3</td></tr>
+          <tr><th scope="row">Governance &amp; Risk</th><td>3</td><td>0</td><td>1</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="minimum-artefacts" aria-labelledby="min-title">
+      <div class="wrap chk-wrap chk-prose">
+        <h2 id="min-title" class="section-title">Minimum artefacts to produce or sign off</h2>
+        <p>These eight items are the smallest set most UK public-service projects should be able to show at each gate. The <a href="/architect/document-trail/">document trail</a> shows how the same documents start, update and close across the lifecycle.</p>
+        <ol class="chk-min">
+          <li><span class="chk-phase chk-phase--discovery">Discovery</span> <strong>Data and classification summary.</strong> What data the service holds, how sensitive it is and who owns it. Template: <a href="/architect/templates/data-and-sensitivity-summary/">data and sensitivity summary</a>.</li>
+          <li><span class="chk-phase chk-phase--discovery">Discovery</span> <strong>Named risk owner and standards baseline.</strong> Who owns the risk, and which standards apply. Template: <a href="/architect/templates/risk-owners-and-sign-off/">risk owners and sign-off</a>.</li>
+          <li><span class="chk-phase chk-phase--alpha">Alpha</span> <strong>Threat model and data flow diagram.</strong> What could go wrong, and where data crosses trust boundaries. Template: <a href="/architect/templates/threat-model/">threat model</a>.</li>
+          <li><span class="chk-phase chk-phase--alpha">Alpha</span> <strong>Signed-off DPIA (where personal data is in scope).</strong> Lawful basis, minimisation and residual privacy risk, agreed with the DPO.</li>
+          <li><span class="chk-phase chk-phase--alpha">Alpha</span> <strong>Cryptography and identity design.</strong> Approved algorithms, key custody and how people and workloads authenticate. See the <a href="/architect/cryptography/">cryptography guide</a> and <a href="/architect/patterns/zero-trust-access/">zero trust access</a>.</li>
+          <li><span class="chk-phase chk-phase--beta">Beta</span> <strong>Security ADRs and risk register.</strong> Recorded trade-offs and remaining risks. Templates: <a href="/architect/templates/decision-record/">decision record</a> and <a href="/architect/templates/risk-register/">risk register</a>.</li>
+          <li><span class="chk-phase chk-phase--beta">Beta</span> <strong>SIEM onboarding, pen test, and CI/CD gates.</strong> Detection in place, independent testing done, and secure build gates enforced. See <a href="/architect/patterns/logging-to-a-siem/">logging to a SIEM</a> and the <a href="/architect/templates/ready-for-beta/">ready for beta checklist</a>.</li>
+          <li><span class="chk-phase chk-phase--live">Live</span> <strong>Residual risk sign-off and retirement plan.</strong> Formal acceptance before go-live, plus a plan to close the service safely. Templates: <a href="/architect/templates/risk-owners-and-sign-off/">risk owners and sign-off</a> and <a href="/architect/templates/decommission-and-disposal-plan/">decommission and disposal plan</a>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="markdown" aria-labelledby="md-title">
+      <div class="wrap chk-wrap chk-prose">
+        <h2 id="md-title" class="section-title">Copyable Markdown template</h2>
+        <p>Copy the full nine-section checklist into a Jira ticket, Confluence page, Azure DevOps work item or GitHub issue, then tick items as the project moves through each gate.</p>
+        <div class="chk-code">
+          <div class="chk-code-bar">
+            <p>Markdown checklist</p>
+            <button type="button" class="btn btn-primary" data-copy="checklist-markdown" data-copy-label="Copy Markdown">Copy Markdown</button>
+          </div>
+          <pre tabindex="0" aria-label="Markdown checklist"><code id="checklist-markdown"># Security Architect Project Checklist
+
+A repeatable project checklist covering all nine core security architecture domains, mapped from Discovery through Live and Retirement with the artefacts to produce at each gate.
+
+## Data &amp; Classification
+
+- [ ] **Discovery** — Identify all data types, sources, owners, and highest sensitivity or classification level. Artefact: [Data inventory and classification summary](https://www.govassured.com/architect/templates/data-and-sensitivity-summary/)
+- [ ] **Alpha** — Map end-to-end data flows across trust boundaries, including caches, queues, exports, and backups. Artefact: Data flow diagram (DFD)
+- [ ] **Beta** — Enforce data loss prevention (DLP), egress controls, and safe handling for non-production test data (no live sensitive data in dev/test). Artefact: Environment data-handling policy
+- [ ] **Live &amp; Retirement** — Define retention schedules, automated purging, backup recovery targets (RPO/RTO), and cryptographic erasure at retirement. Artefact: [Retention and disposal schedule](https://www.govassured.com/architect/templates/decommission-and-disposal-plan/)
+
+## Personal Info &amp; Privacy
+
+- [ ] **Discovery** — Confirm whether personal data or special-category data is processed and identify the lawful basis under UK GDPR / Data Protection Act. Artefact: DPIA screening / lawful basis record
+- [ ] **Alpha** — Complete a Data Protection Impact Assessment (DPIA) with the DPO and apply data minimisation, pseudonymisation, or anonymisation. Artefact: Signed-off DPIA
+- [ ] **Beta** — Design technical support for data subject rights (access, rectification, erasure, portability) and prevent PII leaking into logs or telemetry. Artefact: Privacy-by-design checklist
+- [ ] **Beta** — Verify data residency, cross-border transfer mechanisms, and privacy notices before go-live. Artefact: Residency and transfer assessment
+
+## Application Security
+
+- [ ] **Alpha** — Validate architecture against OWASP ASVS / API Security Top 10: input validation, output encoding, CSRF, SSRF, and object-level authorisation. Artefact: Application security architecture review
+- [ ] **Beta** — Enforce secure SDLC gates in CI/CD: SAST, SCA dependency scanning, secret scanning, container scanning, and signed builds. Artefact: CI/CD security gate configuration
+- [ ] **Beta** — Confirm APIs use strict schemas, rate limiting, mutual TLS or token validation, and deny-by-default CORS and CSP headers. Artefact: API and browser security baseline
+- [ ] **Beta** — Scope and complete an independent penetration test (or ITHC) and track remediation of critical and high findings before launch. Artefact: [Pen test scope and remediation sign-off](https://www.govassured.com/architect/templates/ready-for-beta/)
+- [ ] **Live &amp; Retirement** — Establish patching SLAs for frameworks, dependencies, and base images, plus a vulnerability disclosure route. Artefact: [Vulnerability management SLA](https://www.govassured.com/architect/templates/live-security-plan/)
+
+## Cryptography &amp; Keys
+
+- [ ] **Alpha** — Specify approved algorithms and protocols only (TLS 1.2+/1.3 in transit, AES-256-GCM at rest, Argon2id/scrypt for passwords, SHA-256/384). Artefact: [Cryptography standard selection](https://www.govassured.com/architect/cryptography/)
+- [ ] **Alpha** — Decide key ownership and custody (platform-managed vs customer-managed keys in KMS/HSM) and separation of duties for key admins. Artefact: [Key management design](https://www.govassured.com/architect/cryptography/)
+- [ ] **Beta** — Keep all secrets, API keys, and certificates out of source code and images; store in a managed vault with short-lived credentials. Artefact: [Secrets management verification](https://www.govassured.com/architect/patterns/secrets-and-key-management/)
+- [ ] **Live &amp; Retirement** — Automate certificate renewal, key rotation, revocation procedures, and secure key destruction when data is retired. Artefact: [Key lifecycle runbook](https://www.govassured.com/architect/cryptography/)
+
+## Identity &amp; Access
+
+- [ ] **Alpha** — Use federated SSO (OIDC/SAML) with phishing-resistant MFA for workforce users and appropriate identity assurance for end users. Artefact: [Authentication architecture](https://www.govassured.com/architect/patterns/zero-trust-access/)
+- [ ] **Alpha** — Design least-privilege RBAC/ABAC roles, tenant isolation, and break-glass / just-in-time (JIT) privileged access. Artefact: Access control matrix
+- [ ] **Beta** — Replace static workload credentials with managed identities or short-lived OIDC tokens for service-to-service calls. Artefact: Workload identity review
+- [ ] **Live &amp; Retirement** — Automate joiner-mover-leaver deprovisioning and schedule periodic access reviews for privileged roles. Artefact: [Access review schedule](https://www.govassured.com/architect/templates/live-security-plan/)
+
+## Cloud &amp; Network
+
+- [ ] **Alpha** — Segment network tiers and environments (prod vs non-prod), isolate data stores on private endpoints, and restrict egress. Artefact: [Network segmentation diagram](https://www.govassured.com/architect/patterns/secure-cloud-landing-zone/)
+- [ ] **Beta** — Deploy infrastructure as code (IaC) with automated policy-as-code checks, CIS/cloud hardening baselines, and immutable builds. Artefact: IaC security scan report
+- [ ] **Beta** — Protect public endpoints with WAF, DDoS mitigation, and DNSSEC/email authentication (SPF, DKIM, DMARC) where relevant. Artefact: Edge protection checklist
+- [ ] **Live &amp; Retirement** — Verify resilience, tested immutable backups, and clean decommissioning of DNS records, IPs, and storage to avoid dangling takeovers. Artefact: [Decommissioning checklist](https://www.govassured.com/architect/templates/decommission-and-disposal-plan/)
+
+## Logging &amp; Detection
+
+- [ ] **Alpha** — Define security-relevant events to log (auth, privilege changes, data access, admin actions, key use) with synchronized UTC timestamps. Artefact: [Security logging specification](https://www.govassured.com/architect/patterns/logging-to-a-siem/)
+- [ ] **Beta** — Ship logs to a central, tamper-evident SIEM with agreed retention, scrubbing sensitive tokens and unnecessary PII before ingestion. Artefact: [SIEM onboarding confirmation](https://www.govassured.com/architect/patterns/logging-to-a-siem/)
+- [ ] **Beta** — Write and test high-signal detection rules and incident response playbooks with named on-call ownership. Artefact: Detection rules and IR playbook
+- [ ] **Live &amp; Retirement** — Run a tabletop or game-day incident exercise and confirm SOC escalation paths work end to end. Artefact: Tabletop exercise notes
+
+## Third Parties
+
+- [ ] **Discovery** — List all SaaS, cloud, API, and sub-processor dependencies and check what data each can access or store. Artefact: Third-party dependency register
+- [ ] **Alpha** — Review supplier security posture (ISO 27001, SOC 2, Cyber Essentials Plus, recent pen test) and contractual breach-notification clauses. Artefact: [Supplier assurance summary](https://www.govassured.com/architect/templates/supplier-assurance/)
+- [ ] **Beta** — Scope third-party integrations to least privilege, pin versions/SBOMs, and verify data-return and exit provisions. Artefact: [Integration and exit review](https://www.govassured.com/architect/patterns/safe-third-party-integration/)
+
+## Governance &amp; Risk
+
+- [ ] **Discovery** — Name the service owner and senior risk owner (SRO) and agree risk appetite, applicable standards (e.g. NCSC CAF, Secure by Design), and sign-off gates. Artefact: [Governance and risk owner record](https://www.govassured.com/architect/templates/risk-owners-and-sign-off/)
+- [ ] **Alpha** — Run a collaborative threat model (e.g. STRIDE) with developers and capture threats, mitigations, and residual risks in plain English. Artefact: [Threat model](https://www.govassured.com/architect/templates/threat-model/) and initial [risk register](https://www.govassured.com/architect/templates/risk-register/)
+- [ ] **Alpha** — Record major security trade-offs and exceptions as Architecture Decision Records (ADRs) with expiry dates on any temporary waivers. Artefact: [Security ADRs and exception log](https://www.govassured.com/architect/templates/decision-record/)
+- [ ] **Live &amp; Retirement** — Secure formal residual-risk acceptance before go-live and review the threat model whenever scope, data, or architecture changes. Artefact: [Signed residual risk acceptance](https://www.govassured.com/architect/templates/risk-owners-and-sign-off/)
+</code></pre>
+        </div>
+        <p class="tpl-top"><a href="/architect/">Back to Security Architect Corner</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p><strong>GOV Assured</strong> — an open source community for cyber security, resilience and assurance.</p>
+        <p class="footer-note">Not a government website. Not affiliated with or endorsed by NCSC or any UK government department.</p>
+      </div>
+      <div class="social">
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+        <a class="icon-link" href="https://github.com/nusairi/govassure" target="_blank" rel="noopener" aria-label="GOV Assured on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.42 7.86 10.95.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.39.97.11-.75.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.42.36.79 1.08.79 2.18 0 1.58-.01 2.85-.01 3.24 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12.02C23.5 5.73 18.27.5 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <script src="/architect-checklist.js" defer></script>
+</body>
+</html>

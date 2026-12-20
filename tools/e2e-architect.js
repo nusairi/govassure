@@ -39,7 +39,8 @@ for(const [name,vp] of [['desktop',{width:1440,height:900}],['mobile',{width:390
   const links=await p.$$eval('a[href]',as=>as.map(a=>({h:a.href,t:a.target,r:a.rel})));
   const bad2=links.filter(l=>{const u=new URL(l.h);const internal=u.hostname.endsWith('govassured.com')||u.hostname===new URL(B).hostname;return internal?l.t==='_blank':(l.t!=='_blank'||!l.r.includes('noopener'));});
   ok(bad2.length===0,`${name}: link targets correct (${bad2.map(x=>x.h).join(',')})`);
-  ok(!links.some(l=>/\/matrix|\/checklist/.test(l.h)),`${name}: no matrix/checklist links`);
+  ok(!links.some(l=>/\/matrix/.test(l.h) || (/\/checklist/.test(l.h) && !/\/architect\/checklist\/?$/.test(new URL(l.h).pathname))),`${name}: no unlisted matrix/checklist links`);
+  ok(links.some(l=>/\/architect\/checklist\/?$/.test(new URL(l.h).pathname)),`${name}: project checklist link present`);
   ok(await p.$$eval('.arch-tool',x=>x.length)===8,`${name}: 8 tool cards`);
   for(const [sec,host] of [['alpha','sbd'],['beta','sbd'],['beta','scope']]){const t=await p.$$eval(`#stage-${sec} .arch-try a[href^="https://${host}.govassured.com"]`,x=>x.map(a=>a.target));ok(t.length>=1&&t.every(x=>x!=='_blank'),`${name}: ${sec} has same-tab Try it link to ${host}`);}
   // documents for each phase

@@ -29,7 +29,7 @@ pages = ["architect/templates", "architect/patterns", "architect/document-trail"
 pages += [f"architect/beginners/{d.name}" for d in sorted((ROOT / "architect" / "beginners").iterdir()) if d.is_dir()]
 pages += [f"architect/templates/{t[1]}" for t in TEMPLATES]
 pages += [f"architect/patterns/{d.name}" for d in sorted((ROOT / "architect" / "patterns").iterdir()) if d.is_dir()]
-pages += ["architect/cryptography", "architect/cryptography/aws-analytics-example"]
+pages += ["architect/cryptography", "architect/cryptography/aws-analytics-example", "architect/checklist"]
 for p in pages:
     if not (ROOT / p / "index.html").is_file():
         problems.append(f"missing page {p}/index.html")
@@ -58,6 +58,13 @@ if 'href="/architect/beginners/"' not in arch or "New to security architecture?"
 
 if 'href="/architect/cryptography/"' not in arch:
     problems.append("/architect/ has no cryptography guide link")
+
+if 'href="/architect/checklist/"' not in arch:
+    problems.append("/architect/ has no project checklist link")
+
+apps = (ROOT / "data" / "apps.json").read_text(encoding="utf-8")
+if "https://www.govassured.com/architect/checklist/" not in apps:
+    problems.append("data/apps.json has no Security Architect Project Checklist card")
 
 secrets = (ROOT / "architect" / "patterns" / "secrets-and-key-management" / "index.html").read_text(encoding="utf-8")
 if 'href="/architect/cryptography/"' not in secrets:

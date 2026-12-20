@@ -82,6 +82,15 @@
       "url": "https://scope.govassured.com"
     },
     {
+      "id": "architect-checklist",
+      "name": "Security Architect Project Checklist",
+      "description": "A repeatable project checklist covering all nine core security architecture domains, mapped from Discovery through Live and Retirement with the artefacts to produce at each gate.",
+      "category": "cyberassure",
+      "language": "HTML",
+      "repo": "govassure",
+      "url": "https://www.govassured.com/architect/checklist/"
+    },
+    {
       "id": "cyberassure-wiki",
       "name": "CyberAssure Wiki",
       "description": "Open-source security architecture reference covering enterprise network security, zero trust, threat modelling, identity, data protection, logging, and UK risk and governance topics.",
