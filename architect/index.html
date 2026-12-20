@@ -65,9 +65,39 @@
         <p class="eyebrow">Community guide</p>
         <h1 id="arch-title">Security Architect Corner</h1>
         <p class="lede">A plain-English starting point for anyone doing security architecture on a UK public service. Built and improved by the GOV Assured community, so we can share what works and solve the same problems once.</p>
+        <h2 id="chooser-title" class="arch-chooser-h">Where are you starting from?</h2>
+        <ul class="arch-chooser">
+          <li class="arch-chooser-card">
+            <h3>I'm new to security architecture</h3>
+            <p>Start the 7-step beginner path. It is a gentle first pass, with short videos and a first exercise.</p>
+            <p><a class="btn btn-primary" href="/architect/beginners/">Open the beginner path</a></p>
+          </li>
+          <li class="arch-chooser-card">
+            <h3>I'm a developer moving into security</h3>
+            <p>Start with the ideas that turn up everywhere, then risk and threats, then reuse a pattern and a template.</p>
+            <ul>
+              <li><a href="/architect/beginners/2-principles/">Core principles</a></li>
+              <li><a href="/architect/beginners/5-risk/">Risk and threats</a></li>
+              <li><a href="/architect/patterns/">Patterns</a></li>
+              <li><a href="/architect/templates/">Templates</a></li>
+            </ul>
+          </li>
+          <li class="arch-chooser-card">
+            <h3>I'm on a live project right now</h3>
+            <p>Jump to the work for the phase you are in, then check the project and the documents.</p>
+            <ul>
+              <li><a href="#lifecycle">Lifecycle map</a></li>
+              <li><a href="/architect/checklist/">Project checklist</a></li>
+              <li><a href="/architect/document-trail/">Document trail</a></li>
+            </ul>
+          </li>
+        </ul>
+        <p class="arch-overlap">Document trail = which document, when. Checklist = what to check, by area. Templates = the fill-in forms.</p>
+        <p class="arch-words">Unfamiliar words? See <a href="/architect/glossary/">Words explained</a>.</p>
         <nav class="arch-toc" aria-label="On this page">
           <h2 class="arch-toc-h">On this page</h2>
           <ol>
+            <li><a href="#chooser-title">Where are you starting from?</a></li>
             <li><a href="#start">Start here</a></li>
             <li><a href="#lifecycle">Lifecycle map</a></li>
             <li><a href="#document-trail">Document trail</a></li>
@@ -85,29 +115,17 @@
     <section class="band arch-section" id="start" aria-labelledby="start-title">
       <div class="wrap arch-prose">
         <h2 id="start-title" class="section-title">Start here</h2>
-        <p>A security architect makes sure a service is designed so that it is secure enough for the people who use it and the data it holds, without making it hard to use. In UK government you usually work inside a multidisciplinary delivery team, alongside the service owner, technical architects, developers and the people who own the risk.</p>
-        <p>In practice the job comes down to four things:</p>
-        <ul>
-          <li><strong>Understand</strong> what the service does, what data it holds and what could go wrong.</li>
-          <li><strong>Design</strong> security into the service from the start, reusing patterns and platforms that already work.</li>
-          <li><strong>Explain</strong> risks in plain English so the right person can make a clear decision.</li>
-          <li><strong>Keep it secure</strong> as the service changes, and help close it down safely at the end.</li>
-        </ul>
-        <p>You do not need to know everything. You need to ask the right questions at the right time, and know where the guidance is. The lifecycle map below sets out what to do at each stage.</p>
-        <p class="arch-callout">The government&#39;s digital and data capability framework describes the role, its levels and the skills involved: <a href="https://understand-digital-data-roles-skills.service.gov.uk/role/security-architect/" target="_blank" rel="noopener">Security architect role in the Government Digital and Data Profession Capability Framework<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
-        <div class="arch-start-card">
-          <h3 class="arch-start-card-title">New to security architecture? Start here</h3>
-          <p>A short, plain-English path for people with no background. Seven gentle steps, a few videos you can watch in your own time, and a first exercise using the templates already in this Corner.</p>
-          <p><a class="btn btn-primary" href="/architect/beginners/">Open the beginner path</a></p>
-          <p>New to security altogether? <a href="/start/">Start your security journey</a> first. It is a plain-English path for people with no background, and it leads into this one.</p>
-        </div>
+        <p>A security architect makes sure a service is designed so that it is secure enough for the people who use it and the data it holds, without making it hard to use. You work with the service owner, technical architects, developers and the people who own the risk.</p>
+        <p>The job comes down to four things: understand the service and its data, design security in from the start, explain risks in plain English, and keep the service secure as it changes.</p>
+        <p>You do not need to know everything. Ask the right questions at the right time. New to security architecture? Start with the <a href="/architect/beginners/">beginner path</a>. New to security altogether? <a href="/start/">Start your security journey</a> first.</p>
+        <p class="arch-callout">The government&#39;s digital and data capability framework describes the role: <a href="https://understand-digital-data-roles-skills.service.gov.uk/role/security-architect/" target="_blank" rel="noopener">Security architect role in the Government Digital and Data Profession Capability Framework<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
       </div>
     </section>
 
     <section class="band arch-section" id="lifecycle" aria-labelledby="lifecycle-title">
       <div class="wrap">
         <h2 id="lifecycle-title" class="section-title">Lifecycle map</h2>
-        <p class="section-intro">GOV.UK services move through five phases. Open a phase to see what the architect does, what you produce, the documents for that phase and the questions to answer before moving on.</p>
+        <p class="section-intro">GOV.UK services move through five phases. Open a phase to see what the architect does and the questions to answer before moving on. Which documents to start, update or close is on the <a href="/architect/document-trail/">document trail</a>.</p>
         <ol class="arch-phases" aria-label="Service phases">
           <li><a href="#stage-discovery">Discovery</a></li>
           <li><a href="#stage-alpha">Alpha</a></li>
@@ -135,18 +153,7 @@
               <li>Security input to the go or no-go decision for alpha.</li>
             </ul>
             <!-- doc-trail:discovery -->
-            <div class="arch-docs">
-              <h4 id="docs-discovery">Documents for this phase</h4>
-              <ul class="arch-docs-list" aria-labelledby="docs-discovery">
-                <li><span class="arch-docs-name"><a href="/architect/templates/data-and-sensitivity-summary/">Data and sensitivity summary</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-register/">Risk register</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-owners-and-sign-off/">Risk owners and sign-off</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/threat-model/">Threat model</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong> <span class="arch-tag-note">early sketch</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/decision-record/">Decision records</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong> <span class="arch-tag-note">as needed</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/supplier-assurance/">Supplier assurance</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong> <span class="arch-tag-note">early check</span></span></li>
-              </ul>
-              <p class="arch-docs-more"><a href="/architect/document-trail/">Every document in every phase</a></p>
-            </div>
+            <p class="arch-docs-more" id="docs-discovery">Documents for this phase: <a href="/architect/document-trail/">see the document trail</a>.</p>
             <!-- /doc-trail -->
             <h4>Gate questions</h4>
             <ol class="arch-gates">
@@ -184,20 +191,7 @@
               <li>An updated <a href="/architect/templates/risk-register/">risk register</a> with owners.</li>
             </ul>
             <!-- doc-trail:alpha -->
-            <div class="arch-docs">
-              <h4 id="docs-alpha">Documents for this phase</h4>
-              <ul class="arch-docs-list" aria-labelledby="docs-alpha">
-                <li><span class="arch-docs-name"><a href="/architect/templates/data-and-sensitivity-summary/">Data and sensitivity summary</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-register/">Risk register</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-owners-and-sign-off/">Risk owners and sign-off</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/threat-model/">Threat model</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/security-design/">Security design</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/decision-record/">Decision records</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong> <span class="arch-tag-note">as needed</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/supplier-assurance/">Supplier assurance</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-                <li><span class="arch-docs-name"><a href="https://sbd.govassured.com">Secure by Design evidence</a> <span class="arch-trail-kind">(community tool)</span></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-              </ul>
-              <p class="arch-docs-more"><a href="/architect/document-trail/">Every document in every phase</a></p>
-            </div>
+            <p class="arch-docs-more" id="docs-alpha">Documents for this phase: <a href="/architect/document-trail/">see the document trail</a>.</p>
             <!-- /doc-trail -->
             <h4>Gate questions</h4>
             <ol class="arch-gates">
@@ -237,23 +231,7 @@
               <li>A signed-off risk acceptance or <a href="/architect/templates/risk-owners-and-sign-off/">sign-off record</a> for go-live.</li>
             </ul>
             <!-- doc-trail:beta -->
-            <div class="arch-docs">
-              <h4 id="docs-beta">Documents for this phase</h4>
-              <ul class="arch-docs-list" aria-labelledby="docs-beta">
-                <li><span class="arch-docs-name"><a href="/architect/templates/data-and-sensitivity-summary/">Data and sensitivity summary</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--final">Final</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-register/">Risk register</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-owners-and-sign-off/">Risk owners and sign-off</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--final">Final</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/threat-model/">Threat model</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/security-design/">Security design</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/decision-record/">Decision records</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong> <span class="arch-tag-note">as needed</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/supplier-assurance/">Supplier assurance</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--final">Final</strong></span></li>
-                <li><span class="arch-docs-name"><a href="https://sbd.govassured.com">Secure by Design evidence</a> <span class="arch-trail-kind">(community tool)</span></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--final">Final</strong> <span class="arch-tag-note">complete</span></span></li>
-                <li><span class="arch-docs-name"><a href="https://scope.govassured.com">Penetration test scope and results</a> <span class="arch-trail-kind">(community tool)</span></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/ready-for-beta/">Ready for beta checklist</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/live-security-plan/">Live security plan</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong> <span class="arch-tag-note">draft</span></span></li>
-              </ul>
-              <p class="arch-docs-more"><a href="/architect/document-trail/">Every document in every phase</a></p>
-            </div>
+            <p class="arch-docs-more" id="docs-beta">Documents for this phase: <a href="/architect/document-trail/">see the document trail</a>.</p>
             <!-- /doc-trail -->
             <h4>Gate questions</h4>
             <ol class="arch-gates">
@@ -292,23 +270,7 @@
               <li>A current <a href="/architect/templates/risk-register/">risk register</a> and a periodic review record.</li>
             </ul>
             <!-- doc-trail:live -->
-            <div class="arch-docs">
-              <h4 id="docs-live">Documents for this phase</h4>
-              <ul class="arch-docs-list" aria-labelledby="docs-live">
-                <li><span class="arch-docs-name"><a href="/architect/templates/data-and-sensitivity-summary/">Data and sensitivity summary</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--review">Review</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-register/">Risk register</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong> <span class="arch-tag-note">ongoing</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-owners-and-sign-off/">Risk owners and sign-off</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--review">Review</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/threat-model/">Threat model</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--review">Review</strong> <span class="arch-tag-note">on change</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/security-design/">Security design</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--final">Final</strong> <span class="arch-tag-note">as built</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/decision-record/">Decision records</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong> <span class="arch-tag-note">as needed</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/supplier-assurance/">Supplier assurance</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--review">Review</strong> <span class="arch-tag-note">annual</span></span></li>
-                <li><span class="arch-docs-name"><a href="https://sbd.govassured.com">Secure by Design evidence</a> <span class="arch-trail-kind">(community tool)</span></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--update">Update</strong> <span class="arch-tag-note">maintain</span></span></li>
-                <li><span class="arch-docs-name"><a href="https://scope.govassured.com">Penetration test scope and results</a> <span class="arch-trail-kind">(community tool)</span></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--review">Review</strong> <span class="arch-tag-note">re-test</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/live-security-plan/">Live security plan</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/decommission-and-disposal-plan/">Decommission and disposal plan</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--new">New</strong> <span class="arch-tag-note">draft</span></span></li>
-              </ul>
-              <p class="arch-docs-more"><a href="/architect/document-trail/">Every document in every phase</a></p>
-            </div>
+            <p class="arch-docs-more" id="docs-live">Documents for this phase: <a href="/architect/document-trail/">see the document trail</a>.</p>
             <!-- /doc-trail -->
             <h4>Gate questions</h4>
             <ol class="arch-gates">
@@ -345,18 +307,7 @@
               <li>Closed accounts, keys and supplier access.</li>
             </ul>
             <!-- doc-trail:retirement -->
-            <div class="arch-docs">
-              <h4 id="docs-retirement">Documents for this phase</h4>
-              <ul class="arch-docs-list" aria-labelledby="docs-retirement">
-                <li><span class="arch-docs-name"><a href="/architect/templates/data-and-sensitivity-summary/">Data and sensitivity summary</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong> <span class="arch-tag-note">for disposal</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-register/">Risk register</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--close">Close</strong></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/risk-owners-and-sign-off/">Risk owners and sign-off</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--close">Close</strong> <span class="arch-tag-note">sign off retirement</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/decision-record/">Decision records</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong> <span class="arch-tag-note">as needed</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/supplier-assurance/">Supplier assurance</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--close">Close</strong> <span class="arch-tag-note">exit</span></span></li>
-                <li><span class="arch-docs-name"><a href="/architect/templates/decommission-and-disposal-plan/">Decommission and disposal plan</a></span><span class="visually-hidden">: </span> <span class="arch-docs-status"><strong class="arch-tag arch-tag--use">Use</strong></span></li>
-              </ul>
-              <p class="arch-docs-more"><a href="/architect/document-trail/">Every document in every phase</a></p>
-            </div>
+            <p class="arch-docs-more" id="docs-retirement">Documents for this phase: <a href="/architect/document-trail/">see the document trail</a>.</p>
             <!-- /doc-trail -->
             <h4>Gate questions</h4>
             <ol class="arch-gates">
@@ -381,7 +332,8 @@
     <section class="band arch-section" id="document-trail" aria-labelledby="document-trail-title">
       <div class="wrap arch-prose">
         <h2 id="document-trail-title" class="section-title">Document trail</h2>
-        <p>Most security documents are started early and improved as the service grows, not written once. The document trail shows, for each phase, which documents to start, update, finish, review, use or close, and what you should have by each gate. Every document links to a fill-in template or a community tool.</p>
+        <p>Which documents to start, update, finish, review, use or close in each phase, and what you should have by each gate.</p>
+        <p class="arch-overlap">Document trail = which document, when. Checklist = what to check, by area. Templates = the fill-in forms.</p>
         <p><a class="btn btn-primary" href="/architect/document-trail/">See the document trail</a></p>
       </div>
     </section>
@@ -389,7 +341,7 @@
     <section class="band arch-section" id="checklist" aria-labelledby="checklist-title">
       <div class="wrap arch-prose">
         <h2 id="checklist-title" class="section-title">Project checklist</h2>
-        <p>A repeatable project checklist covering all nine core security architecture domains, mapped from Discovery through Live and Retirement with the artefacts to produce at each gate. Filter by domain or phase, or copy the Markdown template into a ticket or wiki page.</p>
+        <p>What to check, by area, from Discovery through Live and Retirement. Filter by domain or phase, or copy the Markdown into a ticket.</p>
         <p><a class="btn btn-primary" href="/architect/checklist/">Open the project checklist</a></p>
       </div>
     </section>
@@ -397,7 +349,7 @@
     <section class="band arch-section" id="standards" aria-labelledby="standards-title">
       <div class="wrap">
         <h2 id="standards-title" class="section-title">Standards cheat-sheet</h2>
-        <p class="section-intro">The standards and guidance you will meet most often, with what each one is and when to reach for it. Links open the official source in a new tab.</p>
+        <p class="section-intro">The standards you will meet most often, and when to reach for each one. Links open the official source in a new tab.</p>
         <dl class="arch-stds">
           <div class="arch-std">
             <dt><a href="https://www.ncsc.gov.uk/collection/cyber-assessment-framework" target="_blank" rel="noopener">NCSC Cyber Assessment Framework (CAF)<span class="visually-hidden"> (opens in a new tab)</span></a></dt>
@@ -456,21 +408,20 @@
     <section class="band arch-section" id="templates" aria-labelledby="templates-title">
       <div class="wrap arch-prose">
         <h2 id="templates-title" class="section-title">Templates for security architects</h2>
-        <p>Ten fill-in templates for the documents you will be asked for at each stage of a service, in the order you usually need them. Each one explains what good looks like and has a worked example. They work in your browser with no account, your answers stay on your device, and you can print, save as PDF or download for Word. Especially useful if you are starting out in the role.</p>
+        <p>Ten fill-in forms for the documents you will be asked for. Answers stay on your device. You can print, save as PDF or download for Word.</p>
         <ul class="arch-tpl-list">
-          <li><a href="/architect/templates/data-and-sensitivity-summary/">Data and sensitivity summary</a>: what data the service holds, how sensitive it is and who owns it.</li>
-          <li><a href="/architect/templates/risk-register/">Risk register starter</a>: likelihood, impact, owner and treatment.</li>
-          <li><a href="/architect/templates/risk-owners-and-sign-off/">Risk owners and sign-off</a>: who owns each risk decision, and a record of each sign-off.</li>
-          <li><a href="/architect/templates/threat-model/">Threat model worksheet (STRIDE)</a>: what could go wrong, and what you will do about it.</li>
-          <li><a href="/architect/templates/security-design/">One-page security design</a>: how a service is kept secure, on one page.</li>
-          <li><a href="/architect/templates/decision-record/">Architecture decision record</a>: one important decision, the options and why.</li>
-          <li><a href="/architect/templates/supplier-assurance/">Supplier assurance questionnaire</a>: questions for suppliers, including hardware and supply chain.</li>
-          <li><a href="/architect/templates/ready-for-beta/">Ready for beta checklist</a>: the Beta gate questions, with evidence and a decision.</li>
-          <li><a href="/architect/templates/live-security-plan/">Live security plan</a>: monitoring, patching, incidents, access reviews, backups and reviews.</li>
-          <li><a href="/architect/templates/decommission-and-disposal-plan/">Decommission and disposal plan</a>: close a service safely, leaving no data or access behind.</li>
+          <li><a href="/architect/templates/data-and-sensitivity-summary/">Data and sensitivity summary</a></li>
+          <li><a href="/architect/templates/risk-register/">Risk register starter</a></li>
+          <li><a href="/architect/templates/risk-owners-and-sign-off/">Risk owners and sign-off</a></li>
+          <li><a href="/architect/templates/threat-model/">Threat model worksheet (STRIDE)</a></li>
+          <li><a href="/architect/templates/security-design/">One-page security design</a></li>
+          <li><a href="/architect/templates/decision-record/">Architecture decision record</a></li>
+          <li><a href="/architect/templates/supplier-assurance/">Supplier assurance questionnaire</a></li>
+          <li><a href="/architect/templates/ready-for-beta/">Ready for beta checklist</a></li>
+          <li><a href="/architect/templates/live-security-plan/">Live security plan</a></li>
+          <li><a href="/architect/templates/decommission-and-disposal-plan/">Decommission and disposal plan</a></li>
         </ul>
         <p><a class="btn btn-primary" href="/architect/templates/">Open the templates</a></p>
-        <p>For a gate-by-gate list of what to check and which artefact to produce, use the <a href="/architect/checklist/">project checklist</a>.</p>
       </div>
     </section>
 
@@ -478,26 +429,22 @@
     <section class="band arch-section" id="cryptography" aria-labelledby="cryptography-title">
       <div class="wrap arch-prose">
         <h2 id="cryptography-title" class="section-title">Cryptography for security architects</h2>
-        <p>Practical guidance on what cryptography solves, where plaintext lives, approved primitives, key custody, PKI and post-quantum migration.</p>
-        <div class="arch-start-card">
-          <h3 class="arch-start-card-title">Choosing and operating cryptography</h3>
-          <p>Use this when a design review asks which algorithms to allow, who holds the keys, and how long the data must stay confidential.</p>
-          <p><a class="btn btn-primary" href="/architect/cryptography/">Open the cryptography guide</a></p>
-          <p>Worked example: <a href="/architect/cryptography/aws-analytics-example/">AWS analytics and ML with personal data</a>.</p>
-        </div>
+        <p>What cryptography solves, where plaintext lives, approved algorithms, key custody and post-quantum migration. Use it in a design review.</p>
+        <p><a class="btn btn-primary" href="/architect/cryptography/">Open the cryptography guide</a></p>
+        <p>Worked example: <a href="/architect/cryptography/aws-analytics-example/">AWS analytics and ML with personal data</a>.</p>
       </div>
     </section>
 
     <section class="band arch-section" id="patterns" aria-labelledby="patterns-title">
       <div class="wrap arch-prose">
         <h2 id="patterns-title" class="section-title">Patterns library</h2>
-        <p>Reusable, vendor-neutral security designs for problems that come up again and again. Each pattern has a simple diagram, the main risks, the usual controls, common mistakes and the NCSC guidance it maps to.</p>
+        <p>Reusable, vendor-neutral security designs for problems that come up again and again.</p>
         <ul class="arch-tpl-list">
-          <li><a href="/architect/patterns/zero-trust-access/">Zero trust access</a>: access to each application based on who you are and your device.</li>
-          <li><a href="/architect/patterns/secure-cloud-landing-zone/">Secure cloud landing zone</a>: cloud accounts, guardrails and shared services set up first.</li>
-          <li><a href="/architect/patterns/secrets-and-key-management/">Secrets and key management</a>: passwords, API keys, certificates and keys kept out of code.</li>
-          <li><a href="/architect/patterns/logging-to-a-siem/">Logging to a SIEM</a>: the right security logs in one protected place, with someone acting on alerts.</li>
-          <li><a href="/architect/patterns/safe-third-party-integration/">Safe third-party integration</a>: connecting to a supplier without sharing more than needed.</li>
+          <li><a href="/architect/patterns/zero-trust-access/">Zero trust access</a></li>
+          <li><a href="/architect/patterns/secure-cloud-landing-zone/">Secure cloud landing zone</a></li>
+          <li><a href="/architect/patterns/secrets-and-key-management/">Secrets and key management</a></li>
+          <li><a href="/architect/patterns/logging-to-a-siem/">Logging to a SIEM</a></li>
+          <li><a href="/architect/patterns/safe-third-party-integration/">Safe third-party integration</a></li>
         </ul>
         <p><a class="btn btn-primary" href="/architect/patterns/">Open the patterns library</a></p>
       </div>
@@ -506,7 +453,7 @@
     <section class="band arch-section" id="tools" aria-labelledby="tools-title">
       <div class="wrap">
         <h2 id="tools-title" class="section-title">Community tools for architects</h2>
-        <p class="section-intro">Free GOV Assured tools that help with the work above. Each one runs on its own govassured.com address. The full list is in the <a href="/apps">apps directory</a>.</p>
+        <p class="section-intro">Free GOV Assured tools that help with the work above. The full list is in the <a href="/apps">apps directory</a>.</p>
         <ul class="grid arch-tools">
           <li class="card arch-tool">
             <h3><a href="https://osi.govassured.com">OSI Security Rings</a></h3>

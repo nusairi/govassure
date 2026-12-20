@@ -72,6 +72,7 @@ SERVED = [
     "architect/cryptography/index.html",
     "architect/cryptography/aws-analytics-example/index.html",
     "architect/checklist/index.html",
+    "architect/glossary/index.html",
     "architect/beginners/index.html",
     "architect/beginners/1-role/index.html",
     "architect/beginners/2-principles/index.html",

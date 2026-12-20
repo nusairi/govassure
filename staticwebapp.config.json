@@ -210,6 +210,19 @@
       }
     },
     {
+      "route": "/architect/glossary",
+      "rewrite": "/architect/glossary/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/architect/glossary/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
       "route": "/architect/templates",
       "rewrite": "/architect/templates/index.html",
       "headers": {
