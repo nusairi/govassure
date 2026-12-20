@@ -130,7 +130,7 @@ function watchErrors(p, errs) {
     const sm = await (await p.goto(B + '/sitemap.xml')).text();
     ok(sm.includes('/architect/checklist/</loc>'), 'sitemap has project checklist');
     const apps = await (await p.goto(B + '/data/apps.json')).json();
-    ok(apps.apps.some(a => a.id === 'architect-checklist' && a.url === 'https://www.govassured.com/architect/checklist/'), 'apps.json lists the checklist');
+    ok(apps.apps.some(a => a.id === 'architect-checklist' && a.url === '/architect/checklist/'), 'apps.json lists the checklist');
     await ctx.close();
   }
 

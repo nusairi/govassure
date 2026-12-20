@@ -100,7 +100,7 @@ if 'href="/architect/checklist/"' not in arch:
     problems.append("/architect/ has no project checklist link")
 
 apps = (ROOT / "data" / "apps.json").read_text(encoding="utf-8")
-if "https://www.govassured.com/architect/checklist/" not in apps:
+if '"/architect/checklist/"' not in apps:
     problems.append("data/apps.json has no Security Architect Project Checklist card")
 
 secrets = (ROOT / "architect" / "patterns" / "secrets-and-key-management" / "index.html").read_text(encoding="utf-8")
