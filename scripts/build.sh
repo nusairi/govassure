@@ -64,10 +64,10 @@ for f in "${SEN_FILES[@]}"; do
 done
 rm -rf "$out/api/node_modules"
 
-# Cache-bust CSS/JS when the versioning script is present.
-if [ -f "$here/scripts/version_assets.py" ]; then
-  python3 "$here/scripts/version_assets.py" "$out/app"
-fi
+# Cache-bust every local CSS/JS URL in the deploy folder, including
+# /architect-artex.css and /architect-artex.js, so a new release cannot be
+# hidden behind a browser cache of the previous file.
+python3 "$here/scripts/version_assets.py" "$out/app"
 python3 "$here/scripts/check_links.py"
 python3 "$here/scripts/check_architect_pages.py"
 python3 "$here/scripts/check_start_pages.py"

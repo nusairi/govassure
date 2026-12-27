@@ -63,14 +63,20 @@ function watchErrors(p, errs) {
     ok(await p.$eval('[data-phase-panel="deploy"]', el => el.hidden && getComputedStyle(el).display === 'none'), `${size} artex: deploy panel hidden`);
     ok(await p.$$eval('[data-phase-panel]', xs => xs.filter(x => getComputedStyle(x).display !== 'none').length) === 1, `${size} artex: only one phase panel shown`);
 
-    await p.click('figure.artex-loop [data-loop-phase="deploy"]');
+    await p.click('[data-artex-loop] [data-loop-phase="deploy"]');
     ok(await p.$eval('[data-phase-panel="deploy"]', el => !el.hidden), `${size} artex: SVG deploy switches panel`);
     ok((await p.textContent('[data-phase-panel="deploy"]')).includes('Kudu'), `${size} artex: deploy panel mentions Kudu`);
+    ok(await p.getAttribute('[data-artex-loop] [data-loop-phase="deploy"]', 'aria-pressed') === 'true', `${size} artex: SVG deploy aria-pressed`);
     ok(await p.getAttribute('[data-artex-phase-tabs] [data-loop-phase="deploy"]', 'aria-pressed') === 'true', `${size} artex: deploy tab pressed`);
+    ok((await p.textContent('#artex-phase-indicator')).includes('Phase 6 of 8'), `${size} artex: phase indicator updates`);
+    await p.click('[data-artex-loop] [data-loop-phase="code"]');
+    ok(await p.$eval('[data-phase-panel="code"]', el => !el.hidden), `${size} artex: SVG code switches panel`);
+    ok(await p.getAttribute('[data-artex-loop] [data-loop-phase="code"]', 'aria-pressed') === 'true', `${size} artex: SVG code aria-pressed`);
     await p.click('[data-artex-phase-tabs] [data-loop-phase="code"]');
     ok(await p.$eval('[data-phase-panel="code"]', el => !el.hidden), `${size} artex: code tab switches panel`);
     await p.click('[data-phase-next]');
     ok(await p.$eval('[data-phase-panel="build"]', el => !el.hidden), `${size} artex: next phase is build`);
+    ok((await p.textContent('#artex-phase-indicator')).includes('Build'), `${size} artex: indicator shows Build`);
 
     await p.click('[data-artex-view] [data-view="attack"]');
     ok(await p.getAttribute('[data-artex-view] [data-view="attack"]', 'aria-pressed') === 'true', `${size} artex: attack-only pressed`);
@@ -95,16 +101,35 @@ function watchErrors(p, errs) {
     await p.fill('#artex-search', 'LAPS');
     ok((await p.$$eval('[data-control]', xs => xs.filter(x => !x.hidden).map(x => x.getAttribute('data-control')))).includes('19'), `${size} artex: search LAPS`);
     await p.fill('#artex-search', '');
+    await p.selectOption('#artex-role', 'Cloud Eng');
+    ok(await p.$eval('#artex-drawer', el => !el.hidden), `${size} artex: role filter opens drawer`);
+    const cloud = await p.$$eval('[data-control]', xs => xs.filter(x => !x.hidden).map(x => x.getAttribute('data-role')));
+    ok(cloud.length > 0 && cloud.every(r => r === 'Cloud Eng'), `${size} artex: role filter Cloud Eng (${cloud.length})`);
+    await p.fill('#artex-search', 'Kudu');
+    ok((await p.$$eval('[data-control]', xs => xs.filter(x => !x.hidden).map(x => x.getAttribute('data-control')))).includes('17'), `${size} artex: role plus search Kudu`);
+    await p.fill('#artex-search', '');
+    await p.selectOption('#artex-role', 'all');
     await p.click('#artex-browse');
     ok(await p.$eval('#artex-drawer', el => !el.hidden), `${size} artex: browse opens drawer`);
 
     await p.click('[data-replay-mode="hardened"]');
     ok(await p.getAttribute('[data-replay-mode="hardened"]', 'aria-pressed') === 'true', `${size} artex: hardened replay pressed`);
     ok(await p.$eval('[data-replay-panel="0"][data-replay-mode="hardened"]', el => !el.hidden), `${size} artex: hardened panel visible`);
+    ok((await p.textContent('#artex-threat-label')).includes('Recon held') || (await p.textContent('#artex-threat-label')).includes('Chain Broken'), `${size} artex: hardened threat label`);
+    await p.click('[data-kill-stage="2"]');
+    ok(await p.getAttribute('.artex-replay-steps [data-replay-step="1"]', 'aria-pressed') === 'true', `${size} artex: kill stage 2 selects 00:15`);
+    ok((await p.textContent('#artex-threat-label')).includes('Chain Broken at 00:15'), `${size} artex: hardened bar says chain broken`);
+    ok(await p.$eval('#artex-threat-bar', el => Number(el.value) === 0), `${size} artex: hardened threat bar at 0`);
+    ok((await p.textContent('[data-replay-panel="1"][data-replay-mode="hardened"]')).includes('DevSecOps Control Triggered'), `${size} artex: hardened 2-col panel`);
     await p.click('[data-replay-step="5"]');
     ok((await p.textContent('[data-replay-panel="5"][data-replay-mode="hardened"]')).includes('Export never starts'), `${size} artex: hardened 02:50 panel`);
     ok(await p.$eval('[data-kill-stage="5"]', el => el.classList.contains('is-blocked')), `${size} artex: hardened marks later stages blocked`);
     await p.click('[data-replay-mode="unhardened"]');
+    await p.click('[data-kill-stage="5"]');
+    ok(await p.getAttribute('.artex-replay-steps [data-replay-step="5"]', 'aria-pressed') === 'true', `${size} artex: kill stage 5 selects 02:50`);
+    ok((await p.textContent('#artex-threat-label')).includes('100%'), `${size} artex: unhardened bar reaches 100%`);
+    ok(await p.$eval('#artex-threat-bar', el => Number(el.value) === 100), `${size} artex: unhardened threat bar value`);
+    ok((await p.textContent('[data-replay-panel="5"][data-replay-mode="unhardened"]')).includes('Blind Spot / No Alert'), `${size} artex: unhardened 2-col panel`);
     await p.click('[data-replay-step="2"]');
     ok((await p.textContent('#artex-graph-state')).includes('Knowledge graph state'), `${size} artex: graph readout updates`);
     await p.click('#artex-play');

@@ -13,6 +13,8 @@
   var panels = Array.prototype.slice.call(document.querySelectorAll("[data-phase-panel]"));
   var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-loop-phase]"));
   var searchInput = document.getElementById("artex-search");
+  var roleSelect = document.getElementById("artex-role");
+  var phaseIndicator = document.getElementById("artex-phase-indicator");
   var browseBtn = document.getElementById("artex-browse");
   var drawer = document.getElementById("artex-drawer");
   var cards = Array.prototype.slice.call(document.querySelectorAll("[data-control]"));
@@ -20,23 +22,40 @@
   var emptyEl = document.getElementById("artex-empty");
   var phaseState = { phase: "plan", view: "both" };
   var drawerPinned = false;
+  var PHASE_LABELS = {
+    plan: "Plan",
+    code: "Code",
+    build: "Build",
+    test: "Test",
+    release: "Release",
+    deploy: "Deploy",
+    operate: "Operate",
+    monitor: "Monitor"
+  };
 
   function setPhase(phase) {
     if (PHASES.indexOf(phase) === -1) phase = "plan";
     phaseState.phase = phase;
     panels.forEach(function (panel) {
-      panel.hidden = panel.getAttribute("data-phase-panel") !== phase;
+      var on = panel.getAttribute("data-phase-panel") === phase;
+      panel.hidden = !on;
+      panel.classList.remove("is-swap");
+      if (on) {
+        void panel.offsetWidth;
+        panel.classList.add("is-swap");
+      }
     });
+    if (phaseIndicator) {
+      phaseIndicator.textContent = "Phase " + (PHASES.indexOf(phase) + 1) + " of 8 · " + PHASE_LABELS[phase];
+    }
     nodes.forEach(function (node) {
       var on = node.getAttribute("data-loop-phase") === phase;
       node.classList.toggle("is-active", on);
       if (node.getAttribute("role") === "button") node.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    if (phaseTabs) {
-      Array.prototype.forEach.call(phaseTabs.querySelectorAll("button[data-loop-phase]"), function (btn) {
-        btn.setAttribute("aria-pressed", btn.getAttribute("data-loop-phase") === phase ? "true" : "false");
-      });
-    }
+    Array.prototype.forEach.call(document.querySelectorAll("button[data-loop-phase]"), function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-loop-phase") === phase ? "true" : "false");
+    });
   }
 
   function setView(view) {
@@ -94,16 +113,18 @@
 
   function applySearch() {
     var query = ((searchInput && searchInput.value) || "").trim().toLowerCase();
+    var role = (roleSelect && roleSelect.value) || "all";
     var shown = 0;
     cards.forEach(function (card) {
       var hay = (card.getAttribute("data-search") || card.textContent || "").toLowerCase();
-      var match = !query || hay.indexOf(query) !== -1;
+      var roleOk = role === "all" || card.getAttribute("data-role") === role;
+      var match = roleOk && (!query || hay.indexOf(query) !== -1);
       card.hidden = !match;
       if (match) shown += 1;
     });
     if (countEl) countEl.textContent = "Showing " + shown + " of " + TOTAL + " controls";
     if (emptyEl) emptyEl.hidden = shown !== 0;
-    if (drawer) drawer.hidden = !(query || drawerPinned);
+    if (drawer) drawer.hidden = !(query || role !== "all" || drawerPinned);
     if (browseBtn) {
       browseBtn.setAttribute("aria-expanded", drawer && !drawer.hidden ? "true" : "false");
       browseBtn.textContent = drawer && !drawer.hidden && drawerPinned ? "Hide all 29" : "Browse all 29";
@@ -111,6 +132,7 @@
   }
 
   if (searchInput) searchInput.addEventListener("input", applySearch);
+  if (roleSelect) roleSelect.addEventListener("change", applySearch);
   if (browseBtn && drawer) {
     browseBtn.addEventListener("click", function () {
       drawerPinned = !drawerPinned;
@@ -122,11 +144,36 @@
     applySearch();
   }
 
-  var replayRoot = document.querySelector("[data-artex-replay]");
+  var replayRoot = document.getElementById("replay");
   var replaySteps = Array.prototype.slice.call(document.querySelectorAll("[data-replay-step]"));
   var replayPanels = Array.prototype.slice.call(document.querySelectorAll("[data-replay-panel]"));
   var killItems = Array.prototype.slice.call(document.querySelectorAll("[data-kill-stage]"));
   var graphEl = document.getElementById("artex-graph-state");
+  var threat = document.getElementById("artex-threat");
+  var threatBar = document.getElementById("artex-threat-bar");
+  var threatLabel = document.getElementById("artex-threat-label");
+  var threatPct = {
+    unhardened: [12, 28, 46, 64, 82, 100],
+    hardened: [18, 0, 0, 0, 0, 0]
+  };
+  var threatText = {
+    unhardened: [
+      "00:00 → 02:50 · Threat rising · Recon",
+      "00:15 · Threat rising · Edge exploit",
+      "00:45 · Threat rising · Cloud keys",
+      "01:30 · Threat rising · AD movement",
+      "02:15 · Threat rising · Persistence",
+      "100% — Privileged Access & Bulk Exfil"
+    ],
+    hardened: [
+      "00:00 · Recon held by inventory and burst alerts",
+      "Chain Broken at 00:15 — 0% Exfil",
+      "Chain Broken at 00:15 — 0% Exfil",
+      "Chain Broken at 00:15 — 0% Exfil",
+      "Chain Broken at 00:15 — 0% Exfil",
+      "Chain Broken at 00:15 — 0% Exfil"
+    ]
+  };
   var playBtn = document.getElementById("artex-play");
   var replay = { step: 0, mode: "unhardened", timer: null };
   var replayCopy = [
@@ -157,10 +204,15 @@
     var live = replayCopy[replay.step].live;
     killItems.forEach(function (item) {
       var n = Number(item.getAttribute("data-kill-stage"));
+      var stepForStage = Number(item.getAttribute("data-replay-step"));
       item.classList.remove("is-live", "is-blocked");
+      item.setAttribute("aria-pressed", stepForStage === replay.step || (n === 5 && replay.step >= 4) ? "true" : "false");
       if (replay.mode === "hardened" && n > 2) item.classList.add("is-blocked");
       else if (n <= live) item.classList.add("is-live");
     });
+    if (threat) threat.setAttribute("data-mode", replay.mode);
+    if (threatBar) threatBar.value = threatPct[replay.mode][replay.step];
+    if (threatLabel) threatLabel.textContent = threatText[replay.mode][replay.step];
     if (graphEl) {
       graphEl.textContent = replay.mode === "hardened"
         ? "Knowledge graph state: " + hardenedCopy[replay.step]

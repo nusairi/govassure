@@ -98,70 +98,87 @@
         </div>
 
         <figure class="artex-loop" data-artex-loop data-view="both">
-          <svg viewBox="0 0 1120 400" role="img" aria-labelledby="loop-title loop-desc">
+          <svg viewBox="0 0 1120 430" role="img" aria-labelledby="loop-title loop-desc">
             <title id="loop-title">DevSecOps infinity loop with ARTEX shared knowledge graph</title>
-            <desc id="loop-desc">Left loop is Plan, Code, Build and Test. Right loop is Release, Deploy, Operate and Monitor and Respond. The centre hub is the ARTEX shared knowledge graph. Each phase is selectable.</desc>
-            <ellipse class="artex-loop-track" cx="300" cy="200" rx="230" ry="138"></ellipse>
-            <ellipse class="artex-loop-track-sec" cx="820" cy="200" rx="230" ry="138"></ellipse>
+            <desc id="loop-desc">A continuous figure-8 runs Plan, Code, Build, Test, Release, Deploy, Operate and Monitor, crossing through the ARTEX shared knowledge graph. Each numbered phase is selectable.</desc>
+            <defs>
+              <marker id="artex-loop-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <path d="M0,0 L9,4.5 L0,9 Z" fill="#f0c987"></path>
+              </marker>
+            </defs>
+            <path class="artex-loop-path" d="M560 215 C560 78 214 42 168 215 C122 388 470 392 560 215 C650 38 998 42 1044 215 C1090 388 650 392 560 215" marker-mid="url(#artex-loop-arrow)"></path>
             <text class="artex-loop-side" x="300" y="28" text-anchor="middle">Dev</text>
             <text class="artex-loop-side" x="820" y="28" text-anchor="middle">SecOps</text>
-            <path class="artex-loop-dash" d="M470 200 H500"></path>
-            <path class="artex-loop-dash" d="M620 200 H650"></path>
-            <rect class="artex-loop-hub" x="500" y="158" width="120" height="84" rx="10"></rect>
-            <text class="artex-loop-hub-label" x="560" y="190" text-anchor="middle">ARTEX graph</text>
-            <text class="artex-loop-hub-sub" x="560" y="210" text-anchor="middle">Planner feedback</text>
-            <text class="artex-loop-hub-sub" x="560" y="226" text-anchor="middle">across phases</text>
+            <rect class="artex-loop-hub" x="498" y="172" width="124" height="86" rx="12"></rect>
+            <text class="artex-loop-hub-label" x="560" y="204" text-anchor="middle">ARTEX graph</text>
+            <text class="artex-loop-hub-sub" x="560" y="224" text-anchor="middle">Planner feedback</text>
+            <text class="artex-loop-hub-sub" x="560" y="240" text-anchor="middle">across phases</text>
 
-            <g class="artex-loop-node is-active" data-loop-phase="plan" role="button" tabindex="0" aria-pressed="true" aria-label="Plan phase">
-              <rect class="artex-loop-box" x="246" y="48" width="108" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="300" y="75" text-anchor="middle">Plan</text>
+            <g class="artex-loop-node is-active" data-loop-phase="plan" role="button" tabindex="0" aria-pressed="true" aria-label="01 Plan phase">
+              <rect class="artex-loop-box" x="246" y="52" width="118" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="262" cy="76" r="12"></circle>
+              <text class="artex-loop-num-label" x="262" y="80" text-anchor="middle">01</text>
+              <text class="artex-loop-label" x="314" y="81" text-anchor="middle">Plan</text>
             </g>
-            <g class="artex-loop-node" data-loop-phase="code" role="button" tabindex="0" aria-pressed="false" aria-label="Code phase">
-              <rect class="artex-loop-box" x="42" y="179" width="108" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="96" y="206" text-anchor="middle">Code</text>
+            <g class="artex-loop-node" data-loop-phase="code" role="button" tabindex="0" aria-pressed="false" aria-label="02 Code phase">
+              <rect class="artex-loop-box" x="36" y="191" width="118" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="52" cy="215" r="12"></circle>
+              <text class="artex-loop-num-label" x="52" y="219" text-anchor="middle">02</text>
+              <text class="artex-loop-label" x="104" y="220" text-anchor="middle">Code</text>
             </g>
-            <g class="artex-loop-node" data-loop-phase="build" role="button" tabindex="0" aria-pressed="false" aria-label="Build phase">
-              <rect class="artex-loop-box" x="246" y="310" width="108" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="300" y="337" text-anchor="middle">Build</text>
+            <g class="artex-loop-node" data-loop-phase="build" role="button" tabindex="0" aria-pressed="false" aria-label="03 Build phase">
+              <rect class="artex-loop-box" x="246" y="330" width="118" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="262" cy="354" r="12"></circle>
+              <text class="artex-loop-num-label" x="262" y="358" text-anchor="middle">03</text>
+              <text class="artex-loop-label" x="314" y="359" text-anchor="middle">Build</text>
             </g>
-            <g class="artex-loop-node" data-loop-phase="test" role="button" tabindex="0" aria-pressed="false" aria-label="Test phase">
-              <rect class="artex-loop-box" x="392" y="179" width="108" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="446" y="206" text-anchor="middle">Test</text>
+            <g class="artex-loop-node" data-loop-phase="test" role="button" tabindex="0" aria-pressed="false" aria-label="04 Test phase">
+              <rect class="artex-loop-box" x="368" y="191" width="118" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="384" cy="215" r="12"></circle>
+              <text class="artex-loop-num-label" x="384" y="219" text-anchor="middle">04</text>
+              <text class="artex-loop-label" x="436" y="220" text-anchor="middle">Test</text>
             </g>
-            <g class="artex-loop-node" data-loop-phase="release" role="button" tabindex="0" aria-pressed="false" aria-label="Release phase">
-              <rect class="artex-loop-box" x="620" y="179" width="108" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="674" y="206" text-anchor="middle">Release</text>
+            <g class="artex-loop-node" data-loop-phase="release" role="button" tabindex="0" aria-pressed="false" aria-label="05 Release phase">
+              <rect class="artex-loop-box" x="634" y="191" width="128" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="650" cy="215" r="12"></circle>
+              <text class="artex-loop-num-label" x="650" y="219" text-anchor="middle">05</text>
+              <text class="artex-loop-label" x="708" y="220" text-anchor="middle">Release</text>
             </g>
-            <g class="artex-loop-node" data-loop-phase="deploy" role="button" tabindex="0" aria-pressed="false" aria-label="Deploy phase">
-              <rect class="artex-loop-box" x="766" y="48" width="108" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="820" y="75" text-anchor="middle">Deploy</text>
+            <g class="artex-loop-node" data-loop-phase="deploy" role="button" tabindex="0" aria-pressed="false" aria-label="06 Deploy phase">
+              <rect class="artex-loop-box" x="756" y="52" width="128" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="772" cy="76" r="12"></circle>
+              <text class="artex-loop-num-label" x="772" y="80" text-anchor="middle">06</text>
+              <text class="artex-loop-label" x="830" y="81" text-anchor="middle">Deploy</text>
             </g>
-            <g class="artex-loop-node" data-loop-phase="operate" role="button" tabindex="0" aria-pressed="false" aria-label="Operate phase">
-              <rect class="artex-loop-box" x="970" y="179" width="108" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="1024" y="206" text-anchor="middle">Operate</text>
+            <g class="artex-loop-node" data-loop-phase="operate" role="button" tabindex="0" aria-pressed="false" aria-label="07 Operate phase">
+              <rect class="artex-loop-box" x="966" y="191" width="128" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="982" cy="215" r="12"></circle>
+              <text class="artex-loop-num-label" x="982" y="219" text-anchor="middle">07</text>
+              <text class="artex-loop-label" x="1040" y="220" text-anchor="middle">Operate</text>
             </g>
-            <g class="artex-loop-node" data-loop-phase="monitor" role="button" tabindex="0" aria-pressed="false" aria-label="Monitor and Respond phase">
-              <rect class="artex-loop-box" x="748" y="310" width="144" height="42" rx="8"></rect>
-              <text class="artex-loop-label" x="820" y="337" text-anchor="middle">Monitor</text>
+            <g class="artex-loop-node" data-loop-phase="monitor" role="button" tabindex="0" aria-pressed="false" aria-label="08 Monitor and Respond phase">
+              <rect class="artex-loop-box" x="746" y="330" width="148" height="48" rx="10"></rect>
+              <circle class="artex-loop-num" cx="762" cy="354" r="12"></circle>
+              <text class="artex-loop-num-label" x="762" y="358" text-anchor="middle">08</text>
+              <text class="artex-loop-label" x="830" y="359" text-anchor="middle">Monitor</text>
             </g>
           </svg>
-          <figcaption>Click a phase on the loop, or use the tabs and Previous / Next. The dashed links show the planner reading and writing the shared knowledge graph.</figcaption>
+          <figcaption>The gold figure-8 runs Plan to Monitor and back to Plan. The path crosses the ARTEX knowledge graph, where the planner reads findings and assigns the next task.</figcaption>
         </figure>
 
-        <div class="artex-phase-tabs" data-artex-phase-tabs>
-          <div class="artex-stepper">
-            <button type="button" data-phase-prev>Previous phase</button>
-            <button type="button" data-phase-next>Next phase</button>
-          </div>
-          <button type="button" data-loop-phase="plan" aria-pressed="true">Plan</button>
-          <button type="button" data-loop-phase="code" aria-pressed="false">Code</button>
-          <button type="button" data-loop-phase="build" aria-pressed="false">Build</button>
-          <button type="button" data-loop-phase="test" aria-pressed="false">Test</button>
-          <button type="button" data-loop-phase="release" aria-pressed="false">Release</button>
-          <button type="button" data-loop-phase="deploy" aria-pressed="false">Deploy</button>
-          <button type="button" data-loop-phase="operate" aria-pressed="false">Operate</button>
-          <button type="button" data-loop-phase="monitor" aria-pressed="false">Monitor &amp; Respond</button>
+        <div class="artex-phase-nav" data-artex-phase-tabs>
+          <button type="button" data-phase-prev aria-label="Previous phase">←</button>
+          <button type="button" data-loop-phase="plan" aria-pressed="true">01 Plan</button>
+          <button type="button" data-loop-phase="code" aria-pressed="false">02 Code</button>
+          <button type="button" data-loop-phase="build" aria-pressed="false">03 Build</button>
+          <button type="button" data-loop-phase="test" aria-pressed="false">04 Test</button>
+          <button type="button" data-loop-phase="release" aria-pressed="false">05 Release</button>
+          <button type="button" data-loop-phase="deploy" aria-pressed="false">06 Deploy</button>
+          <button type="button" data-loop-phase="operate" aria-pressed="false">07 Operate</button>
+          <button type="button" data-loop-phase="monitor" aria-pressed="false">08 Monitor</button>
+          <button type="button" data-phase-next aria-label="Next phase">→</button>
         </div>
+        <p class="artex-phase-indicator" id="artex-phase-indicator" aria-live="polite">Phase 1 of 8 · Plan</p>
 
         <article class="artex-split" data-phase-panel="plan" data-view="both">
           <div class="artex-atk-card">
@@ -455,41 +472,49 @@
         <div class="artex-searchbar">
           <label for="artex-search">Search all 29 controls</label>
           <input id="artex-search" type="search" placeholder="e.g. Kudu, LAPS, OIDC, SIEM" autocomplete="off">
+          <label for="artex-role">Role</label>
+          <select id="artex-role">
+            <option value="all">All roles</option>
+            <option value="Architect">Architect</option>
+            <option value="Dev">Dev</option>
+            <option value="Cloud Eng">Cloud Eng</option>
+            <option value="SecOps">SecOps</option>
+          </select>
           <p class="artex-status"><span id="artex-count" aria-live="polite">Showing 29 of 29 controls</span></p>
           <p><button type="button" id="artex-browse" aria-expanded="false" aria-controls="artex-drawer">Browse all 29</button></p>
         </div>
         <div class="artex-drawer" id="artex-drawer">
           <p id="artex-empty" class="artex-empty" hidden>No controls match that search.</p>
           <ul class="artex-cards" id="artex-controls">
-            <li class="artex-card" data-control="1" data-search="Plan machine-speed threat modelling pre-approved containment"><h3>1. Machine-speed threat modelling</h3><p>Plan · Architect · P0</p></li>
-            <li class="artex-card" data-control="2" data-search="Plan verified identity self-registration pentest artex zzpentest"><h3>2. Verified identity for self-registration</h3><p>Plan · SecOps · P0</p></li>
-            <li class="artex-card" data-control="3" data-search="Plan supplier MSP third-party app consent"><h3>3. Supplier and app consent review</h3><p>Plan · Architect · P1</p></li>
-            <li class="artex-card" data-control="4" data-search="Code hardcoded JavaScript config env secrets push protection"><h3>4. Remove hardcoded secrets</h3><p>Code · Dev · P0</p></li>
-            <li class="artex-card" data-control="5" data-search="Code parameterised queries SSRF allow-lists SAST"><h3>5. Parameterised queries, SSRF allow-lists and SAST</h3><p>Code · Dev · P0</p></li>
-            <li class="artex-card" data-control="6" data-search="Code server-side object-level authorisation IDOR API"><h3>6. Server-side object-level authorisation</h3><p>Code · Dev · P0</p></li>
-            <li class="artex-card" data-control="7" data-search="Code generic unauthenticated errors"><h3>7. Generic unauthenticated errors</h3><p>Code · Dev · P1</p></li>
-            <li class="artex-card" data-control="8" data-search="Build pinned dependencies SBOM SCA"><h3>8. Pinned dependencies, SBOM and SCA</h3><p>Build · Dev · P1</p></li>
-            <li class="artex-card" data-control="9" data-search="Build pipeline image IaC secret scanning"><h3>9. Pipeline, image and IaC secret scanning</h3><p>Build · Cloud Eng · P0</p></li>
-            <li class="artex-card" data-control="10" data-search="Build signed immutable builds"><h3>10. Signed immutable builds</h3><p>Build · Dev · P1</p></li>
-            <li class="artex-card" data-control="11" data-search="Test DAST cross-user API authorisation"><h3>11. DAST and cross-user API tests</h3><p>Test · Dev · P0</p></li>
-            <li class="artex-card" data-control="12" data-search="Test file upload endpoint"><h3>12. File upload endpoint testing</h3><p>Test · Dev · P0</p></li>
-            <li class="artex-card" data-control="13" data-search="Test detection alerts bursty probing"><h3>13. Test detections under bursty probing</h3><p>Test · SecOps · P1</p></li>
-            <li class="artex-card" data-control="14" data-search="Release staging pre-prod authentication"><h3>14. Production-grade authentication on staging</h3><p>Release · Cloud Eng · P0</p></li>
-            <li class="artex-card" data-control="15" data-search="Release CVE-2026-142748 NemesIIS patch reboot key rotation"><h3>15. Fast edge remote-code patching</h3><p>Release · SecOps · P0</p></li>
-            <li class="artex-card" data-control="16" data-search="Release architecture review public endpoints"><h3>16. Architecture review before public endpoints</h3><p>Release · Architect · P1</p></li>
-            <li class="artex-card" data-control="17" data-search="Deploy Kudu SCM hypervisors backups publishing"><h3>17. Lock down Kudu, SCM, hypervisors and backups</h3><p>Deploy · Cloud Eng · P0</p></li>
-            <li class="artex-card" data-control="18" data-search="Deploy least-privilege IAM managed identities OIDC"><h3>18. Least-privilege IAM and short-lived OIDC</h3><p>Deploy · Cloud Eng · P0</p></li>
-            <li class="artex-card" data-control="19" data-search="Deploy Windows LAPS gMSA AD tiering JIT RDP SSH"><h3>19. LAPS, gMSA, AD tiering and identity sensors</h3><p>Deploy · Cloud Eng · P0</p></li>
-            <li class="artex-card" data-control="20" data-search="Deploy shared-key anonymous storage app consent"><h3>20. Disable shared-key storage and restrict consent</h3><p>Deploy · Architect · P1</p></li>
-            <li class="artex-card" data-control="21" data-search="Operate phishing-resistant MFA Conditional Access legacy"><h3>21. Phishing-resistant MFA and Conditional Access</h3><p>Operate · SecOps · P0</p></li>
-            <li class="artex-card" data-control="22" data-search="Operate self-registration new admins webhooks"><h3>22. Vet self-registration; alert on new admins</h3><p>Operate · SecOps · P0</p></li>
-            <li class="artex-card" data-control="23" data-search="Operate egress allow-lists DLP bulk export"><h3>23. Egress allow-lists and DLP export limits</h3><p>Operate · Cloud Eng · P1</p></li>
-            <li class="artex-card" data-control="24" data-search="Operate network segmentation IP blocks Tor"><h3>24. Network segmentation</h3><p>Operate · Architect · P0</p></li>
-            <li class="artex-card" data-control="25" data-search="Monitor SIEM burst stage-transition"><h3>25. Centralised SIEM and burst detections</h3><p>Monitor · SecOps · P0</p></li>
-            <li class="artex-card" data-control="26" data-search="Monitor cloud IAM dry-run enumeration"><h3>26. Cloud IAM and dry-run enumeration alerts</h3><p>Monitor · Cloud Eng · P1</p></li>
-            <li class="artex-card" data-control="27" data-search="Monitor bulk database storage reads"><h3>27. Alert on bulk database and storage reads</h3><p>Monitor · SecOps · P0</p></li>
-            <li class="artex-card" data-control="28" data-search="Monitor automatic attack disruption re-hunt"><h3>28. Automatic disruption and re-hunt</h3><p>Monitor · SecOps · P0</p></li>
-            <li class="artex-card" data-control="29" data-search="Monitor EDR web-shell ARTEX intent-ID"><h3>29. Blocking EDR and intent-ID hunting</h3><p>Monitor · SecOps · P1</p></li>
+            <li class="artex-card" data-control="1" data-role="Architect" data-search="Plan machine-speed threat modelling pre-approved containment"><h3>1. Machine-speed threat modelling</h3><p>Plan · Architect · P0</p></li>
+            <li class="artex-card" data-control="2" data-role="SecOps" data-search="Plan verified identity self-registration pentest artex zzpentest"><h3>2. Verified identity for self-registration</h3><p>Plan · SecOps · P0</p></li>
+            <li class="artex-card" data-control="3" data-role="Architect" data-search="Plan supplier MSP third-party app consent"><h3>3. Supplier and app consent review</h3><p>Plan · Architect · P1</p></li>
+            <li class="artex-card" data-control="4" data-role="Dev" data-search="Code hardcoded JavaScript config env secrets push protection"><h3>4. Remove hardcoded secrets</h3><p>Code · Dev · P0</p></li>
+            <li class="artex-card" data-control="5" data-role="Dev" data-search="Code parameterised queries SSRF allow-lists SAST"><h3>5. Parameterised queries, SSRF allow-lists and SAST</h3><p>Code · Dev · P0</p></li>
+            <li class="artex-card" data-control="6" data-role="Dev" data-search="Code server-side object-level authorisation IDOR API"><h3>6. Server-side object-level authorisation</h3><p>Code · Dev · P0</p></li>
+            <li class="artex-card" data-control="7" data-role="Dev" data-search="Code generic unauthenticated errors"><h3>7. Generic unauthenticated errors</h3><p>Code · Dev · P1</p></li>
+            <li class="artex-card" data-control="8" data-role="Dev" data-search="Build pinned dependencies SBOM SCA"><h3>8. Pinned dependencies, SBOM and SCA</h3><p>Build · Dev · P1</p></li>
+            <li class="artex-card" data-control="9" data-role="Cloud Eng" data-search="Build pipeline image IaC secret scanning"><h3>9. Pipeline, image and IaC secret scanning</h3><p>Build · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="10" data-role="Dev" data-search="Build signed immutable builds"><h3>10. Signed immutable builds</h3><p>Build · Dev · P1</p></li>
+            <li class="artex-card" data-control="11" data-role="Dev" data-search="Test DAST cross-user API authorisation"><h3>11. DAST and cross-user API tests</h3><p>Test · Dev · P0</p></li>
+            <li class="artex-card" data-control="12" data-role="Dev" data-search="Test file upload endpoint"><h3>12. File upload endpoint testing</h3><p>Test · Dev · P0</p></li>
+            <li class="artex-card" data-control="13" data-role="SecOps" data-search="Test detection alerts bursty probing"><h3>13. Test detections under bursty probing</h3><p>Test · SecOps · P1</p></li>
+            <li class="artex-card" data-control="14" data-role="Cloud Eng" data-search="Release staging pre-prod authentication"><h3>14. Production-grade authentication on staging</h3><p>Release · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="15" data-role="SecOps" data-search="Release CVE-2026-142748 NemesIIS patch reboot key rotation"><h3>15. Fast edge remote-code patching</h3><p>Release · SecOps · P0</p></li>
+            <li class="artex-card" data-control="16" data-role="Architect" data-search="Release architecture review public endpoints"><h3>16. Architecture review before public endpoints</h3><p>Release · Architect · P1</p></li>
+            <li class="artex-card" data-control="17" data-role="Cloud Eng" data-search="Deploy Kudu SCM hypervisors backups publishing"><h3>17. Lock down Kudu, SCM, hypervisors and backups</h3><p>Deploy · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="18" data-role="Cloud Eng" data-search="Deploy least-privilege IAM managed identities OIDC"><h3>18. Least-privilege IAM and short-lived OIDC</h3><p>Deploy · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="19" data-role="Cloud Eng" data-search="Deploy Windows LAPS gMSA AD tiering JIT RDP SSH"><h3>19. LAPS, gMSA, AD tiering and identity sensors</h3><p>Deploy · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="20" data-role="Architect" data-search="Deploy shared-key anonymous storage app consent"><h3>20. Disable shared-key storage and restrict consent</h3><p>Deploy · Architect · P1</p></li>
+            <li class="artex-card" data-control="21" data-role="SecOps" data-search="Operate phishing-resistant MFA Conditional Access legacy"><h3>21. Phishing-resistant MFA and Conditional Access</h3><p>Operate · SecOps · P0</p></li>
+            <li class="artex-card" data-control="22" data-role="SecOps" data-search="Operate self-registration new admins webhooks"><h3>22. Vet self-registration; alert on new admins</h3><p>Operate · SecOps · P0</p></li>
+            <li class="artex-card" data-control="23" data-role="Cloud Eng" data-search="Operate egress allow-lists DLP bulk export"><h3>23. Egress allow-lists and DLP export limits</h3><p>Operate · Cloud Eng · P1</p></li>
+            <li class="artex-card" data-control="24" data-role="Architect" data-search="Operate network segmentation IP blocks Tor"><h3>24. Network segmentation</h3><p>Operate · Architect · P0</p></li>
+            <li class="artex-card" data-control="25" data-role="SecOps" data-search="Monitor SIEM burst stage-transition"><h3>25. Centralised SIEM and burst detections</h3><p>Monitor · SecOps · P0</p></li>
+            <li class="artex-card" data-control="26" data-role="Cloud Eng" data-search="Monitor cloud IAM dry-run enumeration"><h3>26. Cloud IAM and dry-run enumeration alerts</h3><p>Monitor · Cloud Eng · P1</p></li>
+            <li class="artex-card" data-control="27" data-role="SecOps" data-search="Monitor bulk database storage reads"><h3>27. Alert on bulk database and storage reads</h3><p>Monitor · SecOps · P0</p></li>
+            <li class="artex-card" data-control="28" data-role="SecOps" data-search="Monitor automatic attack disruption re-hunt"><h3>28. Automatic disruption and re-hunt</h3><p>Monitor · SecOps · P0</p></li>
+            <li class="artex-card" data-control="29" data-role="SecOps" data-search="Monitor EDR web-shell ARTEX intent-ID"><h3>29. Blocking EDR and intent-ID hunting</h3><p>Monitor · SecOps · P1</p></li>
           </ul>
         </div>
       </div>
@@ -512,63 +537,163 @@
           <button type="button" data-replay-step="4" aria-pressed="false">02:15</button>
           <button type="button" data-replay-step="5" aria-pressed="false">02:50</button>
         </div>
-        <ol class="artex-kill" aria-label="Kill chain stages">
-          <li data-kill-stage="1">1. Recon</li>
-          <li data-kill-stage="2">2. Edge / API</li>
-          <li data-kill-stage="3">3. Cloud keys</li>
-          <li data-kill-stage="4">4. AD movement</li>
-          <li data-kill-stage="5">5. Persist and exfil</li>
-        </ol>
+        <div class="artex-threat" id="artex-threat" data-mode="unhardened">
+          <p id="artex-threat-label">00:00 → 02:50 · Threat rising · Recon</p>
+          <progress class="artex-threat-bar" id="artex-threat-bar" max="100" value="12">12%</progress>
+        </div>
+        <div class="artex-kill" role="group" aria-label="Kill chain stages">
+          <button type="button" data-kill-stage="1" data-replay-step="0" aria-pressed="true">1. Recon</button>
+          <button type="button" data-kill-stage="2" data-replay-step="1" aria-pressed="false">2. Edge / API</button>
+          <button type="button" data-kill-stage="3" data-replay-step="2" aria-pressed="false">3. Cloud keys</button>
+          <button type="button" data-kill-stage="4" data-replay-step="3" aria-pressed="false">4. AD movement</button>
+          <button type="button" data-kill-stage="5" data-replay-step="5" aria-pressed="false">5. Persist and exfil</button>
+        </div>
         <p class="artex-graph-state" id="artex-graph-state">Knowledge graph state: Planner seeds the graph with live hosts, titles and open ports.</p>
 
-        <div class="artex-replay-panel" data-replay-panel="0" data-replay-mode="unhardened">
-          <h3>00:00 — Goal and recon</h3>
-          <p>The planner starts T1595 scanning and T1594 site mapping. Peripheral portals answer. No ticket exists yet.</p>
+        <div class="artex-sim" data-replay-panel="0" data-replay-mode="unhardened">
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1595 / T1594</span></p>
+            <p>The planner starts scanning and victim-site mapping. Peripheral portals answer and the graph fills with live hosts.</p>
+          </article>
+          <article class="artex-sim-def is-blind">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">Blind Spot / No Alert</p>
+            <p>No ticket exists yet. The scan looks like ordinary internet noise.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="1" data-replay-mode="unhardened" hidden>
-          <h3>00:15 — Edge and API exploit</h3>
-          <p>Workers retry T1190 paths, including upload and injection flaws. A verbose error teaches the next attempt.</p>
+        <div class="artex-sim" data-replay-panel="1" data-replay-mode="unhardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1190</span></p>
+            <p>Workers retry upload, injection and authentication-bypass paths. A verbose error teaches the next attempt.</p>
+          </article>
+          <article class="artex-sim-def is-blind">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">Blind Spot / No Alert</p>
+            <p>The WAF logs a few failures. Nobody has joined the retries into one intrusion.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="2" data-replay-mode="unhardened" hidden>
-          <h3>00:45 — Cloud keys and identity</h3>
-          <p>T1552.001 and T1552.005 yield keys. Dry-run checks map T1580 and T1526. A consented backup app is ready to reuse.</p>
+        <div class="artex-sim" data-replay-panel="2" data-replay-mode="unhardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1552.001 / T1580</span></p>
+            <p>Stolen keys and metadata tokens are mapped with dry-run checks. A consented backup app is ready to reuse.</p>
+          </article>
+          <article class="artex-sim-def is-blind">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">Blind Spot / No Alert</p>
+            <p>App-only sign-ins do not look like a person at a keyboard, so the identity queue stays quiet.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="3" data-replay-mode="unhardened" hidden>
-          <h3>01:30 — AD lateral movement</h3>
-          <p>Kerberoasting, LAPS reads and T1021 remote services run in parallel with a second web chain.</p>
+        <div class="artex-sim" data-replay-panel="3" data-replay-mode="unhardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1558.003 / T1021</span></p>
+            <p>Kerberoasting, LAPS reads and remote services run in parallel with a second web chain.</p>
+          </article>
+          <article class="artex-sim-def is-blind">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">Blind Spot / No Alert</p>
+            <p>Responders are still on the first host while agents move through directory and management planes.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="4" data-replay-mode="unhardened" hidden>
-          <h3>02:15 — Persistence</h3>
-          <p>T1505.003 web shells and T1098 cloud credentials are written. T1090 proxies hide the next hop.</p>
+        <div class="artex-sim" data-replay-panel="4" data-replay-mode="unhardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1505.003 / T1098</span></p>
+            <p>Web shells and extra cloud credentials are written. Proxies hide the next hop.</p>
+          </article>
+          <article class="artex-sim-def is-blind">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">Blind Spot / No Alert</p>
+            <p>An IP block looks like containment. Agents switch to Tor and new addresses within minutes.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="5" data-replay-mode="unhardened" hidden>
-          <h3>02:50 — Bulk exfil and privileged access</h3>
-          <p>T1213.006 and T1530 bulk reads finish. The FBI window of under three hours to privileged access has closed.</p>
+        <div class="artex-sim" data-replay-panel="5" data-replay-mode="unhardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1213.006 / T1530</span></p>
+            <p>Bulk database and storage reads finish. Privileged access lands inside the FBI under-three-hour window.</p>
+          </article>
+          <article class="artex-sim-def is-blind">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">Blind Spot / No Alert</p>
+            <p>The export completes before the SIEM ticket is triaged. 100% — Privileged Access and Bulk Exfil.</p>
+          </article>
         </div>
 
-        <div class="artex-replay-panel" data-replay-panel="0" data-replay-mode="hardened" hidden>
-          <h3>00:00 — Recon meets an inventoried estate</h3>
-          <p>Unused public apps are already offline. Burst detections fire on the first scan wave. Containment is pre-approved.</p>
+        <div class="artex-sim" data-replay-panel="0" data-replay-mode="hardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1595</span></p>
+            <p>The planner still scans, but unused public apps are already offline and the graph finds fewer live targets.</p>
+          </article>
+          <article class="artex-sim-def is-held">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">DevSecOps Control Triggered</p>
+            <p>Burst detections fire on the first scan wave. Containment is pre-approved.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="1" data-replay-mode="hardened" hidden>
-          <h3>00:15 — Edge exploit is blocked</h3>
-          <p>Patched edge services, upload tests and generic errors stop the retry loop. The chain does not reach a shell.</p>
+        <div class="artex-sim" data-replay-panel="1" data-replay-mode="hardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1190</span></p>
+            <p>Workers retry the edge exploit. Patched services and generic errors give them nothing useful to chain.</p>
+          </article>
+          <article class="artex-sim-def is-held">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">DevSecOps Control Triggered</p>
+            <p>Chain Broken at 00:15 — 0% Exfil. Upload tests and fast patching stop the retry loop before a shell.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="2" data-replay-mode="hardened" hidden>
-          <h3>00:45 — Cloud keys are short-lived</h3>
-          <p>Kudu is locked down. Managed identities and short-lived OIDC mean a stolen token expires before the graph can map the estate.</p>
+        <div class="artex-sim" data-replay-panel="2" data-replay-mode="hardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1552.005</span></p>
+            <p>Workers hunt keys. Short-lived OIDC and locked Kudu leave little that still works.</p>
+          </article>
+          <article class="artex-sim-def is-held">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">DevSecOps Control Triggered</p>
+            <p>Managed identities and consent review block the stolen-app path. Dry-run enumeration raises an alert.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="3" data-replay-mode="hardened" hidden>
-          <h3>01:30 — Directory movement is contained</h3>
-          <p>LAPS, tiering and domain-controller sensors catch ticket and password reuse. Downstream stages stay blocked.</p>
+        <div class="artex-sim" data-replay-panel="3" data-replay-mode="hardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1558.003</span></p>
+            <p>Directory ticket and password reuse is attempted. Downstream stages stay blocked.</p>
+          </article>
+          <article class="artex-sim-def is-held">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">DevSecOps Control Triggered</p>
+            <p>LAPS, tiering and domain-controller sensors catch the movement and isolate the host.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="4" data-replay-mode="hardened" hidden>
-          <h3>02:15 — Persistence cannot land</h3>
-          <p>Blocking EDR and web-shell rules stop new scripts in web roots. Automatic disruption isolates the first host.</p>
+        <div class="artex-sim" data-replay-panel="4" data-replay-mode="hardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1505.003</span></p>
+            <p>Workers try to plant a web shell. Blocking EDR stops the write.</p>
+          </article>
+          <article class="artex-sim-def is-held">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">DevSecOps Control Triggered</p>
+            <p>Automatic disruption isolates the first host. Persistence cannot land.</p>
+          </article>
         </div>
-        <div class="artex-replay-panel" data-replay-panel="5" data-replay-mode="hardened" hidden>
-          <h3>02:50 — Export never starts</h3>
-          <p>Egress allow-lists and bulk-read alerts hold. After eviction, the team hunts again for intent IDs and new app credentials.</p>
+        <div class="artex-sim" data-replay-panel="5" data-replay-mode="hardened" hidden>
+          <article class="artex-sim-atk">
+            <h3>ARTEX planner and worker activity</h3>
+            <p><span class="artex-badge">T1530</span></p>
+            <p>A bulk export is attempted and fails. The graph never marks exfil complete.</p>
+          </article>
+          <article class="artex-sim-def is-held">
+            <h3>Your environment’s response</h3>
+            <p class="artex-sim-flag">DevSecOps Control Triggered</p>
+            <p>Egress allow-lists and bulk-read alerts hold. After eviction, the team hunts again for intent IDs. Export never starts.</p>
+          </article>
         </div>
       </div>
     </section>
