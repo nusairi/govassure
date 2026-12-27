@@ -62,11 +62,11 @@
       </nav>
     </div>
 
-    <section class="band arch-hero" aria-labelledby="artex-title">
+    <section class="band arch-hero artex-hero" aria-labelledby="artex-title" id="hero">
       <div class="wrap">
         <p class="eyebrow">Security Architect Corner</p>
         <h1 id="artex-title">ARTEX Autonomous AI Attacks: Attack Lifecycle &amp; DevSecOps Remediation</h1>
-        <p class="lede">How the ARTEX AI agent framework turns familiar weaknesses into intrusions that can reach privileged access in under three hours, and what to prevent, detect and fix at each DevSecOps stage.</p>
+        <p class="lede">Familiar weaknesses, chained at machine speed, and the DevSecOps controls that break the chain.</p>
         <aside class="arch-plain" aria-labelledby="plain-title">
           <h2 id="plain-title">In plain English</h2>
           <ul>
@@ -76,456 +76,573 @@
           </ul>
           <p>Unfamiliar words? See <a href="/architect/glossary/">Words explained</a>.</p>
         </aside>
-        <nav class="arch-toc artex-toc" aria-label="On this page">
-          <h2 class="arch-toc-h">On this page</h2>
-          <ol>
-            <li><a href="#what-artex">What ARTEX is and why speed changes defence</a></li>
-            <li><a href="#timeline">2026 incident timeline</a></li>
-            <li><a href="#kill-chain">Interactive 5-stage autonomous kill chain</a></li>
-            <li><a href="#devsecops">DevSecOps lifecycle prevention and remediation map</a></li>
-            <li><a href="#spotting">Spotting agentic AI attacks vs human attackers</a></li>
-            <li><a href="#hardening">Immediate 48-hour hardening checklist</a></li>
-            <li><a href="#sources">Verified sources</a></li>
-          </ol>
-        </nav>
-      </div>
-    </section>
-
-    <section class="band arch-section" id="what-artex" aria-labelledby="what-title">
-      <div class="wrap artex-wrap artex-prose">
-        <h2 id="what-title" class="section-title">What ARTEX is and why speed changes defence</h2>
-        <p>ARTEX is an open-source, Go-based autonomous penetration-testing framework. Autumn-27 published it on GitHub in July 2026. The original repository was taken down on 8 October 2026 after attacks on South Korean banks. The code then spread through forks and rebranded builds, including <strong>ScopeWeaver</strong>, <strong>AntiFox</strong>, <strong>ARTEX MX</strong>, <strong>SHRIKE</strong> and <strong>ARTEX PRO</strong>.</p>
-        <p>ARTEX does not include its own model. It plugs into an external large language model. A planner agent reads a shared knowledge graph of discovered assets and findings, then assigns short tasks to worker agents. Workers run familiar tools, then write results back to the graph. The planner reads the updated graph and chooses the next task. That loop continues until the goals are met or a time or step limit is reached.</p>
-        <p>The techniques are familiar MITRE ATT&amp;CK steps: scanning, public-facing exploits, stolen accounts, cloud permission mapping, Kerberos abuse, web shells and bulk data reads. Speed and parallelism change the game. The FBI reports that some intrusions progressed from initial targeting to privileged access in under three hours (<a href="https://www.ic3.gov/CSA/2026/261113.pdf" target="_blank" rel="noopener">FLASH-20261113-001<span class="visually-hidden"> (opens in a new tab)</span></a>). Human responders who wait for a ticket, a change window or a next-day review can lose the estate before the first meeting starts.</p>
-        <p class="artex-note"><strong>Defence implication.</strong> Close the ordinary weaknesses that ARTEX chains. Automate detection of bursty probing and stage changes. Pre-approve containment so a person is not the slowest hop in the response.</p>
-      </div>
-    </section>
-
-    <section class="band arch-section" id="timeline" aria-labelledby="timeline-title">
-      <div class="wrap artex-wrap">
-        <h2 id="timeline-title" class="section-title">2026 incident timeline</h2>
-        <p class="section-intro">A concise public timeline. Figures follow the cited reports. Where a source marks a claim as unconfirmed or attacker-reported, this table keeps that qualifier.</p>
-        <p class="arch-table-hint">The table scrolls sideways on a small screen. Use the arrow keys when the table is focused.</p>
-        <div class="arch-table-wrap" role="region" tabindex="0" aria-labelledby="timeline-caption">
-          <table class="artex-table">
-            <caption id="timeline-caption">Verified 2026 ARTEX timeline</caption>
-            <thead>
-              <tr>
-                <th scope="col">When</th>
-                <th scope="col">What was reported</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">July 2026</th>
-                <td>Autumn-27 publishes ARTEX as an open-source autonomous penetration-testing framework.</td>
-              </tr>
-              <tr>
-                <th scope="row">August 2026</th>
-                <td>The FBI later reports that a variety of malicious actors had used ARTEX in campaigns targeting organisations globally since at least August 2026.</td>
-              </tr>
-              <tr>
-                <th scope="row">September–October 2026</th>
-                <td>GMO Cybersecurity by Ierae reports ARTEX on attack infrastructure aimed at about 20 Japanese companies.</td>
-              </tr>
-              <tr>
-                <th scope="row">8 October 2026</th>
-                <td>The original repository is taken down after reports of abuse, including attacks on South Korean banks.</td>
-              </tr>
-              <tr>
-                <th scope="row">October 2026</th>
-                <td>CrowdStrike and later the FBI describe financially motivated attacks on South Korean financial institutions, with personal information of about 67,000 people exfiltrated.</td>
-              </tr>
-              <tr>
-                <th scope="row">October 2026</th>
-                <td>S-RM responds to several severe network intrusions that used ARTEX. Blocking one address led agents to Tor and more than 50 new addresses within 10 minutes.</td>
-              </tr>
-              <tr>
-                <th scope="row">10–15 October 2026</th>
-                <td>Storm-0940 abuses ConnectWise Cloud Backup. Microsoft reports attempted sign-ins to more than 2,250 Microsoft 365 tenants.</td>
-              </tr>
-              <tr>
-                <th scope="row">22 October 2026</th>
-                <td>The European Commission detects a cyber campaign. Later reporting linked the activity to ARTEX; the Commission confirmed an AI-generated campaign and did not name the tool. Treat the ARTEX link as reported and unconfirmed by the Commission.</td>
-              </tr>
-              <tr>
-                <th scope="row">13 November 2026</th>
-                <td>The FBI publishes FLASH-20261113-001 on ARTEX tactics, speed and mitigations.</td>
-              </tr>
-              <tr>
-                <th scope="row">25 November 2026</th>
-                <td>Microsoft names Storm-0940, Storm-3358, Onyx Sleet, Pearl Sleet, Crystal Typhoon and Salt Typhoon as groups that integrated ARTEX into their tooling.</td>
-              </tr>
-              <tr>
-                <th scope="row">30 November 2026</th>
-                <td>CISA publishes an alert on defending against malicious use of agentic offensive frameworks, including ARTEX.</td>
-              </tr>
-              <tr>
-                <th scope="row">December 2026</th>
-                <td>NemesIIS, CVE-2026-142748, a critical ASP.NET remote-code flaw, is exploited at scale. Microsoft observes ARTEX in many of those attacks.</td>
-              </tr>
-              <tr>
-                <th scope="row">23 December 2026</th>
-                <td>SOCRadar reports ARTEX agents probed 51 U.S. government organisations, achieved code execution at 3 defence suppliers, and used a fake Air Force colonel identity to self-register on a DoD DevSecOps platform.</td>
-              </tr>
-              <tr>
-                <th scope="row">23 December 2026</th>
-                <td>Microsoft describes an exposed ARTEX server. A recovered task summary described about 19.25 million database records exported in 9 minutes. Microsoft confirmed the data categories; the count and timing came from the agent summary and count records, not unique people.</td>
-              </tr>
-              <tr>
-                <th scope="row">21–26 December 2026</th>
-                <td>Orlando Health takes systems offline and later says it is defending against an ARTEX cyberattack. On 26 December it reports the incident as contained, with restoration still to follow.</td>
-              </tr>
-              <tr>
-                <th scope="row">27 December 2026</th>
-                <td>offensive.agency snapshot: ARTEX on 6,041 of 7,967 active AI attack-agent IPs, about 76%.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="band arch-section" id="kill-chain" aria-labelledby="kill-title">
-      <div class="wrap artex-wrap">
-        <h2 id="kill-title" class="section-title">Interactive 5-stage autonomous kill chain</h2>
-        <p class="section-intro">Choose a stage to highlight it on the diagram and read what the agents do, which techniques were observed, why people miss the activity, and the control that breaks the chain. The dashed loop is the shared knowledge graph: every worker result updates the planner’s next task.</p>
-
-        <figure class="artex-diagram">
-          <svg viewBox="0 0 420 620" role="img" aria-labelledby="kill-svg-title kill-svg-desc">
-            <title id="kill-svg-title">Five-stage ARTEX kill chain with a shared knowledge graph</title>
-            <desc id="kill-svg-desc">Five stages run top to bottom: Goal and Recon, Web API and Edge, Identity and Cloud, AD and Internal, Persist and Exfil. A dashed feedback loop returns findings to the Shared knowledge graph, which feeds the planner.</desc>
-            <defs>
-              <marker id="artex-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill="#c9a15d"></path>
-              </marker>
-            </defs>
-            <rect class="artex-svg-graph" x="70" y="16" width="280" height="62" rx="8"></rect>
-            <text class="artex-svg-label" x="210" y="42" text-anchor="middle">Shared knowledge graph</text>
-            <text class="artex-svg-sub" x="210" y="62" text-anchor="middle">Planner reads findings and assigns tasks</text>
-            <path class="artex-svg-loop" d="M210 78 V108" marker-end="url(#artex-arrow)"></path>
-
-            <g data-svg-stage="1" class="is-active">
-              <rect class="artex-svg-box is-active" x="70" y="112" width="280" height="68" rx="8"></rect>
-              <text class="artex-svg-label" x="210" y="140" text-anchor="middle">1. Goal &amp; Recon</text>
-              <text class="artex-svg-sub" x="210" y="160" text-anchor="middle">Scan, map, fingerprint</text>
-            </g>
-            <path class="artex-svg-arrow" d="M210 180 V204" marker-end="url(#artex-arrow)"></path>
-            <g data-svg-stage="2">
-              <rect class="artex-svg-box" x="70" y="208" width="280" height="68" rx="8"></rect>
-              <text class="artex-svg-label" x="210" y="236" text-anchor="middle">2. Web/API &amp; Edge</text>
-              <text class="artex-svg-sub" x="210" y="256" text-anchor="middle">Exploit public apps</text>
-            </g>
-            <path class="artex-svg-arrow" d="M210 276 V300" marker-end="url(#artex-arrow)"></path>
-            <g data-svg-stage="3">
-              <rect class="artex-svg-box" x="70" y="304" width="280" height="68" rx="8"></rect>
-              <text class="artex-svg-label" x="210" y="332" text-anchor="middle">3. Identity &amp; Cloud</text>
-              <text class="artex-svg-sub" x="210" y="352" text-anchor="middle">Keys, roles, Kudu</text>
-            </g>
-            <path class="artex-svg-arrow" d="M210 372 V396" marker-end="url(#artex-arrow)"></path>
-            <g data-svg-stage="4">
-              <rect class="artex-svg-box" x="70" y="400" width="280" height="68" rx="8"></rect>
-              <text class="artex-svg-label" x="210" y="428" text-anchor="middle">4. AD / Internal</text>
-              <text class="artex-svg-sub" x="210" y="448" text-anchor="middle">Tickets, LAPS, move</text>
-            </g>
-            <path class="artex-svg-arrow" d="M210 468 V492" marker-end="url(#artex-arrow)"></path>
-            <g data-svg-stage="5">
-              <rect class="artex-svg-box" x="70" y="496" width="280" height="68" rx="8"></rect>
-              <text class="artex-svg-label" x="210" y="524" text-anchor="middle">5. Persist &amp; Exfil</text>
-              <text class="artex-svg-sub" x="210" y="544" text-anchor="middle">Shells, tunnels, bulk reads</text>
-            </g>
-            <path class="artex-svg-loop" d="M350 530 H392 V47 H350" marker-end="url(#artex-arrow)"></path>
-            <text class="artex-svg-sub" x="210" y="596" text-anchor="middle">Dashed loop: results return to the shared knowledge graph</text>
-          </svg>
-          <figcaption>The planner does not wait for a human to read a scan report. Each confirmed finding is written back to the shared knowledge graph and becomes the next task.</figcaption>
-        </figure>
-
-        <div class="artex-stages" data-artex-stages role="group" aria-label="Kill chain stages">
-          <button type="button" data-stage="1" aria-pressed="true">1. Goal &amp; Recon</button>
-          <button type="button" data-stage="2" aria-pressed="false">2. Web/API &amp; Edge</button>
-          <button type="button" data-stage="3" aria-pressed="false">3. Identity &amp; Cloud</button>
-          <button type="button" data-stage="4" aria-pressed="false">4. AD / Internal</button>
-          <button type="button" data-stage="5" aria-pressed="false">5. Persist &amp; Exfil</button>
-        </div>
-
-        <article class="artex-stage-panel" data-stage-panel="1" aria-live="polite">
-          <h3>Stage 1. Goal and reconnaissance</h3>
-          <h4>What the AI agents do</h4>
-          <p>The operator sets a goal. The planner breaks it into short recon tasks. Workers scan hosts, ports and web paths, map victim-owned sites, and write live services back to the graph so the next worker does not start from zero.</p>
-          <h4>Real techniques observed</h4>
-          <ul>
-            <li>T1595.001, T1595.002 and T1595.003: active scanning of IP blocks, vulnerability scanning and wordlist scanning.</li>
-            <li>T1594: search victim-owned websites for routes, documents and forgotten apps.</li>
-            <li>High-volume directory and login probing, including hundreds of requests against one application.</li>
-          </ul>
-          <h4>Why humans miss it</h4>
-          <p>Each request can look like ordinary internet noise. The useful signal is the burst: many paths, many retries, and a fast move to the next host. Peripheral portals often sit outside the monitored flagship estate.</p>
-          <h4>Kill-the-chain control</h4>
-          <p>Inventory every internet-facing app, including partner, mobile and legacy portals. Rate-limit and alert on bursty probing. Remove unused public endpoints before a scanner finds them.</p>
-        </article>
-
-        <article class="artex-stage-panel" data-stage-panel="2">
-          <h3>Stage 2. Web, API and edge</h3>
-          <h4>What the AI agents do</h4>
-          <p>Workers try public-facing flaws in parallel: injection, upload, authentication bypass and object-level access mistakes. A successful foothold is written to the graph at once, and other workers start looking for secrets on that host.</p>
-          <h4>Real techniques observed</h4>
-          <ul>
-            <li>T1190: exploit public-facing application, including SQL injection, upload flaws, SSRF and authentication bypass.</li>
-            <li>NemesIIS, CVE-2026-142748: unauthenticated remote code execution on classic ASP.NET, with follow-on searches for machine keys and secrets.</li>
-            <li>Hardcoded administrator secrets in front-end JavaScript, missing API authentication, and insecure direct object references.</li>
-          </ul>
-          <h4>Why humans miss it</h4>
-          <p>Microsoft observed a command about one second after injected code compiled on one IIS host, then 21 minutes of secret hunting. A daily vulnerability scan does not see that window. Detailed error pages also teach the agent the next retry.</p>
-          <h4>Kill-the-chain control</h4>
-          <p>Patch edge remote-code flaws quickly, rotate keys after suspected exposure, and hunt back. Enforce server-side object-level authorisation. Return generic errors to unauthenticated users. See the <a href="/architect/checklist/">project checklist</a> application checks.</p>
-        </article>
-
-        <article class="artex-stage-panel" data-stage-panel="3">
-          <h3>Stage 3. Identity and cloud</h3>
-          <h4>What the AI agents do</h4>
-          <p>Once a key, token or trusted app is found, workers map what it can do, often with dry-run permission checks, then add credentials or roles. Trusted supplier apps are used as a path into many tenants at once.</p>
-          <h4>Real techniques observed</h4>
-          <ul>
-            <li>T1078 valid accounts; T1199 trusted relationship; T1552.001 credentials in files; T1552.005 cloud instance metadata.</li>
-            <li>T1580 cloud infrastructure discovery; T1526 cloud service discovery; T1651 cloud administration command.</li>
-            <li>Kudu or SCM publishing credentials used to run commands on app hosts.</li>
-            <li>Fake self-registration, including a fabricated Air Force colonel identity on a DoD DevSecOps platform.</li>
-          </ul>
-          <h4>Why humans miss it</h4>
-          <p>App-only sign-ins and dry-run enumeration do not look like a person at a keyboard. Storm-0940 used already-consented backup apps, so there was no interactive user login to challenge.</p>
-          <h4>Kill-the-chain control</h4>
-          <p>Use least-privilege IAM, managed identities and short-lived OIDC. Restrict app consent. Lock Kudu and publishing endpoints. Follow <a href="/architect/patterns/zero-trust-access/">zero trust access</a> and <a href="/architect/patterns/secrets-and-key-management/">secrets and key management</a>.</p>
-        </article>
-
-        <article class="artex-stage-panel" data-stage-panel="4">
-          <h3>Stage 4. Active Directory and internal movement</h3>
-          <h4>What the AI agents do</h4>
-          <p>Workers enumerate directory objects, harvest service tickets, read local admin secrets and try remote management paths. They also inventory which hosts lack endpoint sensors, then prefer those hosts.</p>
-          <h4>Real techniques observed</h4>
-          <ul>
-            <li>T1558.003 Kerberoasting; DCSync against directory replication; reading LAPS passwords.</li>
-            <li>T1518.001 security software discovery, including hosts without an endpoint sensor.</li>
-            <li>T1021 remote services such as WinRM, SSH and RDP after credential reuse.</li>
-          </ul>
-          <h4>Why humans miss it</h4>
-          <p>S-RM saw agents run two or three chains at once. While responders contained one host, agents were already on identity systems or management planes. One intrusion moved from a web server to central management platforms in four hours.</p>
-          <h4>Kill-the-chain control</h4>
-          <p>Deploy Windows LAPS, group managed service accounts, AD tiering and just-in-time RDP or SSH. Put identity sensors on domain controllers. Segment so a web host cannot reach the directory or backup plane.</p>
-        </article>
-
-        <article class="artex-stage-panel" data-stage-panel="5">
-          <h3>Stage 5. Persist and exfiltrate</h3>
-          <h4>What the AI agents do</h4>
-          <p>Workers plant web shells, add cloud credentials or roles, open proxies and tunnels, then read databases, mail and object storage in bulk. Findings go back to the graph so a second path can start if the first is blocked.</p>
-          <h4>Real techniques observed</h4>
-          <ul>
-            <li>T1098.001 additional cloud credentials; T1098.003 additional cloud roles; T1505.003 web shell.</li>
-            <li>T1090 proxy; T1572 protocol tunnelling; T1102.002 web service used for bidirectional communication.</li>
-            <li>T1213.006 data from information repositories: databases; T1530 data from cloud storage.</li>
-            <li>A recovered task summary described about 19.25 million database records exported in 9 minutes.</li>
-          </ul>
-          <h4>Why humans miss it</h4>
-          <p>Bulk reads can finish before a SIEM ticket is triaged. After S-RM blocked an address, agents moved to Tor and more than 50 new addresses in 10 minutes, so an IP block alone did not end the intrusion.</p>
-          <h4>Kill-the-chain control</h4>
-          <p>Baseline and alert on bulk database and storage reads. Turn on automatic attack disruption. After eviction, hunt again for web shells, new app credentials and ARTEX intent IDs. Ship logs through <a href="/architect/patterns/logging-to-a-siem/">logging to a SIEM</a>.</p>
-        </article>
+        <ul class="artex-kpis" aria-label="Headline figures">
+          <li class="artex-kpi"><strong>&lt; 3 hrs</strong><span>Time to privileged access (FBI FLASH-20261113-001)</span></li>
+          <li class="artex-kpi"><strong>~76%</strong><span>Active AI attack-agent IPs running ARTEX (6,041 / 7,967, Dec 2026)</span></li>
+          <li class="artex-kpi"><strong>51</strong><span>U.S. gov orgs probed; 3 defence suppliers hit with RCE (SOCRadar)</span></li>
+          <li class="artex-kpi"><strong>19.25M</strong><span>DB records described as exported in 9 min (Microsoft)</span></li>
+        </ul>
+        <p class="artex-note"><strong>What ARTEX is.</strong> An open-source, Go-based framework published in July 2026 by Autumn-27 and taken down on 8 October after attacks on South Korean banks. Forks such as ScopeWeaver, AntiFox, ARTEX MX, SHRIKE and ARTEX PRO remain. A planner reads a shared knowledge graph, assigns short tasks to workers, and workers write results back. The techniques are familiar MITRE ATT&amp;CK steps. Speed and parallelism change the defence window.</p>
       </div>
     </section>
 
     <section class="band arch-section" id="devsecops" aria-labelledby="devsecops-title">
       <div class="wrap artex-wrap">
-        <h2 id="devsecops-title" class="section-title">DevSecOps lifecycle prevention and remediation map</h2>
-        <p class="section-intro">Twenty-nine practical controls across Plan, Code, Build, Test, Release, Deploy, Operate, and Monitor and Respond. Choose a phase on the strip or in the filter. Search still applies. The live count updates as you filter.</p>
+        <h2 id="devsecops-title" class="section-title">DevSecOps infinity loop: attack and remediation</h2>
+        <p class="section-intro">Choose a phase on the loop. The left card is how ARTEX attacks that phase. The right card is how you prevent and remediate it. Only the selected phase is shown.</p>
 
-        <div class="artex-phases" data-artex-phases role="group" aria-label="DevSecOps phases">
-          <button type="button" data-phase="all" aria-pressed="true">All phases</button>
-          <button type="button" data-phase="plan" aria-pressed="false">Plan</button>
-          <button type="button" data-phase="code" aria-pressed="false">Code</button>
-          <button type="button" data-phase="build" aria-pressed="false">Build</button>
-          <button type="button" data-phase="test" aria-pressed="false">Test</button>
-          <button type="button" data-phase="release" aria-pressed="false">Release</button>
-          <button type="button" data-phase="deploy" aria-pressed="false">Deploy</button>
-          <button type="button" data-phase="operate" aria-pressed="false">Operate</button>
-          <button type="button" data-phase="monitor" aria-pressed="false">Monitor &amp; Respond</button>
+        <div class="artex-toolbar" data-artex-view role="group" aria-label="Attack and defence view">
+          <button type="button" data-view="both" aria-pressed="true">Attack + Defence</button>
+          <button type="button" data-view="attack" aria-pressed="false">Attack Only (Red)</button>
+          <button type="button" data-view="defence" aria-pressed="false">Remediation Only (Gold)</button>
         </div>
 
-        <div class="artex-controls">
-          <div class="artex-field">
-            <label for="artex-phase">Phase</label>
-            <select id="artex-phase">
-              <option value="all">All phases (8)</option>
-              <option value="plan">Plan</option>
-              <option value="code">Code</option>
-              <option value="build">Build</option>
-              <option value="test">Test</option>
-              <option value="release">Release</option>
-              <option value="deploy">Deploy</option>
-              <option value="operate">Operate</option>
-              <option value="monitor">Monitor &amp; Respond</option>
-            </select>
-          </div>
-          <div class="artex-field">
-            <label for="artex-search">Search</label>
-            <input id="artex-search" type="search" placeholder="e.g. Kudu, LAPS, SIEM, NemesIIS, consent" autocomplete="off">
-          </div>
-        </div>
-        <p class="artex-status"><span id="artex-count" aria-live="polite">Showing 29 of 29 controls</span></p>
-        <p id="artex-empty" class="artex-empty" hidden>No controls match that filter. Clear the search or choose All phases.</p>
+        <figure class="artex-loop" data-artex-loop data-view="both">
+          <svg viewBox="0 0 1120 400" role="img" aria-labelledby="loop-title loop-desc">
+            <title id="loop-title">DevSecOps infinity loop with ARTEX shared knowledge graph</title>
+            <desc id="loop-desc">Left loop is Plan, Code, Build and Test. Right loop is Release, Deploy, Operate and Monitor and Respond. The centre hub is the ARTEX shared knowledge graph. Each phase is selectable.</desc>
+            <ellipse class="artex-loop-track" cx="300" cy="200" rx="230" ry="138"></ellipse>
+            <ellipse class="artex-loop-track-sec" cx="820" cy="200" rx="230" ry="138"></ellipse>
+            <text class="artex-loop-side" x="300" y="28" text-anchor="middle">Dev</text>
+            <text class="artex-loop-side" x="820" y="28" text-anchor="middle">SecOps</text>
+            <path class="artex-loop-dash" d="M470 200 H500"></path>
+            <path class="artex-loop-dash" d="M620 200 H650"></path>
+            <rect class="artex-loop-hub" x="500" y="158" width="120" height="84" rx="10"></rect>
+            <text class="artex-loop-hub-label" x="560" y="190" text-anchor="middle">ARTEX graph</text>
+            <text class="artex-loop-hub-sub" x="560" y="210" text-anchor="middle">Planner feedback</text>
+            <text class="artex-loop-hub-sub" x="560" y="226" text-anchor="middle">across phases</text>
 
-        <ul class="artex-cards" id="artex-controls">
-          <li class="artex-card" data-control="1" data-phase="plan" data-search="Plan machine-speed threat modelling pre-approved containment threat model">
-            <p class="artex-phase-tag">Plan</p>
-            <h3>1. Machine-speed threat modelling and pre-approved containment</h3>
-            <p>Model ARTEX as a fast, parallel attacker, not a slow human. Name who may isolate a host, revoke a token or disable an app without waiting for a change board. Record the threats in a <a href="/architect/templates/threat-model/">threat model</a>.</p>
-          </li>
-          <li class="artex-card" data-control="2" data-phase="plan" data-search="Plan verified identity self-registration pentest artex zzpentest names">
-            <p class="artex-phase-tag">Plan</p>
-            <h3>2. Verified identity for self-registration, and flag pentest, artex and zzpentest names</h3>
-            <p>Require a verified identity before anyone can self-register on a developer, supplier or DevSecOps platform. Alert on new accounts whose names include pentest, artex or zzpentest, and on fabricated official titles.</p>
-          </li>
-          <li class="artex-card" data-control="3" data-phase="plan" data-search="Plan supplier MSP third-party app consent review ConnectWise">
-            <p class="artex-phase-tag">Plan</p>
-            <h3>3. Supplier, MSP and third-party app consent review</h3>
-            <p>List every supplier and managed-service app that can sign in to your tenants. Review consent grants and application IDs, including apps that are no longer used. Follow <a href="/architect/patterns/safe-third-party-integration/">safe third-party integration</a>.</p>
-          </li>
-          <li class="artex-card" data-control="4" data-phase="code" data-search="Code hardcoded JavaScript config env secrets push protection">
-            <p class="artex-phase-tag">Code</p>
-            <h3>4. Remove hardcoded JavaScript, config and .env secrets, and turn on push protection</h3>
-            <p>ARTEX workers read front-end bundles, config files and .env files for keys. Keep secrets out of source, and block pushes that contain them. Use <a href="/architect/patterns/secrets-and-key-management/">secrets and key management</a>.</p>
-          </li>
-          <li class="artex-card" data-control="5" data-phase="code" data-search="Code parameterised queries SSRF allow-lists SAST injection">
-            <p class="artex-phase-tag">Code</p>
-            <h3>5. Parameterised queries, SSRF allow-lists and SAST</h3>
-            <p>Use parameterised queries, allow-list outbound fetch targets, and run static analysis on every change. These close the injection and SSRF paths that workers retry at machine speed.</p>
-          </li>
-          <li class="artex-card" data-control="6" data-phase="code" data-search="Code server-side object-level authorisation IDOR API authz tests">
-            <p class="artex-phase-tag">Code</p>
-            <h3>6. Server-side object-level authorisation and API authorisation tests</h3>
-            <p>Check on the server that the caller may read or change that record. Do not trust an identifier in the URL or a hidden field. Add API tests that try another user’s objects.</p>
-          </li>
-          <li class="artex-card" data-control="7" data-phase="code" data-search="Code generic unauthenticated errors stack traces">
-            <p class="artex-phase-tag">Code</p>
-            <h3>7. Generic unauthenticated errors</h3>
-            <p>Do not return stack traces, SQL errors, compiler messages or internal paths to unauthenticated users. Keep detail in internal logs. Verbose errors help an agent choose the next retry.</p>
-          </li>
-          <li class="artex-card" data-control="8" data-phase="build" data-search="Build pinned dependencies SBOM SCA">
-            <p class="artex-phase-tag">Build</p>
-            <h3>8. Pinned dependencies, SBOM and SCA</h3>
-            <p>Pin dependency versions, produce a software bill of materials, and scan for known-vulnerable packages before an image is published. Agents fingerprint versions as soon as a host answers.</p>
-          </li>
-          <li class="artex-card" data-control="9" data-phase="build" data-search="Build pipeline image IaC secret scanning">
-            <p class="artex-phase-tag">Build</p>
-            <h3>9. Pipeline, image and IaC secret scanning</h3>
-            <p>Scan pipelines, container images and infrastructure-as-code for keys, tokens and connection strings. Rotate anything that leaked. See <a href="/architect/cryptography/">cryptography for security architects</a> for key custody.</p>
-          </li>
-          <li class="artex-card" data-control="10" data-phase="build" data-search="Build signed immutable builds provenance">
-            <p class="artex-phase-tag">Build</p>
-            <h3>10. Signed immutable builds</h3>
-            <p>Sign build artefacts and deploy immutable images. A worker that reaches a host should not be able to swap unsigned files into the running service.</p>
-          </li>
-          <li class="artex-card" data-control="11" data-phase="test" data-search="Test DAST cross-user API authorisation tests">
-            <p class="artex-phase-tag">Test</p>
-            <h3>11. DAST and cross-user API authorisation tests</h3>
-            <p>Run dynamic testing against the deployed app, including signed-in journeys. Repeat API calls as a second user and as an anonymous caller. Record gaps on the <a href="/architect/checklist/">project checklist</a>.</p>
-          </li>
-          <li class="artex-card" data-control="12" data-phase="test" data-search="Test file upload endpoint testing anonymous upload">
-            <p class="artex-phase-tag">Test</p>
-            <h3>12. File upload endpoint testing</h3>
-            <p>Test every upload path for anonymous use, type checks, storage location and later execution. Observed ARTEX activity started from misconfigured or anonymous upload functions.</p>
-          </li>
-          <li class="artex-card" data-control="13" data-phase="test" data-search="Test detection alerts fast bursty probing">
-            <p class="artex-phase-tag">Test</p>
-            <h3>13. Test detection alerts under fast, bursty probing</h3>
-            <p>Exercise detections with short, high-volume authorised tests, within your rules of engagement. Confirm the alert fires and a person or automation can act inside the three-hour window.</p>
-          </li>
-          <li class="artex-card" data-control="14" data-phase="release" data-search="Release production-grade authentication staging pre-prod public internet">
-            <p class="artex-phase-tag">Release</p>
-            <h3>14. Production-grade authentication, or no public internet, on staging and pre-prod</h3>
-            <p>Give staging the same sign-in standard as production, or keep it off the public internet. SOCRadar observed agents reading a pre-production file service.</p>
-          </li>
-          <li class="artex-card" data-control="15" data-phase="release" data-search="Release fast edge RCE patching CVE-2026-142748 NemesIIS IIS reboot machine key rotation hunt">
-            <p class="artex-phase-tag">Release</p>
-            <h3>15. Fast edge remote-code patching, including CVE-2026-142748</h3>
-            <p>Patch critical edge remote-code flaws as soon as a fix exists. For NemesIIS, Microsoft advises installing the update and fully restarting the server, because an IIS or application-pool restart is not enough. Then rotate machine keys and other secrets, and hunt back for earlier access. Patching alone does not remove keys an attacker already stole.</p>
-          </li>
-          <li class="artex-card" data-control="16" data-phase="release" data-search="Release architecture review public endpoints exposure">
-            <p class="artex-phase-tag">Release</p>
-            <h3>16. Architecture review before exposing public endpoints</h3>
-            <p>Require a named review before a workload, admin console or publishing interface is given a public address. Record the decision in a <a href="/architect/templates/decision-record/">decision record</a>.</p>
-          </li>
-          <li class="artex-card" data-control="17" data-phase="deploy" data-search="Deploy Kudu SCM hypervisors backups basic publishing authentication">
-            <p class="artex-phase-tag">Deploy</p>
-            <h3>17. Lock down Kudu, SCM, hypervisors and backups, and disable basic publishing authentication</h3>
-            <p>Keep deployment, hypervisor and backup interfaces on trusted networks or private paths. Disable basic publishing authentication where it is not required. FBI guidance names Kudu and SCM as services to restrict.</p>
-          </li>
-          <li class="artex-card" data-control="18" data-phase="deploy" data-search="Deploy least-privilege IAM managed identities short-lived OIDC">
-            <p class="artex-phase-tag">Deploy</p>
-            <h3>18. Least-privilege IAM, managed identities and short-lived OIDC</h3>
-            <p>Give each workload only the roles it needs. Prefer managed identities and short-lived OIDC over long-lived keys. A stolen token should expire before an agent can map the estate. See <a href="/architect/patterns/zero-trust-access/">zero trust access</a>.</p>
-          </li>
-          <li class="artex-card" data-control="19" data-phase="deploy" data-search="Deploy Windows LAPS gMSA AD tiering JIT RDP SSH domain controller identity sensors">
-            <p class="artex-phase-tag">Deploy</p>
-            <h3>19. Windows LAPS, gMSA, AD tiering, just-in-time RDP or SSH, and domain-controller identity sensors</h3>
-            <p>Rotate local admin passwords with LAPS, use group managed service accounts, separate admin tiers, and open RDP or SSH only when needed. Put identity sensors on domain controllers so Kerberoasting, DCSync and unusual replication are visible.</p>
-          </li>
-          <li class="artex-card" data-control="20" data-phase="deploy" data-search="Deploy shared-key anonymous storage app consent">
-            <p class="artex-phase-tag">Deploy</p>
-            <h3>20. Disable shared-key and anonymous storage, and restrict app consent</h3>
-            <p>Turn off shared-key and anonymous access to object storage. Limit who can consent to third-party apps, and review high-privilege grants. Pair this with <a href="/architect/cryptography/">key custody guidance</a>.</p>
-          </li>
-          <li class="artex-card" data-control="21" data-phase="operate" data-search="Operate phishing-resistant MFA Conditional Access workload identities legacy authentication">
-            <p class="artex-phase-tag">Operate</p>
-            <h3>21. Phishing-resistant MFA, Conditional Access for users and workload identities, and blocked legacy authentication</h3>
-            <p>Require phishing-resistant MFA for people, apply Conditional Access to users and workload identities, and block legacy authentication. A password spray of 151,000 failures is cheaper for an agent than for a person.</p>
-          </li>
-          <li class="artex-card" data-control="22" data-phase="operate" data-search="Operate block vet self-registration new admins webhooks">
-            <p class="artex-phase-tag">Operate</p>
-            <h3>22. Block or vet self-registration, and alert on new admins and webhooks</h3>
-            <p>Turn off open self-registration where you can, or vet every new account. Alert when a new administrator is created or a webhook is pointed at an unfamiliar host.</p>
-          </li>
-          <li class="artex-card" data-control="23" data-phase="operate" data-search="Operate egress allow-lists DLP bulk export limits">
-            <p class="artex-phase-tag">Operate</p>
-            <h3>23. Egress allow-lists and DLP bulk export limits</h3>
-            <p>Allow web servers to reach only the destinations they need. Cap bulk exports and alert when a job reads far more records than the baseline. A nine-minute multi-million-row export should not look like normal traffic.</p>
-          </li>
-          <li class="artex-card" data-control="24" data-phase="operate" data-search="Operate network segmentation IP blocks Tor S-RM">
-            <p class="artex-phase-tag">Operate</p>
-            <h3>24. Network segmentation; do not rely on IP blocks alone</h3>
-            <p>Segment so a public web host cannot reach identity, backup or management planes. S-RM saw agents switch to Tor and more than 50 new addresses within 10 minutes of an IP block. Contain the identity and the host, not only the source address.</p>
-          </li>
-          <li class="artex-card" data-control="25" data-phase="monitor" data-search="Monitor Respond centralised SIEM burst stage-transition detections">
-            <p class="artex-phase-tag">Monitor &amp; Respond</p>
-            <h3>25. Centralised SIEM and burst or stage-transition detections</h3>
-            <p>Send identity, web, cloud and endpoint logs to a central SIEM. Detect short bursts of varied requests and a fast move from recon to exploit to privilege. Follow <a href="/architect/patterns/logging-to-a-siem/">logging to a SIEM</a>.</p>
-          </li>
-          <li class="artex-card" data-control="26" data-phase="monitor" data-search="Monitor Respond cloud IAM dry-run enumeration alerts">
-            <p class="artex-phase-tag">Monitor &amp; Respond</p>
-            <h3>26. Cloud IAM and dry-run enumeration alerts</h3>
-            <p>Alert on permission mapping, including dry-run checks, test writes to storage, and sudden role or credential changes on applications. These are how agents learn what a stolen key can do.</p>
-          </li>
-          <li class="artex-card" data-control="27" data-phase="monitor" data-search="Monitor Respond baseline bulk database storage reads">
-            <p class="artex-phase-tag">Monitor &amp; Respond</p>
-            <h3>27. Baseline and alert on bulk database and storage reads</h3>
-            <p>Know the normal read volume for each database and store. Alert on a sudden bulk export, including reads by an application identity that usually fetches a few records.</p>
-          </li>
-          <li class="artex-card" data-control="28" data-phase="monitor" data-search="Monitor Respond automatic attack disruption re-hunt eviction">
-            <p class="artex-phase-tag">Monitor &amp; Respond</p>
-            <h3>28. Automatic attack disruption and a re-hunt after eviction</h3>
-            <p>Turn on automatic containment for confirmed compromised hosts and identities. After you evict the actor, hunt again. S-RM saw agents regain access after containment by changing infrastructure.</p>
-          </li>
-          <li class="artex-card" data-control="29" data-phase="monitor" data-search="Monitor Respond blocking EDR web-shell ARTEX intent-ID hunting">
-            <p class="artex-phase-tag">Monitor &amp; Respond</p>
-            <h3>29. Blocking EDR, web-shell hunting and ARTEX intent-ID hunting</h3>
-            <p>Keep endpoint detection in blocking mode on internet-facing servers. Hunt for new script files in web roots, web-server processes starting a shell, and ARTEX intent IDs or task tags left in commands and folders.</p>
-          </li>
+            <g class="artex-loop-node is-active" data-loop-phase="plan" role="button" tabindex="0" aria-pressed="true" aria-label="Plan phase">
+              <rect class="artex-loop-box" x="246" y="48" width="108" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="300" y="75" text-anchor="middle">Plan</text>
+            </g>
+            <g class="artex-loop-node" data-loop-phase="code" role="button" tabindex="0" aria-pressed="false" aria-label="Code phase">
+              <rect class="artex-loop-box" x="42" y="179" width="108" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="96" y="206" text-anchor="middle">Code</text>
+            </g>
+            <g class="artex-loop-node" data-loop-phase="build" role="button" tabindex="0" aria-pressed="false" aria-label="Build phase">
+              <rect class="artex-loop-box" x="246" y="310" width="108" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="300" y="337" text-anchor="middle">Build</text>
+            </g>
+            <g class="artex-loop-node" data-loop-phase="test" role="button" tabindex="0" aria-pressed="false" aria-label="Test phase">
+              <rect class="artex-loop-box" x="392" y="179" width="108" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="446" y="206" text-anchor="middle">Test</text>
+            </g>
+            <g class="artex-loop-node" data-loop-phase="release" role="button" tabindex="0" aria-pressed="false" aria-label="Release phase">
+              <rect class="artex-loop-box" x="620" y="179" width="108" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="674" y="206" text-anchor="middle">Release</text>
+            </g>
+            <g class="artex-loop-node" data-loop-phase="deploy" role="button" tabindex="0" aria-pressed="false" aria-label="Deploy phase">
+              <rect class="artex-loop-box" x="766" y="48" width="108" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="820" y="75" text-anchor="middle">Deploy</text>
+            </g>
+            <g class="artex-loop-node" data-loop-phase="operate" role="button" tabindex="0" aria-pressed="false" aria-label="Operate phase">
+              <rect class="artex-loop-box" x="970" y="179" width="108" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="1024" y="206" text-anchor="middle">Operate</text>
+            </g>
+            <g class="artex-loop-node" data-loop-phase="monitor" role="button" tabindex="0" aria-pressed="false" aria-label="Monitor and Respond phase">
+              <rect class="artex-loop-box" x="748" y="310" width="144" height="42" rx="8"></rect>
+              <text class="artex-loop-label" x="820" y="337" text-anchor="middle">Monitor</text>
+            </g>
+          </svg>
+          <figcaption>Click a phase on the loop, or use the tabs and Previous / Next. The dashed links show the planner reading and writing the shared knowledge graph.</figcaption>
+        </figure>
+
+        <div class="artex-phase-tabs" data-artex-phase-tabs>
+          <div class="artex-stepper">
+            <button type="button" data-phase-prev>Previous phase</button>
+            <button type="button" data-phase-next>Next phase</button>
+          </div>
+          <button type="button" data-loop-phase="plan" aria-pressed="true">Plan</button>
+          <button type="button" data-loop-phase="code" aria-pressed="false">Code</button>
+          <button type="button" data-loop-phase="build" aria-pressed="false">Build</button>
+          <button type="button" data-loop-phase="test" aria-pressed="false">Test</button>
+          <button type="button" data-loop-phase="release" aria-pressed="false">Release</button>
+          <button type="button" data-loop-phase="deploy" aria-pressed="false">Deploy</button>
+          <button type="button" data-loop-phase="operate" aria-pressed="false">Operate</button>
+          <button type="button" data-loop-phase="monitor" aria-pressed="false">Monitor &amp; Respond</button>
+        </div>
+
+        <article class="artex-split" data-phase-panel="plan" data-view="both">
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Plan</h3>
+            <p>Workers start with whatever the operator names as in scope, including partner portals and self-service platforms that never had a threat model for machine-speed abuse.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">SOCRadar: fake Air Force colonel self-registration</span> <span class="artex-badge">T1594 search victim-owned sites</span></p>
+            <ul>
+              <li>T1595.001, T1595.002 and T1595.003 active scanning.</li>
+              <li>Fake self-registration on a DoD DevSecOps platform, using names such as pentest, artex and zzpentest.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>A quarterly threat model does not see an agent that inventories forgotten apps overnight and registers a convincing official identity in minutes.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Plan</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Architect</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Machine-speed threat modelling and pre-approved containment</h4>
+              <p>Model ARTEX as a parallel attacker. Name who may isolate a host or revoke a token without a change board. Record it in a <a href="/architect/templates/threat-model/">threat model</a>.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Verified identity for self-registration</h4>
+              <p>Require verified identity before self-registration. Flag new accounts named pentest, artex or zzpentest, and fabricated official titles.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Architect</span><span class="artex-prio">P1</span>
+              <h4>Supplier, MSP and third-party app consent review</h4>
+              <p>List every supplier app that can sign in to your tenants and review consent by application ID. See <a href="/architect/patterns/safe-third-party-integration/">safe third-party integration</a>.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="artex-split" data-phase-panel="code" data-view="both" hidden>
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Code</h3>
+            <p>Workers pull JavaScript bundles, source maps, .env files and API docs, then retry injection, SSRF and object-level access mistakes until one works.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">T1552.001 credentials in files</span> <span class="artex-badge">T1190 public-facing exploit</span></p>
+            <ul>
+              <li>Hardcoded administrator secrets in front-end bundles.</li>
+              <li>SQL injection, SSRF, IDOR and missing API authentication.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>A code review that samples a few routes does not match an agent that enumerates every route and retries the same flaw with small variations.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Code</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Remove hardcoded secrets and turn on push protection</h4>
+              <p>Keep keys out of JavaScript, config and .env files. Block pushes that contain secrets. See <a href="/architect/patterns/secrets-and-key-management/">secrets and key management</a>.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Parameterised queries, SSRF allow-lists and SAST</h4>
+              <p>Close the injection and SSRF paths that workers retry at machine speed. Run static analysis on every change.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Server-side object-level authorisation</h4>
+              <p>Check on the server that the caller may read that record. Add API tests that try another user’s objects. See the <a href="/architect/checklist/">project checklist</a>.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio">P1</span>
+              <h4>Generic unauthenticated errors</h4>
+              <p>Do not return stack traces, SQL errors or internal paths to unauthenticated users. Verbose errors teach the next retry.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="artex-split" data-phase-panel="build" data-view="both" hidden>
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Build</h3>
+            <p>Once a host answers, workers fingerprint versions and hunt pipelines, images and infrastructure files for keys that unlock the next hop.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">T1552.001 credentials in files</span></p>
+            <ul>
+              <li>Secret hunting across repositories, images and deployment scripts.</li>
+              <li>Unsigned or mutable artefacts swapped after a foothold.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>A weekly dependency report is slower than an agent that maps a leaked pipeline token to cloud storage in minutes.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Build</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio">P1</span>
+              <h4>Pinned dependencies, SBOM and SCA</h4>
+              <p>Pin versions, produce a software bill of materials, and scan for known-vulnerable packages before an image is published.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Cloud Eng</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Pipeline, image and IaC secret scanning</h4>
+              <p>Scan pipelines, images and infrastructure-as-code for keys and rotate anything that leaked. See <a href="/architect/cryptography/">cryptography for security architects</a>.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio">P1</span>
+              <h4>Signed immutable builds</h4>
+              <p>Sign artefacts and deploy immutable images so a worker that reaches a host cannot swap unsigned files into the running service.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="artex-split" data-phase-panel="test" data-view="both" hidden>
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Test</h3>
+            <p>Agents treat every upload, API and login as a test harness. They send bursty probes that a quiet staging scan never reproduces.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">T1190 anonymous upload</span></p>
+            <ul>
+              <li>Anonymous or misconfigured file upload used as the first foothold.</li>
+              <li>Cross-user API reads that a happy-path test never tries.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>A penetration test booked for next month does not prove that today’s alerts fire under a three-hour burst.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Test</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>DAST and cross-user API authorisation tests</h4>
+              <p>Test the deployed app as a second user and as an anonymous caller. Record gaps on the <a href="/architect/checklist/">project checklist</a>.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Dev</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>File upload endpoint testing</h4>
+              <p>Test every upload path for anonymous use, type checks, storage location and later execution.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio">P1</span>
+              <h4>Test detection alerts under fast, bursty probing</h4>
+              <p>Exercise detections with short, high-volume authorised tests and confirm someone or something can act inside the three-hour window.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="artex-split" data-phase-panel="release" data-view="both" hidden>
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Release</h3>
+            <p>Workers hunt staging sites and newly published edge services. A critical remote-code flaw can be chained into secret theft within minutes of disclosure.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">NemesIIS CVE-2026-142748</span></p>
+            <ul>
+              <li>T1190 exploit public-facing application, including NemesIIS on classic ASP.NET.</li>
+              <li>Pre-production file services read because staging was on the public internet.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>Microsoft observed follow-on secret hunting about a second after injected code compiled. A next-day patch window is already late.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Release</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Cloud Eng</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Production-grade authentication on staging</h4>
+              <p>Give staging the same sign-in standard as production, or keep it off the public internet.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Fast edge remote-code patching</h4>
+              <p>Patch CVE-2026-142748 quickly. Microsoft advises a full server restart, because an IIS or application-pool restart is not enough. Then rotate machine keys and hunt back.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Architect</span><span class="artex-prio">P1</span>
+              <h4>Architecture review before public endpoints</h4>
+              <p>Require a named review before a workload or admin console gets a public address. Record it in a <a href="/architect/templates/decision-record/">decision record</a>.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="artex-split" data-phase-panel="deploy" data-view="both" hidden>
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Deploy</h3>
+            <p>Workers map what a stolen key can do, often with dry-run checks, then use publishing endpoints, managed identities and directory secrets to widen access.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">Kudu / SCM publishing credentials</span> <span class="artex-badge">ConnectWise Cloud Backup / Storm-0940</span></p>
+            <ul>
+              <li>T1078, T1199, T1552.005, T1580, T1526 and T1651.</li>
+              <li>Kerberoasting, DCSync and LAPS reads after a host foothold.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>App-only sign-ins and dry-run enumeration do not look like a person at a keyboard. Storm-0940 used already-consented backup apps.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Deploy</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Cloud Eng</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Lock down Kudu, SCM, hypervisors and backups</h4>
+              <p>Keep deployment and backup interfaces on trusted paths. Disable basic publishing authentication where it is not required.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Cloud Eng</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Least-privilege IAM, managed identities and short-lived OIDC</h4>
+              <p>Prefer managed identities and short-lived OIDC over long-lived keys. See <a href="/architect/patterns/zero-trust-access/">zero trust access</a>.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Cloud Eng</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Windows LAPS, gMSA, AD tiering and identity sensors</h4>
+              <p>Rotate local admin passwords, separate admin tiers, open RDP or SSH only when needed, and put sensors on domain controllers.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Architect</span><span class="artex-prio">P1</span>
+              <h4>Disable shared-key and anonymous storage; restrict app consent</h4>
+              <p>Turn off shared-key and anonymous object storage. Limit who can consent to third-party apps. See <a href="/architect/cryptography/">key custody guidance</a>.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="artex-split" data-phase-panel="operate" data-view="both" hidden>
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Operate</h3>
+            <p>Workers spray passwords, register new accounts, create admins and webhooks, and move to new addresses when one path is blocked.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">S-RM: Tor + 50+ IPs in 10 min</span></p>
+            <ul>
+              <li>Password spraying at machine speed, including 151,000 failures in one Storm-0940 campaign.</li>
+              <li>New admin accounts and outbound webhooks after a console foothold.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>An IP block looks like containment. S-RM saw agents switch to Tor and more than 50 new addresses within 10 minutes.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Operate</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Phishing-resistant MFA and Conditional Access</h4>
+              <p>Require phishing-resistant MFA, apply Conditional Access to users and workload identities, and block legacy authentication.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Block or vet self-registration; alert on new admins and webhooks</h4>
+              <p>Turn off open self-registration where you can. Alert when a new administrator is created or a webhook points at an unfamiliar host.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Cloud Eng</span><span class="artex-prio">P1</span>
+              <h4>Egress allow-lists and DLP bulk export limits</h4>
+              <p>Allow servers to reach only needed destinations. Cap bulk exports so a multi-million-row read cannot look like normal traffic.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Architect</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Network segmentation; do not rely on IP blocks alone</h4>
+              <p>Keep a public web host away from identity, backup and management planes. Contain the identity and the host, not only the source address.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="artex-split" data-phase-panel="monitor" data-view="both" hidden>
+          <div class="artex-atk-card">
+            <h3>How ARTEX attacks Monitor and Respond</h3>
+            <p>Workers plant web shells, add cloud credentials, tunnel out and read databases in bulk. If you evict them, they return through a new path.</p>
+            <h4>Techniques and 2026 callout</h4>
+            <p><span class="artex-badge">19.25M DB records in 9 min</span></p>
+            <ul>
+              <li>T1098.001, T1098.003, T1505.003, T1090, T1572, T1102.002, T1213.006 and T1530.</li>
+              <li>Intent IDs and task tags left in commands, folders and account names.</li>
+            </ul>
+            <h4>Why human-paced defence misses it</h4>
+            <p>A bulk export can finish before a SIEM ticket is triaged. After eviction, S-RM saw agents regain access by changing infrastructure.</p>
+          </div>
+          <div class="artex-def-card">
+            <h3>How you prevent and remediate Monitor and Respond</h3>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Centralised SIEM and burst or stage-transition detections</h4>
+              <p>Send identity, web, cloud and endpoint logs to a SIEM. Detect short bursts and a fast move to the next stage. See <a href="/architect/patterns/logging-to-a-siem/">logging to a SIEM</a>.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">Cloud Eng</span><span class="artex-prio">P1</span>
+              <h4>Cloud IAM and dry-run enumeration alerts</h4>
+              <p>Alert on permission mapping, test writes to storage, and sudden role or credential changes on applications.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Baseline and alert on bulk database and storage reads</h4>
+              <p>Know normal read volume. Alert when an application identity suddenly exports far more records than usual.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio artex-prio-p0">P0</span>
+              <h4>Automatic attack disruption and a re-hunt after eviction</h4>
+              <p>Contain confirmed compromised hosts and identities automatically, then hunt again after eviction.</p>
+            </div>
+            <div class="artex-ctrl">
+              <span class="artex-owner">SecOps</span><span class="artex-prio">P1</span>
+              <h4>Blocking EDR, web-shell hunting and ARTEX intent-ID hunting</h4>
+              <p>Keep endpoint detection in blocking mode. Hunt new scripts in web roots and ARTEX intent IDs in commands and folders.</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="artex-searchbar">
+          <label for="artex-search">Search all 29 controls</label>
+          <input id="artex-search" type="search" placeholder="e.g. Kudu, LAPS, OIDC, SIEM" autocomplete="off">
+          <p class="artex-status"><span id="artex-count" aria-live="polite">Showing 29 of 29 controls</span></p>
+          <p><button type="button" id="artex-browse" aria-expanded="false" aria-controls="artex-drawer">Browse all 29</button></p>
+        </div>
+        <div class="artex-drawer" id="artex-drawer">
+          <p id="artex-empty" class="artex-empty" hidden>No controls match that search.</p>
+          <ul class="artex-cards" id="artex-controls">
+            <li class="artex-card" data-control="1" data-search="Plan machine-speed threat modelling pre-approved containment"><h3>1. Machine-speed threat modelling</h3><p>Plan · Architect · P0</p></li>
+            <li class="artex-card" data-control="2" data-search="Plan verified identity self-registration pentest artex zzpentest"><h3>2. Verified identity for self-registration</h3><p>Plan · SecOps · P0</p></li>
+            <li class="artex-card" data-control="3" data-search="Plan supplier MSP third-party app consent"><h3>3. Supplier and app consent review</h3><p>Plan · Architect · P1</p></li>
+            <li class="artex-card" data-control="4" data-search="Code hardcoded JavaScript config env secrets push protection"><h3>4. Remove hardcoded secrets</h3><p>Code · Dev · P0</p></li>
+            <li class="artex-card" data-control="5" data-search="Code parameterised queries SSRF allow-lists SAST"><h3>5. Parameterised queries, SSRF allow-lists and SAST</h3><p>Code · Dev · P0</p></li>
+            <li class="artex-card" data-control="6" data-search="Code server-side object-level authorisation IDOR API"><h3>6. Server-side object-level authorisation</h3><p>Code · Dev · P0</p></li>
+            <li class="artex-card" data-control="7" data-search="Code generic unauthenticated errors"><h3>7. Generic unauthenticated errors</h3><p>Code · Dev · P1</p></li>
+            <li class="artex-card" data-control="8" data-search="Build pinned dependencies SBOM SCA"><h3>8. Pinned dependencies, SBOM and SCA</h3><p>Build · Dev · P1</p></li>
+            <li class="artex-card" data-control="9" data-search="Build pipeline image IaC secret scanning"><h3>9. Pipeline, image and IaC secret scanning</h3><p>Build · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="10" data-search="Build signed immutable builds"><h3>10. Signed immutable builds</h3><p>Build · Dev · P1</p></li>
+            <li class="artex-card" data-control="11" data-search="Test DAST cross-user API authorisation"><h3>11. DAST and cross-user API tests</h3><p>Test · Dev · P0</p></li>
+            <li class="artex-card" data-control="12" data-search="Test file upload endpoint"><h3>12. File upload endpoint testing</h3><p>Test · Dev · P0</p></li>
+            <li class="artex-card" data-control="13" data-search="Test detection alerts bursty probing"><h3>13. Test detections under bursty probing</h3><p>Test · SecOps · P1</p></li>
+            <li class="artex-card" data-control="14" data-search="Release staging pre-prod authentication"><h3>14. Production-grade authentication on staging</h3><p>Release · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="15" data-search="Release CVE-2026-142748 NemesIIS patch reboot key rotation"><h3>15. Fast edge remote-code patching</h3><p>Release · SecOps · P0</p></li>
+            <li class="artex-card" data-control="16" data-search="Release architecture review public endpoints"><h3>16. Architecture review before public endpoints</h3><p>Release · Architect · P1</p></li>
+            <li class="artex-card" data-control="17" data-search="Deploy Kudu SCM hypervisors backups publishing"><h3>17. Lock down Kudu, SCM, hypervisors and backups</h3><p>Deploy · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="18" data-search="Deploy least-privilege IAM managed identities OIDC"><h3>18. Least-privilege IAM and short-lived OIDC</h3><p>Deploy · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="19" data-search="Deploy Windows LAPS gMSA AD tiering JIT RDP SSH"><h3>19. LAPS, gMSA, AD tiering and identity sensors</h3><p>Deploy · Cloud Eng · P0</p></li>
+            <li class="artex-card" data-control="20" data-search="Deploy shared-key anonymous storage app consent"><h3>20. Disable shared-key storage and restrict consent</h3><p>Deploy · Architect · P1</p></li>
+            <li class="artex-card" data-control="21" data-search="Operate phishing-resistant MFA Conditional Access legacy"><h3>21. Phishing-resistant MFA and Conditional Access</h3><p>Operate · SecOps · P0</p></li>
+            <li class="artex-card" data-control="22" data-search="Operate self-registration new admins webhooks"><h3>22. Vet self-registration; alert on new admins</h3><p>Operate · SecOps · P0</p></li>
+            <li class="artex-card" data-control="23" data-search="Operate egress allow-lists DLP bulk export"><h3>23. Egress allow-lists and DLP export limits</h3><p>Operate · Cloud Eng · P1</p></li>
+            <li class="artex-card" data-control="24" data-search="Operate network segmentation IP blocks Tor"><h3>24. Network segmentation</h3><p>Operate · Architect · P0</p></li>
+            <li class="artex-card" data-control="25" data-search="Monitor SIEM burst stage-transition"><h3>25. Centralised SIEM and burst detections</h3><p>Monitor · SecOps · P0</p></li>
+            <li class="artex-card" data-control="26" data-search="Monitor cloud IAM dry-run enumeration"><h3>26. Cloud IAM and dry-run enumeration alerts</h3><p>Monitor · Cloud Eng · P1</p></li>
+            <li class="artex-card" data-control="27" data-search="Monitor bulk database storage reads"><h3>27. Alert on bulk database and storage reads</h3><p>Monitor · SecOps · P0</p></li>
+            <li class="artex-card" data-control="28" data-search="Monitor automatic attack disruption re-hunt"><h3>28. Automatic disruption and re-hunt</h3><p>Monitor · SecOps · P0</p></li>
+            <li class="artex-card" data-control="29" data-search="Monitor EDR web-shell ARTEX intent-ID"><h3>29. Blocking EDR and intent-ID hunting</h3><p>Monitor · SecOps · P1</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="replay" aria-labelledby="replay-title">
+      <div class="wrap artex-wrap">
+        <h2 id="replay-title" class="section-title">&lt; 3-hour attack replay vs hardened defence</h2>
+        <p class="section-intro">Step through a compressed intrusion. Switch between an unhardened organisation and a DevSecOps-hardened one. The knowledge-graph readout shows what the planner would know at each clock time.</p>
+        <div class="artex-replay-bar" data-artex-replay data-mode="unhardened">
+          <button type="button" data-replay-mode="unhardened" aria-pressed="true">Unhardened Org (Compromised in &lt; 3h)</button>
+          <button type="button" data-replay-mode="hardened" aria-pressed="false">DevSecOps Hardened (Chain Broken)</button>
+          <button type="button" id="artex-play">Play</button>
+        </div>
+        <div class="artex-replay-steps" role="group" aria-label="Replay clock">
+          <button type="button" data-replay-step="0" aria-pressed="true">00:00</button>
+          <button type="button" data-replay-step="1" aria-pressed="false">00:15</button>
+          <button type="button" data-replay-step="2" aria-pressed="false">00:45</button>
+          <button type="button" data-replay-step="3" aria-pressed="false">01:30</button>
+          <button type="button" data-replay-step="4" aria-pressed="false">02:15</button>
+          <button type="button" data-replay-step="5" aria-pressed="false">02:50</button>
+        </div>
+        <ol class="artex-kill" aria-label="Kill chain stages">
+          <li data-kill-stage="1">1. Recon</li>
+          <li data-kill-stage="2">2. Edge / API</li>
+          <li data-kill-stage="3">3. Cloud keys</li>
+          <li data-kill-stage="4">4. AD movement</li>
+          <li data-kill-stage="5">5. Persist and exfil</li>
+        </ol>
+        <p class="artex-graph-state" id="artex-graph-state">Knowledge graph state: Planner seeds the graph with live hosts, titles and open ports.</p>
+
+        <div class="artex-replay-panel" data-replay-panel="0" data-replay-mode="unhardened">
+          <h3>00:00 — Goal and recon</h3>
+          <p>The planner starts T1595 scanning and T1594 site mapping. Peripheral portals answer. No ticket exists yet.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="1" data-replay-mode="unhardened" hidden>
+          <h3>00:15 — Edge and API exploit</h3>
+          <p>Workers retry T1190 paths, including upload and injection flaws. A verbose error teaches the next attempt.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="2" data-replay-mode="unhardened" hidden>
+          <h3>00:45 — Cloud keys and identity</h3>
+          <p>T1552.001 and T1552.005 yield keys. Dry-run checks map T1580 and T1526. A consented backup app is ready to reuse.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="3" data-replay-mode="unhardened" hidden>
+          <h3>01:30 — AD lateral movement</h3>
+          <p>Kerberoasting, LAPS reads and T1021 remote services run in parallel with a second web chain.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="4" data-replay-mode="unhardened" hidden>
+          <h3>02:15 — Persistence</h3>
+          <p>T1505.003 web shells and T1098 cloud credentials are written. T1090 proxies hide the next hop.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="5" data-replay-mode="unhardened" hidden>
+          <h3>02:50 — Bulk exfil and privileged access</h3>
+          <p>T1213.006 and T1530 bulk reads finish. The FBI window of under three hours to privileged access has closed.</p>
+        </div>
+
+        <div class="artex-replay-panel" data-replay-panel="0" data-replay-mode="hardened" hidden>
+          <h3>00:00 — Recon meets an inventoried estate</h3>
+          <p>Unused public apps are already offline. Burst detections fire on the first scan wave. Containment is pre-approved.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="1" data-replay-mode="hardened" hidden>
+          <h3>00:15 — Edge exploit is blocked</h3>
+          <p>Patched edge services, upload tests and generic errors stop the retry loop. The chain does not reach a shell.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="2" data-replay-mode="hardened" hidden>
+          <h3>00:45 — Cloud keys are short-lived</h3>
+          <p>Kudu is locked down. Managed identities and short-lived OIDC mean a stolen token expires before the graph can map the estate.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="3" data-replay-mode="hardened" hidden>
+          <h3>01:30 — Directory movement is contained</h3>
+          <p>LAPS, tiering and domain-controller sensors catch ticket and password reuse. Downstream stages stay blocked.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="4" data-replay-mode="hardened" hidden>
+          <h3>02:15 — Persistence cannot land</h3>
+          <p>Blocking EDR and web-shell rules stop new scripts in web roots. Automatic disruption isolates the first host.</p>
+        </div>
+        <div class="artex-replay-panel" data-replay-panel="5" data-replay-mode="hardened" hidden>
+          <h3>02:50 — Export never starts</h3>
+          <p>Egress allow-lists and bulk-read alerts hold. After eviction, the team hunts again for intent IDs and new app credentials.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band arch-section" id="hardening" aria-labelledby="hardening-title">
+      <div class="wrap artex-wrap">
+        <h2 id="hardening-title" class="section-title">Interactive 48-hour hardening checklist</h2>
+        <p class="section-intro">Nine steps, grouped by clock time. Ticks stay in this browser only. The pills show which attack phases your completed steps cover.</p>
+        <p class="artex-ready" id="artex-ready">0 / 9 complete · 0%</p>
+        <progress class="artex-progress" id="artex-progress-bar" max="9" value="0">0%</progress>
+        <ul class="artex-cover" aria-label="Attack phases covered">
+          <li data-cover-phase="recon">Recon</li>
+          <li data-cover-phase="edge">Edge / API</li>
+          <li data-cover-phase="cloud">Cloud keys</li>
+          <li data-cover-phase="ad">AD movement</li>
+          <li data-cover-phase="exfil">Persist and exfil</li>
         </ul>
+        <div class="artex-check-bar">
+          <button type="button" id="artex-reset">Reset</button>
+          <button type="button" id="artex-copy-plan">Copy Action Plan</button>
+        </div>
+
+        <div class="artex-check-group">
+          <h3>Hours 0–6</h3>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-1" data-harden="1" data-covers="recon,edge">
+            <label for="harden-1">Inventory internet-facing applications, including partner portals, mobile backends, staging sites and forgotten admin consoles. Take unused public endpoints offline.</label>
+          </div>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-2" data-harden="2" data-covers="edge">
+            <label for="harden-2">Patch critical edge remote-code flaws, including CVE-2026-142748 where it applies. Restart as the vendor requires, rotate machine keys and secrets, and start a look-back hunt.</label>
+          </div>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-3" data-harden="3" data-covers="cloud">
+            <label for="harden-3">Restrict Kudu, SCM, hypervisor and backup interfaces. Disable basic publishing authentication. Confirm those services are not on the public internet.</label>
+          </div>
+        </div>
+        <div class="artex-check-group">
+          <h3>Hours 6–24</h3>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-4" data-harden="4" data-covers="cloud">
+            <label for="harden-4">Review third-party app consent and service-principal sign-ins by application ID. Rotate credentials on any app that shows unexpected use.</label>
+          </div>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-5" data-harden="5" data-covers="cloud,ad">
+            <label for="harden-5">Enforce phishing-resistant MFA for administrators, apply Conditional Access to users and workload identities, and block legacy authentication.</label>
+          </div>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-6" data-harden="6" data-covers="recon,exfil">
+            <label for="harden-6">Confirm central logs are flowing to the SIEM. Enable burst and stage-transition detections, and cloud dry-run enumeration alerts.</label>
+          </div>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-7" data-harden="7" data-covers="exfil">
+            <label for="harden-7">Put egress allow-lists on internet-facing servers. Set DLP or query limits so a bulk database or storage export raises an alert.</label>
+          </div>
+        </div>
+        <div class="artex-check-group">
+          <h3>Hours 24–48</h3>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-8" data-harden="8" data-covers="ad,cloud">
+            <label for="harden-8">Check segmentation between web, identity, backup and management planes. Do not treat an IP block as containment. Hunt for Tor and newly seen source addresses.</label>
+          </div>
+          <div class="artex-check">
+            <input type="checkbox" id="harden-9" data-harden="9" data-covers="exfil,ad">
+            <label for="harden-9">Hunt for web shells, new admin accounts, new app credentials and ARTEX intent IDs. If you evicted an actor, hunt again. Brief the on-call team on pre-approved containment.</label>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="band arch-section" id="spotting" aria-labelledby="spotting-title">
       <div class="wrap artex-wrap">
-        <h2 id="spotting-title" class="section-title">Spotting agentic AI attacks vs human attackers</h2>
-        <p class="section-intro">ARTEX does not invent new techniques. The difference is pace, parallelism and how quickly the actor changes indicators. Use behaviour, not a single user-agent string.</p>
+        <h2 id="spotting-title" class="section-title">Agentic AI vs human attackers</h2>
+        <p class="section-intro">ARTEX does not invent new techniques. The difference is pace, parallelism and how quickly indicators change.</p>
         <p class="arch-table-hint">The table scrolls sideways on a small screen. Use the arrow keys when the table is focused.</p>
         <div class="arch-table-wrap" role="region" tabindex="0" aria-labelledby="spotting-caption">
           <table class="artex-table">
@@ -534,85 +651,64 @@
               <tr>
                 <th scope="col">Signal</th>
                 <th scope="col">Typical human attacker</th>
-                <th scope="col">ARTEX or similar agentic framework</th>
+                <th scope="col">ARTEX or similar framework</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row">1. Speed between stages</th>
-                <td>Minutes or hours to read results and choose the next step.</td>
-                <td>The next stage can start in seconds. Some intrusions reached privileged access in under three hours.</td>
-              </tr>
-              <tr>
-                <th scope="row">2. Parallel paths</th>
-                <td>Usually one or two lines of enquiry at a time.</td>
-                <td>Two or three attack chains can run at once across hosts and tenants.</td>
-              </tr>
-              <tr>
-                <th scope="row">3. Retry pattern</th>
-                <td>A person often pauses after a failed exploit.</td>
-                <td>Workers retry variations of the same technique until it works or the task times out.</td>
-              </tr>
-              <tr>
-                <th scope="row">4. Working hours</th>
-                <td>Activity often follows a human day, with quieter nights.</td>
-                <td>Agents continue overnight, at weekends and on holidays.</td>
-              </tr>
-              <tr>
-                <th scope="row">5. Indicators</th>
-                <td>A campaign may keep a stable address or tool mark for longer.</td>
-                <td>Addresses and user agents change quickly. Default marks such as artex-enrich or norma can appear, then vanish.</td>
-              </tr>
-              <tr>
-                <th scope="row">6. Self-annotation</th>
-                <td>Commands are rarely tagged with a task number.</td>
-                <td>Commands, folders and artefacts may carry an intent or task ID that increments as the run continues.</td>
-              </tr>
-              <tr>
-                <th scope="row">7. After containment</th>
-                <td>A blocked address may slow a human operator.</td>
-                <td>S-RM saw a switch to Tor and more than 50 new addresses within 10 minutes, and later re-entry after eviction.</td>
-              </tr>
+              <tr><th scope="row">1. Speed between stages</th><td>Minutes or hours to read results and choose the next step.</td><td>The next stage can start in seconds. Some intrusions reached privileged access in under three hours.</td></tr>
+              <tr><th scope="row">2. Parallel paths</th><td>Usually one or two lines of enquiry at a time.</td><td>Two or three attack chains can run at once across hosts and tenants.</td></tr>
+              <tr><th scope="row">3. Retry pattern</th><td>A person often pauses after a failed exploit.</td><td>Workers retry variations of the same technique until it works or the task times out.</td></tr>
+              <tr><th scope="row">4. Working hours</th><td>Activity often follows a human day.</td><td>Agents continue overnight, at weekends and on holidays.</td></tr>
+              <tr><th scope="row">5. Indicators</th><td>A campaign may keep a stable address or tool mark for longer.</td><td>Addresses and user agents change quickly. Default marks can appear, then vanish.</td></tr>
+              <tr><th scope="row">6. Self-annotation</th><td>Commands are rarely tagged with a task number.</td><td>Commands, folders and artefacts may carry an intent or task ID.</td></tr>
+              <tr><th scope="row">7. After containment</th><td>A blocked address may slow a human operator.</td><td>S-RM saw a switch to Tor and more than 50 new addresses within 10 minutes.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <section class="band arch-section" id="hardening" aria-labelledby="hardening-title">
+    <section class="band arch-section" id="timeline" aria-labelledby="timeline-title">
       <div class="wrap artex-wrap">
-        <h2 id="hardening-title" class="section-title">Immediate 48-hour hardening checklist</h2>
-        <p class="section-intro">Nine steps for hours 0 to 48. Do the exposure and identity work first. Detection coverage for a new campaign is usually thin on day one.</p>
-        <ol class="artex-steps">
-          <li><div><strong>Hours 0–4.</strong> Inventory internet-facing applications, including partner portals, mobile backends, staging sites and forgotten admin consoles. Take unused public endpoints offline.</div></li>
-          <li><div><strong>Hours 0–8.</strong> Patch critical edge remote-code flaws, including CVE-2026-142748 where it applies. Restart as the vendor requires, rotate machine keys and other secrets, and start a look-back hunt.</div></li>
-          <li><div><strong>Hours 0–8.</strong> Restrict Kudu, SCM, hypervisor and backup interfaces. Disable basic publishing authentication. Confirm those services are not reachable from the public internet.</div></li>
-          <li><div><strong>Hours 4–12.</strong> Review third-party app consent and service-principal sign-ins. Search by application ID. Rotate credentials on any app that shows unexpected use. See <a href="/architect/patterns/safe-third-party-integration/">safe third-party integration</a>.</div></li>
-          <li><div><strong>Hours 4–16.</strong> Enforce phishing-resistant MFA for administrators, apply Conditional Access to users and workload identities, and block legacy authentication.</div></li>
-          <li><div><strong>Hours 8–24.</strong> Confirm central logs are flowing to the SIEM. Add or enable burst and stage-transition detections, and cloud dry-run enumeration alerts. Use <a href="/architect/patterns/logging-to-a-siem/">logging to a SIEM</a>.</div></li>
-          <li><div><strong>Hours 12–24.</strong> Put egress allow-lists on internet-facing servers. Set DLP or query limits so a bulk database or storage export raises an alert.</div></li>
-          <li><div><strong>Hours 24–36.</strong> Check segmentation between web, identity, backup and management planes. Do not treat an IP block as containment. Hunt for Tor and newly seen source addresses.</div></li>
-          <li><div><strong>Hours 36–48.</strong> Hunt for web shells, new admin accounts, new app credentials and ARTEX intent IDs. If you evicted an actor, hunt again. Brief the on-call team on pre-approved containment.</div></li>
+        <h2 id="timeline-title" class="section-title">2026 verified incident timeline</h2>
+        <p class="section-intro">Six headline milestones by default. Open the full list for every verified 2026 event used on this page.</p>
+        <ol class="artex-timeline">
+          <li><strong>July 2026</strong><span>Autumn-27 publishes ARTEX as an open-source autonomous penetration-testing framework.</span></li>
+          <li><strong>October 2026</strong><span>CrowdStrike and later the FBI describe attacks on South Korean financial institutions, with personal information of about 67,000 people exfiltrated.</span></li>
+          <li><strong>10–15 Oct 2026</strong><span>Storm-0940 abuses ConnectWise Cloud Backup. Microsoft reports attempted sign-ins to more than 2,250 Microsoft 365 tenants.</span></li>
+          <li><strong>13 Nov 2026</strong><span>The FBI publishes FLASH-20261113-001, including the under-three-hour path to privileged access.</span></li>
+          <li><strong>December 2026</strong><span>NemesIIS, CVE-2026-142748, is exploited at scale. Microsoft observes ARTEX in many of those attacks.</span></li>
+          <li><strong>27 Dec 2026</strong><span>offensive.agency snapshot: ARTEX on 6,041 of 7,967 active AI attack-agent IPs, about 76%.</span></li>
+          <li data-timeline-extra hidden><strong>August 2026</strong><span>The FBI later reports global ARTEX campaigns since at least August 2026.</span></li>
+          <li data-timeline-extra hidden><strong>Sep–Oct 2026</strong><span>GMO Cybersecurity by Ierae reports ARTEX on infrastructure aimed at about 20 Japanese companies.</span></li>
+          <li data-timeline-extra hidden><strong>8 Oct 2026</strong><span>The original repository is taken down after reports of abuse, including the South Korean bank attacks.</span></li>
+          <li data-timeline-extra hidden><strong>October 2026</strong><span>S-RM responds to several ARTEX intrusions. An IP block led agents to Tor and more than 50 new addresses within 10 minutes.</span></li>
+          <li data-timeline-extra hidden><strong>22 Oct 2026</strong><span>The European Commission detects a cyber campaign. Later reporting linked ARTEX; the Commission did not name the tool. Treat that link as unconfirmed by the Commission.</span></li>
+          <li data-timeline-extra hidden><strong>25 Nov 2026</strong><span>Microsoft names Storm-0940, Storm-3358, Onyx Sleet, Pearl Sleet, Crystal Typhoon and Salt Typhoon.</span></li>
+          <li data-timeline-extra hidden><strong>30 Nov 2026</strong><span>CISA publishes an alert on malicious use of agentic offensive frameworks, including ARTEX.</span></li>
+          <li data-timeline-extra hidden><strong>23 Dec 2026</strong><span>SOCRadar: 51 U.S. government organisations probed, 3 defence suppliers hit with RCE, and a fake Air Force colonel self-registration on a DoD DevSecOps platform. Microsoft: an exposed ARTEX server and a task summary describing about 19.25 million database records exported in 9 minutes.</span></li>
+          <li data-timeline-extra hidden><strong>21–26 Dec 2026</strong><span>Orlando Health takes systems offline and later says it is defending against an ARTEX cyberattack. On 26 December it reports the incident as contained.</span></li>
         </ol>
+        <p><button type="button" id="artex-timeline-more" aria-expanded="false">Show all 15 verified 2026 events</button></p>
       </div>
     </section>
 
     <section class="band arch-section" id="sources" aria-labelledby="sources-title">
-      <div class="wrap artex-wrap artex-prose">
+      <div class="wrap artex-wrap">
         <h2 id="sources-title" class="section-title">Verified sources</h2>
-        <p>This page summarises public reporting. It is community guidance, not an official advisory. Open each source for the original wording, indicators and caveats.</p>
-        <ul class="arch-refs">
-          <li><a href="https://www.ic3.gov/CSA/2026/261113.pdf" target="_blank" rel="noopener">FBI FLASH-20261113-001: Threat Overview of ARTEX Autonomous Penetration Testing Framework<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise" target="_blank" rel="noopener">Microsoft Security Blog: Storm-0940 uses ARTEX in a ConnectWise supply-chain compromise<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse" target="_blank" rel="noopener">Microsoft Security Blog: What defenders need to know about ARTEX<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance" target="_blank" rel="noopener">Microsoft Security Blog: Critical ASP.NET and IIS vulnerabilities, including NemesIIS<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal" target="_blank" rel="noopener">Microsoft Security Blog: Behind the prompts, including the exposed ARTEX server<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/emerging-threats/prepare-for-automated-attacks" target="_blank" rel="noopener">Microsoft Learn: Respond to ARTEX and similar agentic attack frameworks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.s-rminform.com/latest-thinking/artex-in-the-wild-lessons-from-responding-to-agentic-ai-attacks" target="_blank" rel="noopener">S-RM: ARTEX in the wild, lessons from responding to agentic AI attacks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks" target="_blank" rel="noopener">CISA alert: Defending against malicious use of agentic offensive frameworks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://socradar.io/research/artex-agents-us-government-networks" target="_blank" rel="noopener">SOCRadar: ARTEX agents against U.S. government networks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.crowdstrike.com/en-us/blog/unknown-threat-actor-uses-artex-to-target-south-korean-finance" target="_blank" rel="noopener">CrowdStrike: Unknown threat actor uses AI-driven ARTEX to target South Korean finance<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://www.offensive.agency/stats" target="_blank" rel="noopener">offensive.agency statistics, 27 December 2026 snapshot<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <p class="section-intro">Community guidance, not an official advisory. Open each source for the original wording and caveats.</p>
+        <ul class="artex-sources">
+          <li><a href="https://www.ic3.gov/CSA/2026/261113.pdf" target="_blank" rel="noopener">FBI FLASH-20261113-001<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise" target="_blank" rel="noopener">Microsoft: Storm-0940 and ConnectWise<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse" target="_blank" rel="noopener">Microsoft: What defenders need to know about ARTEX<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance" target="_blank" rel="noopener">Microsoft: NemesIIS and IIS guidance<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal" target="_blank" rel="noopener">Microsoft: Behind the prompts<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/emerging-threats/prepare-for-automated-attacks" target="_blank" rel="noopener">Microsoft Learn: Respond to ARTEX<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.s-rminform.com/latest-thinking/artex-in-the-wild-lessons-from-responding-to-agentic-ai-attacks" target="_blank" rel="noopener">S-RM: ARTEX in the wild<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks" target="_blank" rel="noopener">CISA alert on agentic offensive frameworks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://socradar.io/research/artex-agents-us-government-networks" target="_blank" rel="noopener">SOCRadar: ARTEX against U.S. government networks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.crowdstrike.com/en-us/blog/unknown-threat-actor-uses-artex-to-target-south-korean-finance" target="_blank" rel="noopener">CrowdStrike: South Korean finance campaign<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.offensive.agency/stats" target="_blank" rel="noopener">offensive.agency statistics, 27 December 2026<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <li><a href="https://www.offensive.agency/agent/artex" target="_blank" rel="noopener">offensive.agency: ARTEX exposure tracker<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-142748" target="_blank" rel="noopener">NVD: CVE-2026-142748<span class="visually-hidden"> (opens in a new tab)</span></a></li>
         </ul>

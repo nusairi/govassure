@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const B = (process.env.B || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const SHOTS = process.env.SHOTS || path.join(__dirname, 'shots', 'artex');
+const ARTIFACTS = process.env.ARTIFACTS || '/opt/cursor/artifacts';
 fs.mkdirSync(SHOTS, {recursive: true});
+fs.mkdirSync(ARTIFACTS, {recursive: true});
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const LOCAL = /127\.0\.0\.1|localhost/.test(B);
 let fail = 0;
@@ -25,6 +27,7 @@ function watchErrors(p, errs) {
       hasTouch: size === 'mobile',
       reducedMotion: 'reduce',
     });
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
     const p = await ctx.newPage();
     const errs = [];
     watchErrors(p, errs);
@@ -52,39 +55,81 @@ function watchErrors(p, errs) {
     ok(JSON.stringify(crumbs) === JSON.stringify([['Home', '/'], ['Security Architect Corner', '/architect/'], ['ARTEX attacks & DevSecOps remediation', null]]), `${size} artex: breadcrumb`);
     ok(await p.$('.arch-plain') !== null, `${size} artex: plain English box`);
     ok(await p.$('a[href="/architect/glossary/"]') !== null, `${size} artex: glossary link`);
-    ok(await p.$('figure.artex-diagram svg') !== null, `${size} artex: kill-chain SVG`);
+    ok(await p.$$eval('.artex-kpi', x => x.length) === 4, `${size} artex: 4 KPI cards`);
+    ok(await p.$('figure.artex-loop svg') !== null, `${size} artex: infinity loop SVG`);
     ok(await p.$$eval('[data-control]', x => x.length) === 29, `${size} artex: 29 controls`);
-    ok((await p.textContent('#artex-count')).trim() === 'Showing 29 of 29 controls', `${size} artex: initial count`);
+    ok(await p.$eval('#artex-drawer', el => el.hidden && getComputedStyle(el).display === 'none'), `${size} artex: drawer collapsed by default`);
+    ok(await p.$eval('[data-phase-panel="plan"]', el => !el.hidden && getComputedStyle(el).display !== 'none'), `${size} artex: plan panel visible`);
+    ok(await p.$eval('[data-phase-panel="deploy"]', el => el.hidden && getComputedStyle(el).display === 'none'), `${size} artex: deploy panel hidden`);
+    ok(await p.$$eval('[data-phase-panel]', xs => xs.filter(x => getComputedStyle(x).display !== 'none').length) === 1, `${size} artex: only one phase panel shown`);
 
-    ok(await p.getAttribute('[data-stage="1"]', 'aria-pressed') === 'true', `${size} artex: stage 1 selected`);
-    ok(await p.$eval('[data-stage-panel="1"]', el => !el.hidden), `${size} artex: stage 1 panel visible`);
-    ok(await p.$eval('[data-stage-panel="3"]', el => el.hidden), `${size} artex: stage 3 panel hidden`);
-    await p.click('[data-stage="3"]');
-    ok(await p.getAttribute('[data-stage="3"]', 'aria-pressed') === 'true', `${size} artex: stage 3 pressed`);
-    ok(await p.$eval('[data-stage-panel="3"]', el => !el.hidden), `${size} artex: stage 3 panel visible`);
-    ok((await p.textContent('[data-stage-panel="3"]')).includes('Kudu'), `${size} artex: stage 3 mentions Kudu`);
-    ok(await p.$eval('[data-svg-stage="3"] .artex-svg-box', el => el.classList.contains('is-active')), `${size} artex: SVG stage 3 highlighted`);
-    await p.click('[data-stage="5"]');
-    ok((await p.textContent('[data-stage-panel="5"]')).includes('T1505.003'), `${size} artex: stage 5 techniques`);
-    await p.click('[data-stage="1"]');
+    await p.click('figure.artex-loop [data-loop-phase="deploy"]');
+    ok(await p.$eval('[data-phase-panel="deploy"]', el => !el.hidden), `${size} artex: SVG deploy switches panel`);
+    ok((await p.textContent('[data-phase-panel="deploy"]')).includes('Kudu'), `${size} artex: deploy panel mentions Kudu`);
+    ok(await p.getAttribute('[data-artex-phase-tabs] [data-loop-phase="deploy"]', 'aria-pressed') === 'true', `${size} artex: deploy tab pressed`);
+    await p.click('[data-artex-phase-tabs] [data-loop-phase="code"]');
+    ok(await p.$eval('[data-phase-panel="code"]', el => !el.hidden), `${size} artex: code tab switches panel`);
+    await p.click('[data-phase-next]');
+    ok(await p.$eval('[data-phase-panel="build"]', el => !el.hidden), `${size} artex: next phase is build`);
 
-    await p.click('[data-artex-phases] [data-phase="deploy"]');
-    ok(await p.getAttribute('[data-artex-phases] [data-phase="deploy"]', 'aria-pressed') === 'true', `${size} artex: deploy pill pressed`);
-    ok(await p.inputValue('#artex-phase') === 'deploy', `${size} artex: phase select synced`);
-    const deployCount = await p.$$eval('[data-control]', xs => xs.filter(x => !x.hidden).length);
-    ok(deployCount === 4, `${size} artex: deploy shows 4 (${deployCount})`);
-    ok((await p.textContent('#artex-count')).trim() === 'Showing 4 of 29 controls', `${size} artex: deploy live count`);
-    await p.selectOption('#artex-phase', 'plan');
-    const planCount = await p.$$eval('[data-control]', xs => xs.filter(x => !x.hidden).length);
-    ok(planCount === 3, `${size} artex: plan shows 3 (${planCount})`);
-    await p.click('[data-artex-phases] [data-phase="all"]');
+    await p.click('[data-artex-view] [data-view="attack"]');
+    ok(await p.getAttribute('[data-artex-view] [data-view="attack"]', 'aria-pressed') === 'true', `${size} artex: attack-only pressed`);
+    ok(await p.$eval('[data-phase-panel="build"]', el => el.getAttribute('data-view') === 'attack'), `${size} artex: split view attack`);
+    ok(await p.$eval('[data-phase-panel="build"] .artex-def-card', el => getComputedStyle(el).display === 'none'), `${size} artex: defence card hidden in attack view`);
+    await p.click('[data-artex-view] [data-view="defence"]');
+    ok(await p.$eval('[data-phase-panel="build"] .artex-atk-card', el => getComputedStyle(el).display === 'none'), `${size} artex: attack card hidden in defence view`);
+    await p.click('[data-artex-view] [data-view="both"]');
+    ok(await p.$eval('[data-phase-panel="build"] .artex-atk-card', el => getComputedStyle(el).display !== 'none'), `${size} artex: both cards restored`);
+
+    await p.screenshot({path: `${SHOTS}/${size}-hero-loop.png`, fullPage: false});
+    await p.locator('#hero').screenshot({path: `${SHOTS}/${size}-hero.png`});
+    await p.locator('#devsecops').screenshot({path: `${SHOTS}/${size}-loop-split.png`});
+    await p.locator('#hero').screenshot({path: `${ARTIFACTS}/artex-${size}-hero.png`});
+    await p.locator('#devsecops').screenshot({path: `${ARTIFACTS}/artex-${size}-loop-split.png`});
 
     await p.fill('#artex-search', 'Kudu');
+    ok(await p.$eval('#artex-drawer', el => !el.hidden), `${size} artex: search expands drawer`);
     const kudu = await p.$$eval('[data-control]', xs => xs.filter(x => !x.hidden).map(x => x.getAttribute('data-control')));
     ok(kudu.includes('17'), `${size} artex: search Kudu (${kudu.join(',')})`);
     ok((await p.textContent('#artex-count')).includes(' of 29 controls'), `${size} artex: search updates count`);
+    await p.fill('#artex-search', 'LAPS');
+    ok((await p.$$eval('[data-control]', xs => xs.filter(x => !x.hidden).map(x => x.getAttribute('data-control')))).includes('19'), `${size} artex: search LAPS`);
     await p.fill('#artex-search', '');
-    ok((await p.textContent('#artex-count')).trim() === 'Showing 29 of 29 controls', `${size} artex: search cleared`);
+    await p.click('#artex-browse');
+    ok(await p.$eval('#artex-drawer', el => !el.hidden), `${size} artex: browse opens drawer`);
+
+    await p.click('[data-replay-mode="hardened"]');
+    ok(await p.getAttribute('[data-replay-mode="hardened"]', 'aria-pressed') === 'true', `${size} artex: hardened replay pressed`);
+    ok(await p.$eval('[data-replay-panel="0"][data-replay-mode="hardened"]', el => !el.hidden), `${size} artex: hardened panel visible`);
+    await p.click('[data-replay-step="5"]');
+    ok((await p.textContent('[data-replay-panel="5"][data-replay-mode="hardened"]')).includes('Export never starts'), `${size} artex: hardened 02:50 panel`);
+    ok(await p.$eval('[data-kill-stage="5"]', el => el.classList.contains('is-blocked')), `${size} artex: hardened marks later stages blocked`);
+    await p.click('[data-replay-mode="unhardened"]');
+    await p.click('[data-replay-step="2"]');
+    ok((await p.textContent('#artex-graph-state')).includes('Knowledge graph state'), `${size} artex: graph readout updates`);
+    await p.click('#artex-play');
+    ok((await p.textContent('#artex-play')) === 'Pause', `${size} artex: play starts`);
+    await p.click('#artex-play');
+    ok((await p.textContent('#artex-play')) === 'Play', `${size} artex: pause stops`);
+
+    await p.locator('#replay').screenshot({path: `${SHOTS}/${size}-replay.png`});
+    await p.locator('#hardening').screenshot({path: `${SHOTS}/${size}-checklist.png`});
+    await p.locator('#replay').screenshot({path: `${ARTIFACTS}/artex-${size}-replay.png`});
+    await p.locator('#hardening').screenshot({path: `${ARTIFACTS}/artex-${size}-checklist.png`});
+
+    ok((await p.textContent('#artex-ready')).includes('0 / 9 complete'), `${size} artex: checklist starts empty`);
+    await p.check('#harden-1');
+    await p.check('#harden-3');
+    ok((await p.textContent('#artex-ready')).includes('2 / 9 complete'), `${size} artex: checklist progress updates`);
+    ok(await p.$eval('#artex-progress-bar', el => Number(el.value) === 2), `${size} artex: progress bar value`);
+    ok(await p.$eval('[data-cover-phase="recon"]', el => el.classList.contains('is-on')), `${size} artex: recon pill covered`);
+    await p.click('#artex-reset');
+    ok((await p.textContent('#artex-ready')).includes('0 / 9 complete'), `${size} artex: reset clears checklist`);
+
+    ok(await p.$$eval('[data-timeline-extra]', xs => xs.every(x => x.hidden)), `${size} artex: extra timeline hidden`);
+    await p.click('#artex-timeline-more');
+    ok(await p.$$eval('[data-timeline-extra]', xs => xs.every(x => !x.hidden)), `${size} artex: timeline expands`);
+    ok(await p.$$eval('.artex-timeline li', x => x.length) === 15, `${size} artex: 15 timeline events`);
 
     const sw = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(sw <= 0, `${size} artex: no horizontal overflow (${sw})`);
@@ -99,8 +144,6 @@ function watchErrors(p, errs) {
     for (let i = 1; i < hs.length; i++) if (hs[i] > hs[i - 1] + 1) jump = true;
     ok(hs.filter(h => h === 1).length === 1 && !jump, `${size} artex: heading order ok`);
     await p.screenshot({path: `${SHOTS}/${size}-artex.png`, fullPage: true});
-    await p.locator('#kill-chain').screenshot({path: `${SHOTS}/${size}-artex-kill-chain.png`});
-    await p.locator('#devsecops').screenshot({path: `${SHOTS}/${size}-artex-devsecops.png`});
 
     errs.length = 0;
     r = await p.goto(B + (LOCAL ? '/apps/' : '/apps'), {waitUntil: 'networkidle'});
