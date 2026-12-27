@@ -50,48 +50,51 @@ function watchErrors(p, errs) {
       const slashless = await ctx.request.get(B + '/architect/artex');
       ok(slashless.status() === 200, `${size} artex: slashless URL 200`);
     }
-    ok((await p.textContent('h1')).trim() === 'ARTEX Autonomous AI Attacks: Attack Lifecycle & DevSecOps Remediation', `${size} artex: title`);
+    ok((await p.textContent('h1')).trim() === 'ARTEX Autonomous AI Attacks: Attack Lifecycle & Remediation', `${size} artex: title`);
     const crumbs = await p.$$eval('.arch-crumbs li', x => x.map(e => [e.textContent.trim(), e.querySelector('a') ? e.querySelector('a').getAttribute('href') : null]));
-    ok(JSON.stringify(crumbs) === JSON.stringify([['Home', '/'], ['Security Architect Corner', '/architect/'], ['ARTEX attacks & DevSecOps remediation', null]]), `${size} artex: breadcrumb`);
+    ok(JSON.stringify(crumbs) === JSON.stringify([['Home', '/'], ['Security Architect Corner', '/architect/'], ['ARTEX attacks & remediation', null]]), `${size} artex: breadcrumb`);
+    ok(!(await p.content()).toLowerCase().includes('devsecops'), `${size} artex: no DevSecOps wording`);
     ok(await p.$('.arch-plain') !== null, `${size} artex: plain English box`);
     ok(await p.$('a[href="/architect/glossary/"]') !== null, `${size} artex: glossary link`);
     ok(await p.$$eval('.artex-kpi', x => x.length) === 4, `${size} artex: 4 KPI cards`);
     ok(await p.$('figure.artex-loop svg') !== null, `${size} artex: infinity loop SVG`);
     ok(await p.$$eval('[data-control]', x => x.length) === 29, `${size} artex: 29 controls`);
     ok(await p.$eval('#artex-drawer', el => el.hidden && getComputedStyle(el).display === 'none'), `${size} artex: drawer collapsed by default`);
-    ok(await p.$eval('[data-phase-panel="plan"]', el => !el.hidden && getComputedStyle(el).display !== 'none'), `${size} artex: plan panel visible`);
-    ok(await p.$eval('[data-phase-panel="deploy"]', el => el.hidden && getComputedStyle(el).display === 'none'), `${size} artex: deploy panel hidden`);
-    ok(await p.$$eval('[data-phase-panel]', xs => xs.filter(x => getComputedStyle(x).display !== 'none').length) === 1, `${size} artex: only one phase panel shown`);
+    ok(await p.$eval('[data-phase-panel="recon"]', el => !el.hidden && getComputedStyle(el).display !== 'none'), `${size} artex: recon panel visible`);
+    ok(await p.$eval('[data-phase-panel="lock"]', el => el.hidden && getComputedStyle(el).display === 'none'), `${size} artex: lock panel hidden`);
+    ok(await p.$$eval('[data-phase-panel]', xs => xs.filter(x => getComputedStyle(x).display !== 'none').length) === 1, `${size} artex: only one stage panel shown`);
+    ok((await p.textContent('figure.artex-loop')).includes('Attack cycle') && (await p.textContent('figure.artex-loop')).includes('Remediation cycle'), `${size} artex: loop labels`);
 
-    await p.click('[data-artex-loop] [data-loop-phase="deploy"]');
-    ok(await p.$eval('[data-phase-panel="deploy"]', el => !el.hidden), `${size} artex: SVG deploy switches panel`);
-    ok((await p.textContent('[data-phase-panel="deploy"]')).includes('Kudu'), `${size} artex: deploy panel mentions Kudu`);
-    ok(await p.getAttribute('[data-artex-loop] [data-loop-phase="deploy"]', 'aria-pressed') === 'true', `${size} artex: SVG deploy aria-pressed`);
-    ok(await p.getAttribute('[data-artex-phase-tabs] [data-loop-phase="deploy"]', 'aria-pressed') === 'true', `${size} artex: deploy tab pressed`);
-    ok((await p.textContent('#artex-phase-indicator')).includes('Phase 6 of 8'), `${size} artex: phase indicator updates`);
-    await p.click('[data-artex-loop] [data-loop-phase="code"]');
-    ok(await p.$eval('[data-phase-panel="code"]', el => !el.hidden), `${size} artex: SVG code switches panel`);
-    ok(await p.getAttribute('[data-artex-loop] [data-loop-phase="code"]', 'aria-pressed') === 'true', `${size} artex: SVG code aria-pressed`);
-    await p.click('[data-artex-phase-tabs] [data-loop-phase="code"]');
-    ok(await p.$eval('[data-phase-panel="code"]', el => !el.hidden), `${size} artex: code tab switches panel`);
+    await p.click('[data-artex-loop] [data-loop-phase="lock"]');
+    ok(await p.$eval('[data-phase-panel="lock"]', el => !el.hidden), `${size} artex: SVG lock switches panel`);
+    ok((await p.textContent('[data-phase-panel="lock"]')).includes('Phishing-resistant MFA'), `${size} artex: lock panel mentions MFA`);
+    ok(await p.getAttribute('[data-artex-loop] [data-loop-phase="lock"]', 'aria-pressed') === 'true', `${size} artex: SVG lock aria-pressed`);
+    ok(await p.getAttribute('[data-artex-phase-tabs] [data-loop-phase="lock"]', 'aria-pressed') === 'true', `${size} artex: lock tab pressed`);
+    ok((await p.textContent('#artex-phase-indicator')).includes('Stage 6 of 8'), `${size} artex: stage indicator updates`);
+    await p.click('[data-artex-loop] [data-loop-phase="probe"]');
+    ok(await p.$eval('[data-phase-panel="probe"]', el => !el.hidden), `${size} artex: SVG probe switches panel`);
+    ok(await p.getAttribute('[data-artex-loop] [data-loop-phase="probe"]', 'aria-pressed') === 'true', `${size} artex: SVG probe aria-pressed`);
+    await p.click('[data-artex-phase-tabs] [data-loop-phase="probe"]');
+    ok(await p.$eval('[data-phase-panel="probe"]', el => !el.hidden), `${size} artex: probe tab switches panel`);
     await p.click('[data-phase-next]');
-    ok(await p.$eval('[data-phase-panel="build"]', el => !el.hidden), `${size} artex: next phase is build`);
-    ok((await p.textContent('#artex-phase-indicator')).includes('Build'), `${size} artex: indicator shows Build`);
+    ok(await p.$eval('[data-phase-panel="identity"]', el => !el.hidden), `${size} artex: next stage is identity`);
+    ok((await p.textContent('#artex-phase-indicator')).includes('Identity'), `${size} artex: indicator shows Identity`);
+    ok((await p.textContent('[data-phase-panel="identity"]')).includes('Kudu'), `${size} artex: identity panel mentions Kudu`);
 
     await p.click('[data-artex-view] [data-view="attack"]');
     ok(await p.getAttribute('[data-artex-view] [data-view="attack"]', 'aria-pressed') === 'true', `${size} artex: attack-only pressed`);
-    ok(await p.$eval('[data-phase-panel="build"]', el => el.getAttribute('data-view') === 'attack'), `${size} artex: split view attack`);
-    ok(await p.$eval('[data-phase-panel="build"] .artex-def-card', el => getComputedStyle(el).display === 'none'), `${size} artex: defence card hidden in attack view`);
+    ok(await p.$eval('[data-phase-panel="identity"]', el => el.getAttribute('data-view') === 'attack'), `${size} artex: split view attack`);
+    ok(await p.$eval('[data-phase-panel="identity"] .artex-def-card', el => getComputedStyle(el).display === 'none'), `${size} artex: defence card hidden in attack view`);
     await p.click('[data-artex-view] [data-view="defence"]');
-    ok(await p.$eval('[data-phase-panel="build"] .artex-atk-card', el => getComputedStyle(el).display === 'none'), `${size} artex: attack card hidden in defence view`);
+    ok(await p.$eval('[data-phase-panel="identity"] .artex-atk-card', el => getComputedStyle(el).display === 'none'), `${size} artex: attack card hidden in defence view`);
     await p.click('[data-artex-view] [data-view="both"]');
-    ok(await p.$eval('[data-phase-panel="build"] .artex-atk-card', el => getComputedStyle(el).display !== 'none'), `${size} artex: both cards restored`);
+    ok(await p.$eval('[data-phase-panel="identity"] .artex-atk-card', el => getComputedStyle(el).display !== 'none'), `${size} artex: both cards restored`);
 
     await p.screenshot({path: `${SHOTS}/${size}-hero-loop.png`, fullPage: false});
     await p.locator('#hero').screenshot({path: `${SHOTS}/${size}-hero.png`});
-    await p.locator('#devsecops').screenshot({path: `${SHOTS}/${size}-loop-split.png`});
+    await p.locator('#lifecycle').screenshot({path: `${SHOTS}/${size}-loop-split.png`});
     await p.locator('#hero').screenshot({path: `${ARTIFACTS}/artex-${size}-hero.png`});
-    await p.locator('#devsecops').screenshot({path: `${ARTIFACTS}/artex-${size}-loop-split.png`});
+    await p.locator('#lifecycle').screenshot({path: `${ARTIFACTS}/artex-${size}-loop-split.png`});
 
     await p.fill('#artex-search', 'Kudu');
     ok(await p.$eval('#artex-drawer', el => !el.hidden), `${size} artex: search expands drawer`);
@@ -120,7 +123,8 @@ function watchErrors(p, errs) {
     ok(await p.getAttribute('.artex-replay-steps [data-replay-step="1"]', 'aria-pressed') === 'true', `${size} artex: kill stage 2 selects 00:15`);
     ok((await p.textContent('#artex-threat-label')).includes('Chain Broken at 00:15'), `${size} artex: hardened bar says chain broken`);
     ok(await p.$eval('#artex-threat-bar', el => Number(el.value) === 0), `${size} artex: hardened threat bar at 0`);
-    ok((await p.textContent('[data-replay-panel="1"][data-replay-mode="hardened"]')).includes('DevSecOps Control Triggered'), `${size} artex: hardened 2-col panel`);
+    ok((await p.textContent('[data-replay-panel="1"][data-replay-mode="hardened"]')).includes('Defence Control Triggered'), `${size} artex: hardened 2-col panel`);
+    ok((await p.textContent('[data-replay-mode="hardened"]')).includes('Hardened Defence (Chain Broken)'), `${size} artex: hardened button label`);
     await p.click('[data-replay-step="5"]');
     ok((await p.textContent('[data-replay-panel="5"][data-replay-mode="hardened"]')).includes('Export never starts'), `${size} artex: hardened 02:50 panel`);
     ok(await p.$eval('[data-kill-stage="5"]', el => el.classList.contains('is-blocked')), `${size} artex: hardened marks later stages blocked`);
@@ -177,7 +181,7 @@ function watchErrors(p, errs) {
     await p.fill('#search', 'ARTEX');
     await p.waitForFunction(() => [...document.querySelectorAll('#catalog h4')].some(h => h.textContent.includes('ARTEX')));
     const card = await p.$$eval('#catalog .card', cards => {
-      const hit = cards.find(c => (c.querySelector('h4') || {}).textContent === 'ARTEX attacks and DevSecOps remediation');
+      const hit = cards.find(c => (c.querySelector('h4') || {}).textContent === 'ARTEX attacks and remediation');
       if (!hit) return null;
       const a = hit.querySelector('a');
       return {href: a && a.getAttribute('href'), target: a && a.target};

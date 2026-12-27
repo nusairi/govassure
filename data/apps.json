@@ -92,8 +92,8 @@
     },
     {
       "id": "architect-artex",
-      "name": "ARTEX attacks and DevSecOps remediation",
-      "description": "How the ARTEX AI agent framework turns familiar weaknesses into intrusions that can reach privileged access in under three hours, and what to prevent, detect and fix at each DevSecOps stage.",
+      "name": "ARTEX attacks and remediation",
+      "description": "How the ARTEX AI agent framework turns familiar weaknesses into intrusions that can reach privileged access in under three hours, and what to prevent, detect and fix at each stage of the attack and remediation cycle.",
       "category": "cyberassure",
       "language": "HTML",
       "repo": "govassure",

@@ -1,4 +1,4 @@
-/* ARTEX attacks and DevSecOps remediation (/architect/artex/) */
+/* ARTEX attacks and remediation (/architect/artex/) */
 
 [hidden] { display: none !important; }
 
@@ -121,6 +121,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.artex-loop-path-attack { stroke: #d07262; }
+.artex-loop-path-defence { stroke: #d4b06a; }
+.artex-loop-side-attack { fill: #e08a78; }
 .artex-loop-hub {
   fill: #16362c;
   stroke: var(--gold);

@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var PHASES = ["plan", "code", "build", "test", "release", "deploy", "operate", "monitor"];
+  var PHASES = ["recon", "probe", "identity", "persist", "exposure", "lock", "detect", "contain"];
   var TOTAL = 29;
   var STORE = "ga-arch-artex-harden-v1";
   var loop = document.querySelector("[data-artex-loop]");
@@ -20,21 +20,21 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll("[data-control]"));
   var countEl = document.getElementById("artex-count");
   var emptyEl = document.getElementById("artex-empty");
-  var phaseState = { phase: "plan", view: "both" };
+  var phaseState = { phase: "recon", view: "both" };
   var drawerPinned = false;
   var PHASE_LABELS = {
-    plan: "Plan",
-    code: "Code",
-    build: "Build",
-    test: "Test",
-    release: "Release",
-    deploy: "Deploy",
-    operate: "Operate",
-    monitor: "Monitor"
+    recon: "Recon & Scope",
+    probe: "Probe & Exploit",
+    identity: "Identity & Cloud",
+    persist: "Persist & Exfil",
+    exposure: "Reduce Exposure",
+    lock: "Lock Identity",
+    detect: "Detect Bursts",
+    contain: "Contain & Evict"
   };
 
   function setPhase(phase) {
-    if (PHASES.indexOf(phase) === -1) phase = "plan";
+    if (PHASES.indexOf(phase) === -1) phase = "recon";
     phaseState.phase = phase;
     panels.forEach(function (panel) {
       var on = panel.getAttribute("data-phase-panel") === phase;
@@ -46,7 +46,7 @@
       }
     });
     if (phaseIndicator) {
-      phaseIndicator.textContent = "Phase " + (PHASES.indexOf(phase) + 1) + " of 8 · " + PHASE_LABELS[phase];
+      phaseIndicator.textContent = "Stage " + (PHASES.indexOf(phase) + 1) + " of 8 · " + PHASE_LABELS[phase];
     }
     nodes.forEach(function (node) {
       var on = node.getAttribute("data-loop-phase") === phase;
@@ -107,7 +107,7 @@
     });
   }
   if (panels.length) {
-    setPhase("plan");
+    setPhase("recon");
     setView("both");
   }
 
