@@ -91,6 +91,15 @@
       "url": "/architect/checklist/"
     },
     {
+      "id": "architect-artex",
+      "name": "ARTEX attacks and DevSecOps remediation",
+      "description": "How the ARTEX AI agent framework turns familiar weaknesses into intrusions that can reach privileged access in under three hours, and what to prevent, detect and fix at each DevSecOps stage.",
+      "category": "cyberassure",
+      "language": "HTML",
+      "repo": "govassure",
+      "url": "/architect/artex/"
+    },
+    {
       "id": "cyberassure-wiki",
       "name": "CyberAssure Wiki",
       "description": "Open-source security architecture reference covering enterprise network security, zero trust, threat modelling, identity, data protection, logging, and UK risk and governance topics.",

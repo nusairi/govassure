@@ -210,6 +210,19 @@
       }
     },
     {
+      "route": "/architect/artex",
+      "rewrite": "/architect/artex/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/architect/artex/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
       "route": "/architect/glossary",
       "rewrite": "/architect/glossary/index.html",
       "headers": {

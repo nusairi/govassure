@@ -29,7 +29,7 @@ pages = ["architect/templates", "architect/patterns", "architect/document-trail"
 pages += [f"architect/beginners/{d.name}" for d in sorted((ROOT / "architect" / "beginners").iterdir()) if d.is_dir()]
 pages += [f"architect/templates/{t[1]}" for t in TEMPLATES]
 pages += [f"architect/patterns/{d.name}" for d in sorted((ROOT / "architect" / "patterns").iterdir()) if d.is_dir()]
-pages += ["architect/cryptography", "architect/cryptography/aws-analytics-example", "architect/checklist", "architect/glossary"]
+pages += ["architect/cryptography", "architect/cryptography/aws-analytics-example", "architect/checklist", "architect/artex", "architect/glossary"]
 for p in pages:
     if not (ROOT / p / "index.html").is_file():
         problems.append(f"missing page {p}/index.html")
@@ -73,6 +73,7 @@ if "public or live beta" not in beta or "public or live beta" not in trail:
     problems.append("ready-for-beta wording is not aligned on the template and document trail")
 for rel in (
     "architect/checklist/index.html",
+    "architect/artex/index.html",
     "architect/cryptography/index.html",
     "architect/cryptography/aws-analytics-example/index.html",
     "architect/document-trail/index.html",
@@ -84,6 +85,7 @@ for rel in (
         problems.append(f"{rel} does not link Words explained")
 for rel in (
     "architect/checklist/index.html",
+    "architect/artex/index.html",
     "architect/cryptography/index.html",
     "architect/cryptography/aws-analytics-example/index.html",
 ):
@@ -99,9 +101,14 @@ if 'href="/architect/cryptography/"' not in arch:
 if 'href="/architect/checklist/"' not in arch:
     problems.append("/architect/ has no project checklist link")
 
+if 'href="/architect/artex/"' not in arch:
+    problems.append("/architect/ has no ARTEX guide link")
+
 apps = (ROOT / "data" / "apps.json").read_text(encoding="utf-8")
 if '"/architect/checklist/"' not in apps:
     problems.append("data/apps.json has no Security Architect Project Checklist card")
+if '"/architect/artex/"' not in apps:
+    problems.append("data/apps.json has no ARTEX guide card")
 
 secrets = (ROOT / "architect" / "patterns" / "secrets-and-key-management" / "index.html").read_text(encoding="utf-8")
 if 'href="/architect/cryptography/"' not in secrets:
