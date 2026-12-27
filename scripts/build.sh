@@ -21,6 +21,9 @@ HUB_FILES=(index.html 404.html apps/index.html app.js styles.css live.js live.cs
            architect-templates.js architect-templates.css
            architect-patterns.css
            architect-beginners.css architect-beginners.js
+           architect-cryptography.css architect-cryptography.js
+           architect-checklist.css architect-checklist.js
+           architect-artex.css architect-artex.js
            start-journey.css start-journey.js news-page.js news-page.css kev-rows.js
            cve-page.js cve-page.css
            security-vendor-origins.css security-vendor-origins.js)
@@ -61,10 +64,10 @@ for f in "${SEN_FILES[@]}"; do
 done
 rm -rf "$out/api/node_modules"
 
-# Cache-bust CSS/JS when the versioning script is present.
-if [ -f "$here/scripts/version_assets.py" ]; then
-  python3 "$here/scripts/version_assets.py" "$out/app"
-fi
+# Cache-bust every local CSS/JS URL in the deploy folder, including
+# /architect-artex.css and /architect-artex.js, so a new release cannot be
+# hidden behind a browser cache of the previous file.
+python3 "$here/scripts/version_assets.py" "$out/app"
 python3 "$here/scripts/check_links.py"
 python3 "$here/scripts/check_architect_pages.py"
 python3 "$here/scripts/check_start_pages.py"

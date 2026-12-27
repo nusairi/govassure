@@ -402,3 +402,87 @@
   font-size: 0.95rem;
   color: var(--ink-soft);
 }
+
+/* Hub chooser, overlap guide, glossary and plain-English callouts */
+.arch-chooser-h {
+  margin: 1.6rem 0 0.7rem;
+  font-size: 1.25rem;
+}
+.arch-chooser {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arch-chooser-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.05rem 1.15rem 1.15rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+}
+.arch-chooser-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.arch-chooser-card p { margin: 0; color: var(--ink-soft); }
+.arch-chooser-card ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--ink-soft);
+}
+.arch-chooser-card li { margin: 0.25rem 0; }
+.arch-chooser-card .btn { align-self: flex-start; margin-top: auto; }
+.arch-overlap,
+.arch-words {
+  margin: 1rem 0 0;
+  max-width: 46rem;
+  color: var(--ink-soft);
+}
+.arch-plain {
+  margin: 1.2rem 0 0;
+  padding: 0.95rem 1.15rem 1.05rem;
+  max-width: 46rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+}
+.arch-plain h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+}
+.arch-plain ul { margin: 0; padding-left: 1.2rem; }
+.arch-plain li { margin: 0.3rem 0; color: var(--ink-soft); }
+.arch-plain p { margin: 0.7rem 0 0; }
+.arch-glossary { margin: 0; max-width: 46rem; }
+.arch-glossary dt {
+  margin: 1.05rem 0 0.25rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+.arch-glossary dt:first-child { margin-top: 0; }
+.arch-glossary dd { margin: 0; color: var(--ink-soft); }
+.arch-next-path {
+  margin: 1.6rem 0 0;
+  padding: 1.05rem 1.15rem 1.15rem;
+  max-width: 46rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+}
+.arch-next-path h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+.arch-next-path ol { margin: 0; padding-left: 1.3rem; }
+.arch-next-path li { margin: 0.4rem 0; color: var(--ink-soft); }
+@media (max-width: 860px) {
+  .arch-chooser { grid-template-columns: 1fr; }
+}

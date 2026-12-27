@@ -403,7 +403,7 @@ async function textChecks(p, name) {
     ok(sm.includes('/start/</loc>'), 'sitemap has /start/');
     const missingSm = STEPS.filter(s => !sm.includes(`/start/${s.slug}/`));
     ok(missingSm.length === 0, `sitemap has every step page (missing ${missingSm.map(s => s.slug).join(',')})`);
-    ok(!/\/matrix|\/checklist/.test(sm), 'sitemap does not list the matrix or checklist');
+    ok(!/\/matrix/.test(sm) && !/govassured.com\/checklist/.test(sm), 'sitemap does not list the matrix or unlisted checklist');
     await ctx.close();
   }
 

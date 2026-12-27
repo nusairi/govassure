@@ -98,7 +98,7 @@ DOCS = [
         None]),
     ("Ready for beta checklist", T + "ready-for-beta/", "template", [
         None, None,
-        ("Use", "", "a completed ready for beta checklist"),
+        ("Use", "before public/live beta", "a completed ready for beta checklist, used before moving into public or live beta"),
         None, None]),
     ("Live security plan", T + "live-security-plan/", "template", [
         None, None,
@@ -131,21 +131,10 @@ def doc_link(d):
 
 
 def phase_box(i):
-    key, label, _gate = PHASES[i]
-    items = []
-    for d in DOCS:
-        c = d[3][i]
-        if c:
-            items.append(f'                <li><span class="arch-docs-name">{doc_link(d)}</span>'
-                         f'<span class="visually-hidden">: </span> <span class="arch-docs-status">{tag(c)}</span></li>')
+    key, _label, _gate = PHASES[i]
     return (f'            <!-- doc-trail:{key} -->\n'
-            f'            <div class="arch-docs">\n'
-            f'              <h4 id="docs-{key}">Documents for this phase</h4>\n'
-            f'              <ul class="arch-docs-list" aria-labelledby="docs-{key}">\n'
-            + "\n".join(items) + "\n"
-            f'              </ul>\n'
-            f'              <p class="arch-docs-more"><a href="/architect/document-trail/">Every document in every phase</a></p>\n'
-            f'            </div>\n'
+            f'            <p class="arch-docs-more" id="docs-{key}">Documents for this phase: '
+            f'<a href="/architect/document-trail/">see the document trail</a>.</p>\n'
             f'            <!-- /doc-trail -->')
 
 
@@ -206,8 +195,10 @@ def trail_page(head, header, footer):
         <p class="eyebrow">Security Architect Corner</p>
         <h1 id="trail-title">{title}</h1>
         <p class="lede">Which security documents to start, update, finish and review in each phase of a service, and what you should have by each gate.</p>
-        <p>Most documents are not written once. You start them early with what you know, improve them as the design becomes real, and keep them up to date while the service runs. The table shows where each document is in each phase. Each document links to a fill-in template or a community tool.</p>
+        <p>Most documents are not written once. You start them early with what you know, improve them as the design becomes real, and keep them up to date while the service runs. The table shows where each document is in each phase. Each document links to a fill-in template or a community tool. The ready for beta checklist is used before a service moves into public or live beta.</p>
         <p>Use it as a guide, not a rule. A small, low-risk service may need less; a high-risk one may need more. Keep the classification of your documents generic here, and follow your organisation&#39;s own handling rules.</p>
+        <p class="arch-overlap">Document trail = which document, when. Checklist = what to check, by area. Templates = the fill-in forms.</p>
+        <p>Need the checks themselves? Open the <a href="/architect/checklist/">project checklist</a>. Unfamiliar words? See <a href="/architect/glossary/">Words explained</a>.</p>
       </div>
     </section>
 

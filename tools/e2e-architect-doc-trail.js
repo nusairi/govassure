@@ -74,7 +74,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); i
     ok(gates.length === 5 && gates.every((g, i) => g[1] === expect[i]) && gates[0][0].startsWith('Before moving to alpha') && gates[4][0] === 'Before the service is closed', `${size}: what you should have by each gate (${gates.map(g => g[1]).join(',')})`);
     // links, headings, wording
     const links = await p.$$eval('a[href]', as => as.map(a => ({ h: a.href, raw: a.getAttribute('href'), t: a.target, r: a.rel })));
-    ok(!links.some(l => /\/matrix|\/checklist/.test(l.h)), `${size}: no matrix/checklist links`);
+    ok(!links.some(l => /\/matrix/.test(l.h)), `${size}: no matrix links`);
+    ok(links.some(l => /\/architect\/checklist\/?$/.test(new URL(l.h).pathname)), `${size}: links to the project checklist`);
     ok(links.every(l => { const u = new URL(l.h); const internal = u.hostname.endsWith('govassured.com') || u.hostname === new URL(B).hostname; return internal ? l.t !== '_blank' : (l.t === '_blank' && l.r.includes('noopener')); }), `${size}: link targets correct`);
     if (size === 'desktop') {
       const internal = [...new Set(links.map(l => l.raw).filter(h => h.startsWith('/')).map(h => h.split('#')[0]))];

@@ -73,8 +73,8 @@ TEMPLATES = [
       "You record your view of each section and the follow-ups, and the supplier risk has an owner."],
      "“Where do the devices you supply come from, and how do you check they are genuine?” Answer: “Bought direct from the manufacturer's approved distributor, with serial numbers recorded on delivery.” Our view: acceptable."),
     ("beta", "ready-for-beta", "Ready for beta checklist",
-     "The Beta gate questions, with evidence and a decision.",
-     "A short check before a service moves into beta, with space for evidence and the decision. The questions follow the private beta actions in the Secure by Design self-assessment tracker and Service Standard point 9.",
+     "A short check before a service moves into public or live beta, with evidence and a decision.",
+     "A short check before a service moves into public or live beta, with space for evidence and the decision. The questions follow the private beta actions in the Secure by Design self-assessment tracker and Service Standard point 9.",
      ["Every answer has evidence, or a clear next step if the answer is “partly” or “no”.",
       "Anything not ready is either fixed or accepted by the risk owner, and that is recorded.",
       "The outcome is clear: ready, ready with conditions, or not ready yet.",
@@ -271,6 +271,8 @@ def index_page(head, header, footer):
         <h1 id="tpl-title">{INDEX_TITLE}</h1>
         <p class="lede">Ten fill-in templates for the documents you will be asked for at each stage of a service, in the order you usually need them. Each one explains what good looks like and has a worked example you can load and change. Especially useful if you are starting out in the role.</p>
         <p>Seven follow the structure of an official UK government template, which we link and credit on the page. The other three follow official guidance.</p>
+        <p class="arch-overlap">Document trail = which document, when. Checklist = what to check, by area. Templates = the fill-in forms.</p>
+        <p class="arch-words">Unfamiliar words? See <a href="/architect/glossary/">Words explained</a>.</p>
 {PRIVACY}
       </div>
     </section>

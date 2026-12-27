@@ -248,11 +248,17 @@
     return article;
   }
 
+  function isSameSiteUrl(href) {
+    if (typeof href !== "string" || !href) return false;
+    if (href.charAt(0) === "/" && href.charAt(1) !== "/") return true;
+    return /^https:\/\/([a-z0-9-]+\.)*govassured\.com(\/|$)/i.test(href);
+  }
+
   function link(href, label, name) {
     var anchor = document.createElement("a");
     anchor.className = "btn btn-primary";
     anchor.href = href;
-    if (!/^https:\/\/([a-z0-9-]+\.)*govassured\.com(\/|$)/i.test(href)) {
+    if (!isSameSiteUrl(href)) {
       anchor.target = "_blank";
       anchor.rel = "noopener noreferrer";
     }
