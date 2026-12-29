@@ -4,14 +4,46 @@ import Link from "next/link";
 import Layout from "../../components/Layout";
 import { loadAssessment, saveAssessment } from "../../lib/storage";
 import { ALL_PRINCIPLES, CAF, getScoreOptions, SCORES } from "../../data/caf";
+import { CORRECTIONS } from "../../data/corrections";
 
-function ScoreRadio({ igp, value, notes, onChange, onNotesChange }) {
+/** Why this answer, given before the tool was corrected, needs another look (see upgradeAssessment in lib/storage.js) */
+function ReviewNote({ igp, review, notes, onKeep }) {
+  const { was, answer } = review;
+  if (review.action === "recheck") {
+    return (
+      <div className="govuk-inset-text" style={{ marginTop: 0 }}>
+        <p className="govuk-body" style={{ marginBottom: 12 }}>
+          <strong>Please check this answer.</strong>{" "}
+          This tool used to leave out &ldquo;Partially achieved&rdquo; here
+          {was !== igp.title && <>, and called this outcome &ldquo;{was}&rdquo;</>}. Your answer was &ldquo;
+          {SCORES[answer]?.label}&rdquo;.
+        </p>
+        <button type="button" className="govuk-button govuk-button--secondary" style={{ marginBottom: 0 }} onClick={() => onKeep(igp.id)}>
+          Keep my answer<span className="govuk-visually-hidden"> for {igp.code}</span>
+        </button>
+      </div>
+    );
+  }
+  const closest = CORRECTIONS[igp.id]?.closest;
+  return (
+    <div className="govuk-inset-text" style={{ marginTop: 0 }}>
+      <p className="govuk-body" style={{ marginBottom: 0 }}>
+        <strong>Please answer this one again.</strong>{" "}
+        This tool used to ask a different question here, called &ldquo;{was}&rdquo;.{" "}
+        {answer && <>Your answer to that was &ldquo;{SCORES[answer]?.label}&rdquo;. </>}
+        {review.hadNotes && notes && <>Your notes are still below{closest ? `, but they may fit ${closest} better` : ""}.</>}
+      </p>
+    </div>
+  );
+}
+
+function ScoreRadio({ igp, value, notes, review, onChange, onNotesChange, onKeep }) {
   const options = getScoreOptions(igp);
   const groupId = `score-${igp.id}`;
 
   return (
     <div className={`ga-igp-card ${value ? `ga-igp-card--${value}` : ""}`}>
-      {/* IGP header */}
+      {/* Outcome header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 12 }}>
         <div>
           <span className="govuk-caption-m" style={{ marginBottom: 2 }}>
@@ -34,6 +66,8 @@ function ScoreRadio({ igp, value, notes, onChange, onNotesChange }) {
       <p className="govuk-body" style={{ color: "#505a5f", marginBottom: 16 }}>
         {igp.description}
       </p>
+
+      {review && <ReviewNote igp={igp} review={review} notes={notes} onKeep={onKeep} />}
 
       {/* Radio buttons */}
       <div className="govuk-form-group" style={{ marginBottom: 16 }}>
@@ -114,12 +148,20 @@ export default function PrinciplePage() {
         meta: { ...prev.meta, updatedAt: new Date().toISOString() },
         responses: {
           ...prev.responses,
-          [igpId]: { ...(prev.responses[igpId] || {}), score },
+          // Answering again also settles anything the correction left to look at.
+          [igpId]: { ...(prev.responses[igpId] || {}), score, review: undefined },
         },
       };
       persist(updated);
       return updated;
     });
+  }
+
+  // "Keep my answer": the answer stays and the note goes. Focus moves to the answer, because the button is gone.
+  function handleKeep(igpId) {
+    const { score } = assessment.responses[igpId];
+    handleScoreChange(igpId, score);
+    document.getElementById(`score-${igpId}-${score}`)?.focus();
   }
 
   function handleNotesChange(igpId, notes) {
@@ -205,6 +247,15 @@ export default function PrinciplePage() {
         {principle.description}
       </p>
 
+      {/* data-ga-keep: people need this link to answer, so ga-sources.js leaves it here instead of moving it to Sources */}
+      <p className="govuk-body" style={{ maxWidth: 720, marginTop: 16 }}>
+        Before you answer, read{" "}
+        <a href={principle.url} className="govuk-link" target="_blank" rel="noopener noreferrer" data-ga-keep="">
+          NCSC&apos;s page for {principle.id} (opens in a new tab)
+        </a>
+        . Its indicators of good practice say what each level means.
+      </p>
+
       {/* Progress */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 32 }}>
         <div className="ga-progress" style={{ flex: 1, maxWidth: 300 }}>
@@ -214,7 +265,7 @@ export default function PrinciplePage() {
           />
         </div>
         <span className="govuk-body-s ga-caption">
-          {answeredIgps}/{totalIgps} IGPs answered
+          {answeredIgps}/{totalIgps} outcomes answered
         </span>
         {saved && (
           <span className="govuk-body-s" style={{ color: "#00703c" }}>
@@ -223,15 +274,17 @@ export default function PrinciplePage() {
         )}
       </div>
 
-      {/* IGP cards */}
+      {/* Outcome cards */}
       {principle.igps.map((igp) => (
         <ScoreRadio
           key={igp.id}
           igp={igp}
           value={responses[igp.id]?.score || null}
           notes={responses[igp.id]?.notes || ""}
+          review={responses[igp.id]?.review}
           onChange={handleScoreChange}
           onNotesChange={handleNotesChange}
+          onKeep={handleKeep}
         />
       ))}
 

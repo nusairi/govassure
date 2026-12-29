@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build assessment.govassured.com: <out> is the folder nginx serves as /sites/assessment.
 #   tools/build.sh <src> <out>      (src = apps/assessment)
-# Steps: copy the source to a clean build folder, npm ci, next build (static export),
+# Steps: check the CAF data (tools/check-caf.mjs), copy the source to a clean build folder, npm ci, next build (static export),
 # tools/postbuild.mjs (the brand bar styles and the ga-* links), copy out/ to <out>, check the brand bar.
 # Optional environment:
 #   NEXT_BUILD_ID   pin the Next build ID (default: random)
@@ -9,6 +9,7 @@
 #                          The output does not depend on this folder.
 set -eu
 SRC=$(cd "${1:?src}" && pwd); OUT=${2:?out}
+node "$SRC/tools/check-caf.mjs"
 if [ -n "${ASSESSMENT_BUILD_DIR:-}" ]; then
   BUILD=$ASSESSMENT_BUILD_DIR
 else

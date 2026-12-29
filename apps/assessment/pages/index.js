@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import Layout from "../components/Layout";
+import CorrectionNotice from "../components/CorrectionNotice";
 import { loadAssessment, saveAssessment, createEmptyAssessment, mergeAssessment, countResponded } from "../lib/storage";
 import { TOTAL_IGPS } from "../data/caf";
 
@@ -105,9 +106,11 @@ export default function Home() {
           NCSC CAF v4.0 Self-Assessment
         </h1>
         <p className="govuk-body-l">
-          Assess your organisation&apos;s cyber security posture against the full NCSC Cyber Assessment Framework v4.0 &mdash; all 4
-          objectives, 14 principles and {TOTAL_IGPS} Indicators of Good Practice.
+          Assess your organisation&apos;s cyber security posture against the NCSC Cyber Assessment Framework v4.0 &mdash; all 4
+          objectives, 14 principles and {TOTAL_IGPS} contributing outcomes.
         </p>
+
+        {existing && <CorrectionNotice responses={existing.responses} />}
 
         {/* Existing session banner */}
         {existing && (
@@ -118,7 +121,7 @@ export default function Home() {
             <div className="govuk-notification-banner__content">
               <p className="govuk-body">
                 <strong>{existing.meta?.organisationName || "Unnamed organisation"}</strong> — {respondedCount} of{" "}
-                {TOTAL_IGPS} IGPs answered ({progress}% complete)
+                {TOTAL_IGPS} outcomes answered ({progress}% complete)
               </p>
               <div className="ga-progress" style={{ marginBottom: 12 }}>
                 <div
@@ -245,11 +248,19 @@ export default function Home() {
         <hr className="govuk-section-break govuk-section-break--m govuk-section-break--visible" />
         <h2 className="govuk-heading-m">About this tool</h2>
         <ul className="govuk-list govuk-list--bullet">
-          <li>Covers all {TOTAL_IGPS} IGPs across 4 objectives and 14 principles of CAF v4.0</li>
+          <li>Covers all {TOTAL_IGPS} contributing outcomes across 4 objectives and 14 principles of CAF v4.0</li>
+          <li>Links to NCSC&apos;s page for each principle, where the indicators of good practice say what each level means</li>
           <li>Progress is automatically saved to your browser — no account needed</li>
           <li>Export your assessment at any time as a JSON file for sharing or backup</li>
           <li>No data is sent to any server — everything stays on your device</li>
         </ul>
+        <h3 className="govuk-heading-s">Correction</h3>
+        <p className="govuk-body">
+          Until we corrected it, this tool covered only 38 of the {TOTAL_IGPS} outcomes.{" "}
+          It left out C1.d, C1.e and C1.f, asked the wrong question for B2.a, B2.d, C1.a and C1.b, and gave no
+          &ldquo;Partially achieved&rdquo; option for B3.a, B3.d, B3.e and C1.c. If a saved or printed assessment counts 38
+          outcomes, it was made before the correction. Open or import it here and the tool shows you what to look at again.
+        </p>
       </div>
     </Layout>
   );
