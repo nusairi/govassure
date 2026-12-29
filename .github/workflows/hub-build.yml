@@ -1,0 +1,47 @@
+name: Hub build
+
+# Builds the www.govassured.com deploy folder with scripts/build.sh, which also
+# runs the link, architect-page and start-path checks. Nothing is deployed.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+# Jobs below set their own permissions. The workflow token starts with none.
+permissions: {}
+
+jobs:
+  build:
+    name: Build and check the hub
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the deploy folder
+        shell: bash
+        run: bash scripts/build.sh "$RUNNER_TEMP/www-build"
+
+      - name: Check the catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, re, sys
+          apps = json.load(open("data/apps.json", encoding="utf-8"))["apps"]
+          ids = [a["id"] for a in apps]
+          dupes = sorted({i for i in ids if ids.count(i) > 1})
+          if dupes:
+              sys.exit(f"Duplicate app ids: {dupes}")
+          html = open("index.html", encoding="utf-8").read()
+          m = re.search(r"All (\d+) apps", html)
+          if not m or int(m.group(1)) != len(apps):
+              sys.exit(f"index.html says {m.group(1) if m else '?'} apps; data/apps.json has {len(apps)}")
+          print(f"Catalogue check passed ({len(apps)} apps).")
+          PY
