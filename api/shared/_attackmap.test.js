@@ -135,7 +135,6 @@ test.after(() => { global.fetch = realFetch; Date.now = realNow; });
 test.beforeEach(() => {
   feed._reset(); mode = "ok"; calls = []; answers = {}; clock = 0;
   delete process.env.ATTACKMAP_UPSTREAM; delete process.env.ATTACKMAP_RADAR_TOKEN; delete process.env.ATTACKMAP_RADAR_UPSTREAM;
-  process.env.ATTACKMAP_ALERT_GAP_MS = "0";
 });
 const radarCalls = () => calls.filter((c) => c.radar);
 
@@ -224,39 +223,9 @@ test("the URL filter drops unsafe and ignored paths", async () => {
   assert.deepEqual(feed.parseUrls(many).top[0], ["/path-29", 129]);
 });
 
-test("alerts: five capped answers are joined, repeats dropped, and ids never leave the function", async () => {
-  let n = 0;
-  const previous = global.fetch;
-  global.fetch = async (url, opt) => {
-    const href = String(url);
-    if (!href.includes("retrieveAlertsJson")) return previous(url, opt);
-    calls.push({ url: href, key: "retrieveAlertsJson", radar: false, headers: (opt && opt.headers) || {}, redirect: opt && opt.redirect });
-    const start = n;
-    n += 1;
-    return { status: 200, ok: true, headers: { get: () => null }, json: async () => ({ alerts: Array.from({ length: 35 }, (_, i) => ({
-      id: "alert-" + (start * 35 + i),
-      analyzerType: "Web", country: "GB", targetCountry: "DE",
-      dateCreated: "2026-12-29T15:53:05.000",
-      requestString: "Attack on 443/tcp",
-      sourceLat: 1, sourceLng: 2,
-    })) }) };
-  };
-  try {
-    const { body } = await call();
-    assert.equal(calls.filter((c) => c.url.includes("retrieveAlertsJson")).length, 5);
-    assert.equal(body.batches[0].alerts.length, 175);
-    const text = JSON.stringify(body);
-    assert.equal(text.includes("alert-"), false);
-    assert.equal(text.includes("requestString"), false);
-    assert.equal(text.includes("sourceLat"), false);
-  } finally {
-    global.fetch = previous;
-  }
-});
-
-test("upstream is asked politely: named client, default base, five alert answers, one call for each other piece", async () => {
+test("upstream is asked politely: named client, default base, one call per piece", async () => {
   await call();
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 8);
   for (const c of calls) {
     assert.ok(c.url.startsWith("https://api.sicherheitstacho.eu/alert/"), c.url);
     assert.equal(c.headers["User-Agent"], "GOV Assured attack map (+https://www.govassured.com)");
@@ -280,13 +249,13 @@ test("ATTACKMAP_UPSTREAM overrides the base, with or without a trailing slash", 
 
 test("answers are cached per piece, and requests that arrive together share one upstream call", async () => {
   const together = await Promise.all([call(), call(), call(), call(), call()]);
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 8);
   assert.ok(together.every((r) => r.status === 200 && r.body.batches[0].t === "15:53:05"));
   await call();
-  assert.equal(calls.length, 12, "a second request inside 20 seconds must not call upstream");
+  assert.equal(calls.length, 8, "a second request inside 20 seconds must not call upstream");
   feed._expire();
   await call();
-  assert.equal(calls.length, 24);
+  assert.equal(calls.length, 16);
 });
 
 const TELEKOM_PIECES = ["alerts", "stats", "types", "month", "ports", "portsDay", "urls", "trend"];
@@ -387,8 +356,6 @@ test("unusable upstream answers are rejected piece by piece", () => {
   assert.throws(() => feed.parseTrend({ "2026-12-28 16:00:00": { comm_ratio_VoIP: 1 } }));
   assert.equal(feed.parseAlerts({ alerts: Array.from({ length: 50 }, () => ({ country: "GB", targetCountry: "DE", analyzerType: "Web", dateCreated: "2026-12-29 23:59:59" })) }).alerts.length, 35);
   assert.equal(feed.SAMPLE, 35);
-  assert.equal(feed.BATCH, 175);
-  assert.equal(feed.ALERT_ROUNDS, 5);
   assert.equal(feed.POLL_SECONDS, 20);
   assert.equal(feed.count("12.6"), 13);
   for (const bad of [-1, NaN, Infinity, "", " ", "x", null, undefined, true, [5], {}]) assert.equal(feed.count(bad), null);
@@ -506,7 +473,7 @@ test("radar is off unless ATTACKMAP_RADAR_TOKEN is set and well formed: no calls
     const { status, body } = await call();
     assert.equal(status, 200);
     assert.equal("radar" in body, false, "radar key with token " + JSON.stringify(token));
-    assert.equal(calls.length, 12);
+    assert.equal(calls.length, 8);
     assert.equal(radarCalls().length, 0);
     assert.ok(calls.every((c) => !("Authorization" in c.headers)));
   };
@@ -540,7 +507,7 @@ test("with a token: four Radar calls to Cloudflare, the token in the Authorizati
   assert.deepEqual(Object.keys(body).sort(), ["batches", "capturedAt", "changes", "lagSeconds", "month", "pollSeconds", "ports", "radar", "recorded", "schema", "source", "stats", "trend", "types", "urls"]);
   assert.deepEqual(body.radar, RADAR_FEED);
   assert.equal(body.schema, 1);
-  assert.equal(calls.length, 16);
+  assert.equal(calls.length, 12);
   assert.deepEqual(radarCalls().map((c) => c.url).sort(), [
     CLOUDFLARE + "attacks/layer7/top/attacks?dateRange=7d&limit=50&limitDirection=TARGET&limitPerLocation=10&format=json",
     CLOUDFLARE + "attacks/layer7/top/attacks?dateRange=7d&location=GB&limit=10&limitDirection=TARGET&limitPerLocation=10&format=json",
@@ -660,7 +627,7 @@ test("each Radar piece is asked for once an hour, and after a failure not again 
     assert.deepEqual((await call()).body.radar, RADAR_FEED);
   }
   assert.equal(radarCalls().length, 4, "nothing more inside the hour");
-  assert.ok(calls.length >= 12 + 5 * 2, "while Telekom's pieces were refreshed as usual");
+  assert.ok(calls.length >= 8 + 5 * 2, "while Telekom's pieces were refreshed as usual");
   clock = 61 * MIN;
   await call();
   assert.equal(radarCalls().length, 8);

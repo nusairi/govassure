@@ -191,11 +191,11 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - wi
   await idle.p.evaluate(() => document.dispatchEvent(new Event('pointerdown')));
   await idle.p.waitForFunction(() => !document.getElementById('am-resume').hidden, null, {timeout: 5000});
   ok(await text(idle.p, '#am-resume') === 'Tap to resume' && await status(idle.p, 'Paused'), 'idle: the page pauses and offers Tap to resume');
+  ok(await idle.p.$eval('#am-pause', e => e.hidden) && await idle.p.evaluate(() => document.activeElement && document.activeElement.id === 'am-resume'), 'idle: Pause is hidden and focus is on Tap to resume');
   await idle.p.screenshot({path: `${SHOTS}/idle-paused.png`});
   const beforeResume = await idle.p.evaluate(() => document.getElementById('am-status-text').textContent);
-  await idle.p.focus('#am-resume');
   await idle.p.keyboard.press('Enter');
-  ok(await idle.p.$eval('#am-resume', e => e.hidden) && await status(idle.p, 'Live'), `idle: Enter on Tap to resume catches up with the live feed (${beforeResume})`);
+  ok(await idle.p.$eval('#am-resume', e => e.hidden) && await idle.p.$eval('#am-pause', e => !e.hidden) && await status(idle.p, 'Live'), `idle: Enter on Tap to resume catches up with the live feed (${beforeResume})`);
   await idle.ctx.close();
 
   if (process.env.LIVE) {
@@ -204,7 +204,7 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - wi
     const body = await r.json().catch(() => ({}));
     ok(r.status() === 200 && body.schema === 1 && body.recorded === false, `live feed: answers (${r.status()})`);
     ok(body.pollSeconds === 20, `live feed: asks again every 20 seconds (${body.pollSeconds})`);
-    ok(body.batches?.[0]?.alerts?.length > 0 && body.batches[0].alerts.length <= 175, `live feed: batch holds real alerts, at most 175 (${body.batches?.[0]?.alerts?.length})`);
+    ok(body.batches?.[0]?.alerts?.length > 0 && body.batches[0].alerts.length <= 35, `live feed: batch holds real alerts, at most 35 (${body.batches?.[0]?.alerts?.length})`);
     for (const [name, good] of [['alerts', body.batches?.[0]?.alerts?.length > 0], ['counters', body.stats?.day > 0], ['services', Object.keys(body.types || {}).length > 0],
       ['month', body.month?.sources?.length > 0], ['ports', body.ports?.top?.length > 0], ['web paths', body.urls?.top?.length > 0],
       ['hourly trend', Object.keys(body.trend?.series || {}).length > 0], ['what changed', body.changes?.rows?.length > 0]]) ok(good, `live feed: ${name}`);

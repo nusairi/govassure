@@ -4,8 +4,7 @@
 // What leaves this function is deliberately small: two country codes, Telekom's category name and a port
 // number for each sampled alert, plus aggregate counts. An alert's requestString can hold the usernames,
 // passwords and raw exploit strings that were typed at the honeypots. It is read only to find a port
-// ("Attack on 1433/tcp") and is never forwarded, stored or logged. Coordinates are dropped. Alert ids are
-// used only to drop repeats while several upstream answers are joined, and are not forwarded, stored or logged.
+// ("Attack on 1433/tcp") and is never forwarded, stored or logged. Coordinates and alert ids are dropped too.
 // Nothing here writes to the console, so nothing from upstream can reach the function logs.
 //
 // The feed can also carry "radar": Cloudflare Radar's 7-day figures for attacks that Cloudflare blocked on its
@@ -18,10 +17,7 @@ const SOURCE = "Deutsche Telekom Security, Sicherheitstacho";
 const TIMEOUT_MS = 5000;
 const LAG_SECONDS = 60;   // Telekom publishes alerts about a minute after they happen
 const POLL_SECONDS = 20;  // how often the page should ask again; matches the alerts and counters cache below
-const SAMPLE = 35;        // Telekom returns at most this many alerts in one answer, even if more are asked for
-const ALERT_ROUNDS = 5;   // answers joined into one batch, so a 20-second update still carries about 175 real alerts
-const BATCH = SAMPLE * ALERT_ROUNDS;
-const ALERT_GAP_MS = 1000; // pause between those answers, so the next one can hold newer alerts
+const SAMPLE = 35;        // alerts per batch; Telekom returns at most this many in one answer
 const SHOWN_PORTS = 15;   // ports sent for the 7-day panel; up to 30 are read, so that more can be compared
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const TREND_VALUES = ["VoIP", "Remote Administration", "Database", "Web", "File Sharing"];
@@ -124,57 +120,18 @@ function plainObject(v) {
 
 /* ---------- Parsers: one per upstream answer. Each throws when the answer is unusable ---------- */
 
-// {"alerts":[{analyzerType, country, targetCountry, dateCreated, requestString, id, ...}]}
+// {"alerts":[{analyzerType, country, targetCountry, dateCreated, requestString, ...}]}
 //   -> {"t":"15:53:05","alerts":[["BR","IN","Remote Administration",0], ...]}
 // t is the newest dateCreated in the batch (UTC), so two answers with the same alerts share a t.
-// ids stay beside the rows only long enough to join several answers, and are not part of the returned batch.
-function readAlerts(raw) {
+function parseAlerts(raw) {
   const list = raw && Array.isArray(raw.alerts) ? raw.alerts.slice(0, SAMPLE) : [];
-  const rows = [];
+  const alerts = [];
   let newest = "";
   for (const a of list) {
     if (!plainObject(a)) continue;
     const when = typeof a.dateCreated === "string" ? /^(\d{4}-\d{2}-\d{2})[T ]((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)/.exec(a.dateCreated) : null;
     if (when && when[1] + when[2] > newest) newest = when[1] + when[2];
-    const id = typeof a.id === "string" || typeof a.id === "number" ? String(a.id) : "";
-    const alert = [code(a.country), code(a.targetCountry), category(a.analyzerType) || "Unclassified", portFrom(a.requestString)];
-    rows.push({ key: id || ("row:" + (when ? when[1] + when[2] : "") + ":" + alert.join("|")), alert });
-  }
-  if (!rows.length || !newest) throw new Error("alerts: unusable");
-  return { newest, rows };
-}
-function parseAlerts(raw) {
-  const parsed = readAlerts(raw);
-  return { t: parsed.newest.slice(10), alerts: parsed.rows.map((row) => row.alert) };
-}
-function alertGapMs() {
-  const n = Number(process.env.ATTACKMAP_ALERT_GAP_MS);
-  return Number.isFinite(n) && n >= 0 && n <= 5000 ? n : ALERT_GAP_MS;
-}
-function sleep(ms) {
-  return ms ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
-}
-// Telekom caps one answer at SAMPLE alerts. Join several real answers, drop repeats by id, and never keep the id.
-async function loadAlerts() {
-  const seen = new Set();
-  const alerts = [];
-  let newest = "";
-  for (let i = 0; i < ALERT_ROUNDS && alerts.length < BATCH; i++) {
-    if (i) await sleep(alertGapMs());
-    let parsed;
-    try {
-      parsed = readAlerts(await fetchJson(base() + PIECES.alerts.path()));
-    } catch (err) {
-      if (!alerts.length) throw err;
-      break;      // keep the real alerts already collected
-    }
-    if (parsed.newest > newest) newest = parsed.newest;
-    for (const row of parsed.rows) {
-      if (alerts.length >= BATCH) break;
-      if (seen.has(row.key)) continue;
-      seen.add(row.key);
-      alerts.push(row.alert);
-    }
+    alerts.push([code(a.country), code(a.targetCountry), category(a.analyzerType) || "Unclassified", portFrom(a.requestString)]);
   }
   if (!alerts.length || !newest) throw new Error("alerts: unusable");
   return { t: newest.slice(10), alerts };
@@ -384,10 +341,8 @@ function getPiece(name) {
   const lastGood = () => ({ value: s.value !== undefined && Date.now() - s.at < piece.keep ? s.value : undefined, stale: true });
   if (now < s.retryAt) return Promise.resolve(lastGood());
   if (!s.inflight) {
-    const load = name === "alerts"
-      ? loadAlerts()
-      : fetchJson((piece.radar ? radarBase() : base()) + piece.path(now), token).then((raw) => piece.parse(raw));
-    s.inflight = load
+    s.inflight = fetchJson((piece.radar ? radarBase() : base()) + piece.path(now), token)
+      .then((raw) => piece.parse(raw))
       .then((value) => {
         s.value = value;
         s.at = Date.now();
@@ -446,7 +401,7 @@ module.exports = async (req, res) => {
 };
 
 Object.assign(module.exports, {
-  SOURCE, LAG_SECONDS, POLL_SECONDS, SAMPLE, BATCH, ALERT_ROUNDS, PIECES, RADAR_SOURCE, RADAR_DAYS,
+  SOURCE, LAG_SECONDS, POLL_SECONDS, SAMPLE, PIECES, RADAR_SOURCE, RADAR_DAYS,
   count, code, category, portFrom, share,
   parseAlerts, parseStats, parseTypes, parseMonth, parsePorts, parsePortsDay, compareDays, parseUrls, parseTrend, trendPath,
   parseRadarPairs, parseRadarOrigins, parseRadarDdosTargets, parseRadarUk, radarBlock,

@@ -273,7 +273,7 @@
       trend: Object.keys(series).slice(0, 8).map(function (k) { return [cleanName(k), numbers(series[k], 72)]; })
         .filter(function (s) { return s[0] !== null && s[1].length > 1; }),
       batches: (Array.isArray(raw.batches) ? raw.batches : []).slice(0, 200).map(function (b) {
-        var alerts = b && Array.isArray(b.alerts) ? b.alerts.slice(0, 200).map(cleanAlert).filter(Boolean) : [];
+        var alerts = b && Array.isArray(b.alerts) ? b.alerts.slice(0, 35).map(cleanAlert).filter(Boolean) : [];
         return alerts.length && typeof b.t === "string" && TIME_RE.test(b.t) ? { t: b.t, alerts: alerts } : null;
       }).filter(Boolean),
       stale: Object.keys(STALE_PARTS).filter(function (k) { return Array.isArray(raw.stale) && raw.stale.indexOf(k) >= 0; }),
@@ -473,9 +473,9 @@
   var Core = AttackMapCore, doc = document, root = doc.documentElement;
   var FEED_URL = root.getAttribute("data-feed") || "", WORLD_URL = root.getAttribute("data-world") || "";
   var FIELD = "#021c17", RAISED = "#102e26", GOLD = "#f0c987", BORDER = "rgba(240, 201, 135, 0.22)";
-  var TRAVEL = 1.4, FADE = 2.2, PULSE = 0.9;            // seconds: head in flight, line fading, ring pulse
-  var MAX_ARCS = 40, FEED_ROWS = 8, TOP_PAIRS = 15, DELAY_MS = 50000, RETRY_MS = 15000, STALE_MS = 60000;
-  var IDLE_MS = 5 * 60 * 1000, ROLL_MS = 900, SPARK_POINTS = 12, HISTORY = 1200, HISTORY_UK = 200;
+  var TRAVEL = 5.2, FADE = 8.4, PULSE = 2.6;            // seconds: slower flight, longer trail, longer impact glow
+  var MAX_ARCS = 48, FEED_ROWS = 8, TOP_PAIRS = 15, DELAY_MS = 50000, RETRY_MS = 15000, STALE_MS = 60000;
+  var IDLE_MS = 5 * 60 * 1000, ROLL_MS = 900, SPARK_POINTS = 12, HISTORY = 240, HISTORY_UK = 40;
   var NOT_YET = "Not available right now.";
   // Service group -> the advice for it under "Does this affect you?". Anything else goes to the top of that section.
   var ADVICE = ["am-do-phone", "am-do-remote", "am-do-data", "am-do-web"];
@@ -1011,18 +1011,29 @@
     ctx.lineCap = "round";
     return ctx;
   }
+  function curvePoint(a, c, b, t) {
+    var u = 1 - t;
+    return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]];
+  }
   function drawArc(ctx, arc, age, now) {
     var color = GROUPS[arc.group].color, a = arc.a, b = arc.b, c = arc.c, t = Math.min(1, age / TRAVEL);
     var fade = age < TRAVEL ? 1 : 1 - (age - TRAVEL) / FADE;
     t = t < 0.5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2;      // ease in and out
-    var u = 1 - t, hx = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], hy = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1];
-    ctx.globalAlpha = 0.75 * fade; ctx.strokeStyle = color; ctx.lineWidth = arc.width;
+    var head = curvePoint(a, c, b, t);
+    ctx.lineCap = "round";
+    ctx.globalAlpha = 0.2 * fade; ctx.strokeStyle = color; ctx.lineWidth = arc.width + 6;
     ctx.beginPath();
     ctx.moveTo(a[0], a[1]);
-    ctx.quadraticCurveTo(a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, hx, hy);      // the part of the curve behind the head
+    ctx.quadraticCurveTo(a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, head[0], head[1]);
+    ctx.stroke();
+    ctx.globalAlpha = 0.84 * fade; ctx.lineWidth = arc.width;
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.quadraticCurveTo(a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, head[0], head[1]);
     ctx.stroke();
     if (age < TRAVEL) {
-      arrowHead(ctx, hx, hy, Math.atan2(u * (c[1] - a[1]) + t * (b[1] - c[1]), u * (c[0] - a[0]) + t * (b[0] - c[0])), 6 + arc.width, color);
+      var u = 1 - t;
+      arrowHead(ctx, head[0], head[1], Math.atan2(u * (c[1] - a[1]) + t * (b[1] - c[1]), u * (c[0] - a[0]) + t * (b[0] - c[0])), 6 + arc.width, color);
     } else if (!arc.landed) {
       arc.landed = true;
       state.pulses.push({ at: b, group: arc.group, uk: arc.uk, gold: false, born: now });
@@ -1042,8 +1053,9 @@
       var k = (now - p.born) / 1000 / PULSE;
       if (k >= 1) return false;
       if (visible(p)) {
-        ring(ctx, p.at, 3 + 9 * k, GROUPS[p.group].color, 0.9 * (1 - k), 1.5);
-        if (p.gold) ring(ctx, p.at, 6, GOLD, 1 - k, 1.5);
+        ring(ctx, p.at, 4 + 16 * k, GROUPS[p.group].color, 0.28 * (1 - k), 4);
+        ring(ctx, p.at, 3 + 11 * k, GROUPS[p.group].color, 0.9 * (1 - k), 1.6);
+        if (p.gold) ring(ctx, p.at, 7, GOLD, 1 - k, 1.5);
       }
       return true;
     });
@@ -1249,6 +1261,7 @@
     if (state.idle || state.paused || state.hidden) return;
     if (!state.feed) return armIdle();
     state.idle = true;
+    if (el.pause) el.pause.hidden = true;
     if (el.resume) { el.resume.hidden = false; el.resume.focus(); }
     runStateChanged();
   }
@@ -1256,6 +1269,7 @@
     if (!state.idle) return;
     state.idle = false;
     if (el.resume) el.resume.hidden = true;
+    if (el.pause) { el.pause.hidden = false; el.pause.focus(); }
     armIdle();
     runStateChanged();      // catches up with the live feed
   }
@@ -1281,7 +1295,7 @@
   el.pause.addEventListener("click", function () {
     state.paused = !state.paused;
     el.pause.textContent = state.paused ? "Play" : "Pause";      // the label carries the state, so no aria-pressed here
-    if (state.idle) { state.idle = false; if (el.resume) el.resume.hidden = true; }
+    if (state.idle) { state.idle = false; if (el.resume) el.resume.hidden = true; el.pause.hidden = false; }
     runStateChanged();
     armIdle();
   });
