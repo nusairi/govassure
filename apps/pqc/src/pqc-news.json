@@ -25,6 +25,13 @@
     },
     {
       "date": "2026-12-17",
+      "source": "Bank of Canada",
+      "headline": "Bank of Canada sets out post-quantum expectations for payment service providers",
+      "summary": "The Bank expects payment service providers to inventory their cryptography, prioritise migration, engage third parties and build cryptographic agility. It points to Canada's targets of 2031 for high-priority systems and 2035 for remaining systems.",
+      "url": "https://www.bankofcanada.ca/2026/12/letter-to-industry-preparing-for-threats-to-widely-used-cryptographic-methods/"
+    },
+    {
+      "date": "2026-12-17",
       "source": "NCSC-IE",
       "headline": "Ireland's NCSC launches a national post-quantum roadmap",
       "summary": "High-risk use cases are to be migrated by the end of 2030, with the remaining transition by the end of 2035 where feasible. The first step it names is finding where cryptography is used, including in supplier services.",
@@ -59,6 +66,27 @@
       "url": "https://www.security.gov.uk/policy-and-guidance/pqc-migration/pqc-strategic-approach/"
     },
     {
+      "date": "2026-12-05",
+      "source": "CCCS",
+      "headline": "Canada's Cyber Centre says AI advances reinforce the need to prepare for cryptographic threats",
+      "summary": "The Canadian Centre for Cyber Security says there is no evidence that AI advances have broadly compromised modern encryption, but organisations should start moving to stronger, more adaptable protections now. It calls for high-priority systems to be migrated by 2031 and remaining systems by 2035.",
+      "url": "https://www.cyber.gc.ca/en/guidance/advances-artificial-intelligence-reinforce-need-prepare-future-cryptographic-threats"
+    },
+    {
+      "date": "2026-12-04",
+      "source": "NCSC-NZ",
+      "headline": "New Zealand's NCSC sees no need for urgent action, but says post-quantum preparation should continue",
+      "summary": "NCSC-NZ is assessing recent AI and cryptography developments with international partners and is not responding to an immediate threat. Organisations should identify where they use cryptography, especially for information that must stay protected for many years.",
+      "url": "https://www.ncsc.govt.nz/news/preparing-for-post-quantum-cryptography/"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "ASD",
+      "headline": "Australia's ASD urges organisations to act now on post-quantum cryptography",
+      "summary": "ASD says quantum computing and frontier AI both increase the risk to traditional cryptography, and Australian organisations should have a refined transition plan by the end of 2026 and start acting on it. It also asks vendors and manufacturers to make their products crypto-agile.",
+      "url": "https://www.cyber.gov.au/blog/acting-now-on-post-quantum-cryptography"
+    },
+    {
       "date": "2026-12-03",
       "source": "Cloudflare",
       "headline": "Cloudflare brings its plan to be fully post-quantum forward to 2027",
@@ -71,6 +99,13 @@
       "headline": "NIST will release a tighter deprecation timeline and remains confident in its PQC standards",
       "summary": "Organisations are told to accelerate the transition. The tighter official dates had still not been published when this list was reviewed on 30 December 2026.",
       "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "ASD",
+      "headline": "Australia's ASD: Anthropic's theoretical lattice attack is not a threat to deployed post-quantum standards",
+      "summary": "ASD agrees with the UK NCSC that Anthropic's AI-assisted research does not threaten deployed post-quantum standards. Organisations should continue, and where possible accelerate, their transition and make it easy to replace algorithms.",
+      "url": "https://www.cyber.gov.au/blog/ai-and-the-future-of-cryptography"
     },
     {
       "date": "2026-12-02",
@@ -106,6 +141,13 @@
       "headline": "NCSC: recent published theoretical research is not a practical threat to ML-KEM and ML-DSA",
       "summary": "The 1 December statement is about the published research, not a detailed account of the unpublished disclosures announced the next day.",
       "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research"
+    },
+    {
+      "date": "2026-11-05",
+      "source": "CISA",
+      "headline": "CISA, ASD and NSA publish post-quantum questions to ask vendors",
+      "summary": "Joint guidance from CISA, ASD's Australian Cyber Security Centre and the NSA, with a quick-reference list, helps organisations assess whether vendors are ready for the transition to post-quantum cryptography.",
+      "url": "https://www.cisa.gov/resources-tools/resources/post-quantum-questions-ask-your-vendors"
     }
   ]
 }

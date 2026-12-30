@@ -84,6 +84,15 @@ const fail = m => R.fails.push(m);
   if (intro.gifs) fail('intro still has raster images');
   if (intro.beats !== 3) fail('intro beat captions ' + intro.beats);
   if (!intro.news || intro.newsRows < 8 || intro.newsVisible < 3 || intro.newsVisible > 5) fail('intro news panel ' + JSON.stringify({rows: intro.newsRows, vis: intro.newsVisible}));
+  const order = await p.evaluate(() => {
+    const rows = [...document.querySelectorAll('#pqc-news a.pn-row')];
+    const kinds = rows.map(a => a.getAttribute('data-kind') || '');
+    const firstVendor = kinds.indexOf('vendor');
+    const officialAfter = firstVendor >= 0 && kinds.slice(firstVendor).includes('official');
+    return { kinds: kinds.slice(0, 4), officialAfter, rows: rows.length, six: ['bankofcanada.ca', 'cyber.gc.ca', 'ncsc.govt.nz', 'cyber.gov.au/blog/acting-now', 'cyber.gov.au/blog/ai-and-the-future', 'post-quantum-questions-ask-your-vendors'].every(part => rows.some(a => a.href.includes(part))) };
+  });
+  R.newsOrder = order;
+  if (order.officialAfter || order.kinds.some(k => k !== 'official') || !order.six) fail('intro news order ' + JSON.stringify(order));
   if (!/▸ View all news \(\d+\)/.test(intro.newsMore)) fail('intro news expander ' + intro.newsMore);
   if (!/Last reviewed 30 December 2026/.test(intro.reviewed)) fail('intro news last reviewed ' + intro.reviewed);
   if (!documentHasQuickStart(intro)) fail('intro missing quick-start links');
@@ -335,28 +344,54 @@ const fail = m => R.fails.push(m);
   // Live feed: a new allowed headline is added and marked unreviewed; a failed feed leaves the curated panel unchanged.
   const live = await page(1440, 900);
   await live.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [
-    { date: '2026-12-29', source: 'NCSC', title: 'New post-quantum migration note', url: 'https://www.ncsc.gov.uk/blogs/new-post-quantum-migration-note' },
+    { date: '2026-12-29', source: 'NCSC', title: 'New post-quantum migration note', url: 'https://www.ncsc.gov.uk/blogs/new-post-quantum-migration-note', official: true },
+    { date: '2026-12-30', source: 'Cloudflare', title: 'Newer vendor post-quantum note', url: 'https://blog.cloudflare.com/newer-vendor-note/', official: false },
+    { date: '2026-12-18', source: 'ANSSI', title: "Avis de l'ANSSI sur les courbes elliptiques", url: 'https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/', official: true, lang: 'fr' },
     { date: '2026-12-18', source: 'Microsoft', title: 'Accelerating the transition to stronger cryptography', url: 'https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/' },
+    { date: '2026-12-05', source: 'CCCS', title: 'Canada duplicate', url: 'https://cyber.gc.ca/en/guidance/advances-artificial-intelligence-reinforce-need-prepare-future-cryptographic-threats', official: true },
     { date: '2026-12-29', source: 'Bad', title: 'Should not appear', url: 'https://evil.example/pqc' }
   ] }) }));
   await live.goto(BASE + '/', { waitUntil: 'networkidle' }); await live.waitForTimeout(200);
   const liveState = await live.evaluate(() => ({
     auto: document.querySelectorAll('#pqc-news a.pn-auto').length,
-    title: (document.querySelector('#pqc-news a.pn-auto .pn-r-title') || {}).textContent || '',
+    title: (document.querySelector('#pqc-news a.pn-row .pn-r-title') || {}).textContent || '',
     mark: (document.querySelector('#pqc-news a.pn-auto .pn-r-meta') || {}).textContent || '',
     bad: [...document.querySelectorAll('#pqc-news a.pn-row')].some(a => /evil\.example/.test(a.href)),
     dup: [...document.querySelectorAll('#pqc-news a.pn-row')].filter(a => /accelerating-the-transition-to-stronger-cryptography/.test(a.href)).length,
+    canadaDup: [...document.querySelectorAll('#pqc-news a.pn-row')].filter(a => /advances-artificial-intelligence-reinforce/.test(a.href)).length,
+    french: (document.querySelector('#pqc-news .pn-lang') || {}).textContent || '',
+    frenchLang: (document.querySelector('#pqc-news .pn-r-title[lang="fr"]') || {}).textContent || '',
+    vendorBeforeOfficial: (() => { const kinds = [...document.querySelectorAll('#pqc-news a.pn-row')].map(a => a.getAttribute('data-kind')); const i = kinds.indexOf('vendor'); return i >= 0 && kinds.slice(i).includes('official'); })(),
     note: !!document.querySelector('#pqc-news .pn-auto-note')
   }));
   R.liveNews = liveState;
-  if (liveState.auto !== 1 || liveState.title !== 'New post-quantum migration note' || !/Unreviewed headline/.test(liveState.mark) || liveState.bad || liveState.dup !== 1 || !liveState.note) fail('live news merge ' + JSON.stringify(liveState));
+  if (liveState.auto !== 3 || liveState.title !== 'New post-quantum migration note' || !/Unreviewed headline/.test(liveState.mark) || liveState.bad || liveState.dup !== 1 || liveState.canadaDup !== 1 || liveState.french !== 'French' || !/ANSSI/.test(liveState.frenchLang) || liveState.vendorBeforeOfficial || !liveState.note) fail('live news merge ' + JSON.stringify(liveState));
   if (live.errs.length) fail('live news console ' + live.errs.join(' | '));
   const fallback = await page(1440, 900);
   await fallback.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"updated":null,"items":[]}' }));
   await fallback.goto(BASE + '/', { waitUntil: 'networkidle' }); await fallback.waitForTimeout(200);
-  const fallbackState = await fallback.evaluate(() => ({ rows: document.querySelectorAll('#pqc-news a.pn-row').length, auto: document.querySelectorAll('#pqc-news a.pn-auto').length }));
+  const fallbackState = await fallback.evaluate(() => {
+    const kinds = [...document.querySelectorAll('#pqc-news a.pn-row')].map(a => a.getAttribute('data-kind'));
+    const i = kinds.indexOf('vendor');
+    return { rows: kinds.length, auto: document.querySelectorAll('#pqc-news a.pn-auto').length, officialAfter: i >= 0 && kinds.slice(i).includes('official') };
+  });
   R.liveNewsFallback = fallbackState;
-  if (fallbackState.auto || fallbackState.rows < 8) fail('live news fallback ' + JSON.stringify(fallbackState));
+  if (fallbackState.auto || fallbackState.rows < 8 || fallbackState.officialAfter) fail('live news fallback ' + JSON.stringify(fallbackState));
+  const narrow = await page(320, 720);
+  await narrow.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [
+    { date: '2026-12-18', source: 'ANSSI', title: "Avis de l'ANSSI sur les courbes elliptiques et la transition post-quantique", url: 'https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/', official: true, lang: 'fr' },
+    { date: '2026-12-03', source: 'BSI', title: 'BSI rät zu zügigem und konsequentem Umstieg auf quantensichere Kryptografie', url: 'https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261203_Umstieg_quantensichere_Kryptografie.html', official: true, lang: 'de' }
+  ] }) }));
+  await narrow.goto(BASE + '/', { waitUntil: 'networkidle' }); await narrow.waitForTimeout(200);
+  const narrowState = await narrow.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    labels: [...document.querySelectorAll('#pqc-news .pn-lang')].map(n => n.textContent),
+    panel: (document.querySelector('#pqc-news') || {}).scrollWidth || 0,
+    width: window.innerWidth
+  }));
+  R.newsNarrow = narrowState;
+  if (narrowState.overflow > 2 || narrowState.panel - narrowState.width > 2 || !narrowState.labels.includes('French') || !narrowState.labels.includes('German')) fail('320px news labels ' + JSON.stringify(narrowState));
+  await narrow.screenshot({ path: path.join(SHOTS, '00b-news-320.png'), fullPage: false });
   if (fallback.errs.length) fail('live news fallback console ' + fallback.errs.join(' | '));
   axe.report((c, m) => { if (!c) fail(m); });
   await b.close();
