@@ -183,6 +183,7 @@ conf = ('absolute_redirect off;\nindex index.html;\n' + hdr +
         '  proxy_ssl_server_name on;\n'
         '  proxy_ssl_name $pqc_news_host;\n'
         '  proxy_ssl_verify on;\n'
+        '  proxy_ssl_verify_depth 4;\n'
         '  proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;\n'
         '  proxy_connect_timeout 2s;\n'
         '  proxy_send_timeout 4s;\n'
