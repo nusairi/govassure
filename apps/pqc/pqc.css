@@ -195,7 +195,9 @@ a.pn-row:focus-visible{outline:2px solid var(--ga-gold,#f0c987);outline-offset:-
 .pn-more > summary{list-style:none;cursor:pointer;color:var(--ga-gold,#f0c987);font-weight:700;font-size:.9rem;padding:.75rem 1rem}
 .pn-more > summary::-webkit-details-marker,.pn-more > summary::marker{display:none;content:""}
 .pn-more > summary:focus-visible{outline:2px solid var(--ga-gold,#f0c987);outline-offset:-2px}
-.pn-reviewed{margin:0;padding:.55rem 1rem .8rem;font-size:.74rem;color:#b3a993}
+.pn-reviewed,.pn-auto-note{margin:0;padding:.55rem 1rem .8rem;font-size:.74rem;color:#b3a993}
+.pn-auto-note{padding-top:0}
+.pn-auto .pn-r-meta{color:#c9b48a}
 
 /* SVG motion — 16s loops; reduced motion shows the completed final state */
 .hn-pkt{animation:hn-pkt 16s ease-in-out infinite}

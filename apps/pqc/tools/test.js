@@ -28,7 +28,7 @@ const fail = m => R.fails.push(m);
       disc: (document.body.innerText.match(/This is not a government website/g) || []).length, csp: window.__csp || [],
       csph: null }));
     const hdr = resp.headers()['content-security-policy'] || '';
-    R.pages[name] = { status: resp.status(), title: i.title, disclaimerCount: i.disc, cspHeader: /script-src 'self';/.test(hdr) && /style-src 'self';/.test(hdr) };
+    R.pages[name] = { status: resp.status(), title: i.title, disclaimerCount: i.disc, cspHeader: /script-src 'self';/.test(hdr) && /style-src 'self';/.test(hdr) && /connect-src 'self'/.test(hdr) };
     if (resp.status() !== status) fail(name + ' status ' + resp.status());
     if (i.brand !== 'https://www.govassured.com/') fail(name + ' brand link ' + i.brand);
     if (!i.img) fail(name + ' logo');
@@ -332,6 +332,32 @@ const fail = m => R.fails.push(m);
     R.axe[label] = Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.length]));
     for (const [k, v] of Object.entries(res)) if (v.length) fail(`axe ${label} ${k}: ` + v.join(' ; '));
   }
+  // Live feed: a new allowed headline is added and marked unreviewed; a failed feed leaves the curated panel unchanged.
+  const live = await page(1440, 900);
+  await live.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [
+    { date: '2026-12-29', source: 'NCSC', title: 'New post-quantum migration note', url: 'https://www.ncsc.gov.uk/blogs/new-post-quantum-migration-note' },
+    { date: '2026-12-18', source: 'Microsoft', title: 'Accelerating the transition to stronger cryptography', url: 'https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/' },
+    { date: '2026-12-29', source: 'Bad', title: 'Should not appear', url: 'https://evil.example/pqc' }
+  ] }) }));
+  await live.goto(BASE + '/', { waitUntil: 'networkidle' }); await live.waitForTimeout(200);
+  const liveState = await live.evaluate(() => ({
+    auto: document.querySelectorAll('#pqc-news a.pn-auto').length,
+    title: (document.querySelector('#pqc-news a.pn-auto .pn-r-title') || {}).textContent || '',
+    mark: (document.querySelector('#pqc-news a.pn-auto .pn-r-meta') || {}).textContent || '',
+    bad: [...document.querySelectorAll('#pqc-news a.pn-row')].some(a => /evil\.example/.test(a.href)),
+    dup: [...document.querySelectorAll('#pqc-news a.pn-row')].filter(a => /accelerating-the-transition-to-stronger-cryptography/.test(a.href)).length,
+    note: !!document.querySelector('#pqc-news .pn-auto-note')
+  }));
+  R.liveNews = liveState;
+  if (liveState.auto !== 1 || liveState.title !== 'New post-quantum migration note' || !/Unreviewed headline/.test(liveState.mark) || liveState.bad || liveState.dup !== 1 || !liveState.note) fail('live news merge ' + JSON.stringify(liveState));
+  if (live.errs.length) fail('live news console ' + live.errs.join(' | '));
+  const fallback = await page(1440, 900);
+  await fallback.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"updated":null,"items":[]}' }));
+  await fallback.goto(BASE + '/', { waitUntil: 'networkidle' }); await fallback.waitForTimeout(200);
+  const fallbackState = await fallback.evaluate(() => ({ rows: document.querySelectorAll('#pqc-news a.pn-row').length, auto: document.querySelectorAll('#pqc-news a.pn-auto').length }));
+  R.liveNewsFallback = fallbackState;
+  if (fallbackState.auto || fallbackState.rows < 8) fail('live news fallback ' + JSON.stringify(fallbackState));
+  if (fallback.errs.length) fail('live news fallback console ' + fallback.errs.join(' | '));
   axe.report((c, m) => { if (!c) fail(m); });
   await b.close();
   console.log(JSON.stringify(R, null, 1));

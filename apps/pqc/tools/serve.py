@@ -37,6 +37,14 @@ class H(http.server.SimpleHTTPRequestHandler):
         return s.serve(FILES[o['rewrite']], o.get('statusCode', 404))
     def send_head(s):
         path = urllib.parse.unquote(urllib.parse.urlsplit(s.path).path)
+        if path == '/api/pqc-news':
+            # Local stand-in: no upstream feed. The page keeps the curated list.
+            body = b'{"updated":null,"items":[]}'
+            s.send_response(200)
+            s.send_header('Content-Type', 'application/json; charset=utf-8')
+            s.send_header('Content-Length', str(len(body)))
+            s.end_headers()
+            return io.BytesIO(body)
         if path in REDIRECTS:
             # the query string is dropped here (nginx keeps it); nothing from the request is echoed into the header
             s.send_response(301); s.send_header('Location', REDIRECTS[path]); s.send_header('Content-Length', '0'); s.end_headers(); return None

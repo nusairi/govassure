@@ -103,6 +103,7 @@ node api/shared/_govstatus.test.js
 node api/shared/_govpubs.test.js
 node api/shared/_cisa-alerts.test.js
 node api/shared/_news.test.js
+node api/shared/_pqc-news.test.js
 node api/shared/_cve.test.js
 node api/shared/_attackmap.test.js
 

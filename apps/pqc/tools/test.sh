@@ -19,6 +19,7 @@ chk(){ # site path expect_cc_regex expect_gzip(yes/no/any) expect_status
 }
 s=pqc
 SITE=pqc envsubst '${SITE}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
+sed -e 's/__PQC_NEWS_UPSTREAM__/www.govassured.com/g' -e 's/__PQC_NEWS_RESOLVER__/127.0.0.11/g' /etc/nginx/site/pqc.conf > /tmp/pqc-site.conf
 nginx; sleep 0.5
 chk $s / "no-cache" yes 200
 chk $s /ga-logo.png "public, max-age=3600, stale-while-revalidate=86400" no 200

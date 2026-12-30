@@ -8,7 +8,6 @@ tools/test.js
 tools/axe.js
 tools/export.js
 tools/serve.py
-tools/test.sh
 README.md
 research.md
 deploy
