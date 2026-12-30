@@ -65,45 +65,55 @@ def fmt_news_date(iso):
 def render_news():
     news = json.load(open(os.path.join(SRC, 'pqc-news.json')))
     items = news['items']
-    assert 8 <= len(items) <= 16, 'pqc-news.json should have about 8–12 items'
+    assert 8 <= len(items) <= 24, 'pqc-news.json should stay within the panel cap'
     assert news.get('reviewed') == '2026-12-30', 'news last-reviewed date'
-    needed = {'NCSC', 'NIST', 'AWS', 'Cloudflare', 'Microsoft', 'BSI', 'NSA', 'CISA'}
+    needed = {'NCSC', 'NIST', 'AWS', 'Cloudflare', 'Microsoft', 'BSI', 'NSA', 'CISA', 'CCCS', 'ASD', 'NCSC-NZ', 'Bank of Canada'}
     have = {i['source'] for i in items}
     missing = needed - have
     assert not missing, 'pqc-news.json missing required sources ' + str(missing)
+    vendor_sources = {'Microsoft', 'AWS', 'Cloudflare', 'Google', 'Industry'}
+    official = sorted([it for it in items if it['source'] not in vendor_sources], key=lambda it: it['date'], reverse=True)
+    vendors = sorted([it for it in items if it['source'] in vendor_sources], key=lambda it: it['date'], reverse=True)
+    items = official + vendors
     rows = []
     seen = set()
-    prev = '9999-99-99'
     for i, it in enumerate(items):
         date, src, headline, summary, url = it['date'], it['source'], it['headline'], it['summary'], it['url']
         assert re.match(r'^2026-1[12]-\d\d$', date), 'news date out of Nov–Dec 2026 window: ' + date
-        assert date <= prev, 'news items must be latest first'
-        prev = date
         assert url.startswith('https://') and ' ' not in url, 'news url ' + url
         assert url not in seen, 'duplicate news url ' + url
         seen.add(url)
         assert headline and summary and src, 'incomplete news item'
+        kind = 'vendor' if src in vendor_sources else 'official'
         rows.append(
-            f'<a class="pn-row" href="{esc(url)}" target="_blank" rel="noopener noreferrer">'
+            f'<a class="pn-row" href="{esc(url)}" target="_blank" rel="noopener noreferrer" data-kind="{kind}">'
             f'<div class="pn-r-top"><span class="pn-r-title">{esc(headline)}</span>'
             f'<span class="pn-pill">{esc(src)}</span></div>'
             f'<div class="pn-r-meta" data-date="{esc(date)}">{esc(fmt_news_date(date))}</div>'
             f'<p class="pn-r-desc">{esc(summary)}</p></a>'
         )
-    visible, hidden = 4, rows[4:]
+    visible_n = 4
     n = len(rows)
+    split = next((i for i, row in enumerate(rows) if 'data-kind="vendor"' in row), n)
+    heading = '<h3 class="pn-industry">Industry news</h3>' if official and vendors else ''
+    shown = rows[:visible_n]
+    rest = rows[visible_n:]
+    if heading and split < visible_n:
+        shown = rows[:split] + [heading] + rows[split:visible_n]
+    elif heading:
+        rest = rows[visible_n:split] + [heading] + rows[split:]
     label = news.get('reviewed_label') or 'Last reviewed 30 December 2026'
     more = ''
-    if hidden:
+    if rest:
         more = (f'<details class="pn-more"><summary>▸ View all news ({n})</summary>'
-                + ''.join(hidden) + '</details>')
+                + ''.join(rest) + '</details>')
     svg_icon = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
                 '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>')
     return (
         f'<div class="pn-panel"><div class="pn-head">'
         f'<h2 class="pn-h" id="pqc-news-h">{svg_icon} Latest PQC news</h2>'
-        f'<span class="pn-src">Official and industry</span></div>'
-        f'<div class="pn-body">{"".join(rows[:visible])}{more}</div>'
+        f'<span class="pn-src">Official first, then industry</span></div>'
+        f'<div class="pn-body">{"".join(shown)}{more}</div>'
         f'<p class="pn-reviewed">{esc(label)}</p></div>'
     )
 
