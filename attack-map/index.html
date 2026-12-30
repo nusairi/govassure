@@ -132,14 +132,14 @@
             <section class="card am-card am-do-card" id="am-do-phone" aria-labelledby="am-do-phone-title">
               <h3 class="am-h3" id="am-do-phone-title"><span class="am-dot" data-group="0" aria-hidden="true"></span>Phone systems</h3>
               <p class="am-do-who">You run your own phone system, or desk phones that work over the internet.</p>
-              <p><strong>Do this first:</strong> let only your phone provider and your own sites connect to it. Change the default passwords, and block international calls if you never make them.</p>
+              <p><strong>Do this first:</strong> let only your phone provider and your own sites connect to it. Change the default passwords, turn on multi-factor authentication for the admin login, and block international calls if you never make them.</p>
               <p><a href="https://www.ncsc.gov.uk/guidance/private-branch-exchange-best-practice" target="_blank" rel="noopener">NCSC: phone system (PBX) best practice<span class="visually-hidden"> (opens in a new tab)</span></a></p>
               <p class="am-std">Cyber Essentials: Firewalls, Secure Configuration<br>CAF: B4.b Secure Configuration</p>
             </section>
             <section class="card am-card am-do-card" id="am-do-remote" aria-labelledby="am-do-remote-title">
               <h3 class="am-h3" id="am-do-remote-title"><span class="am-dot" data-group="1" aria-hidden="true"></span>Remote login</h3>
               <p class="am-do-who">You, or a supplier, can log in to a server, PC or router from outside.</p>
-              <p><strong>Do this first:</strong> take it off the open internet, for example by putting it behind a VPN. Then turn on multi-factor authentication for everyone who logs in.</p>
+              <p><strong>Do this first:</strong> take it off the open internet, for example by putting it behind a VPN. Change any default password, then turn on multi-factor authentication for everyone who logs in.</p>
               <p><a href="https://www.ncsc.gov.uk/collection/secure-system-administration/protect-your-administration-interfaces" target="_blank" rel="noopener">NCSC: protect your administration interfaces<span class="visually-hidden"> (opens in a new tab)</span></a></p>
               <p class="am-std">Cyber Essentials: Firewalls, User Access Control<br>CAF: B2.a Identity Verification, Authentication and Authorisation</p>
             </section>
@@ -147,13 +147,13 @@
               <h3 class="am-h3" id="am-do-data-title"><span class="am-dot" data-group="2" aria-hidden="true"></span>Databases and file shares</h3>
               <p class="am-do-who">You run a database, or share files from your own server.</p>
               <p><strong>Do this first:</strong> make sure neither can be reached from the internet. Only your own systems should be able to connect.</p>
-              <p><a href="https://www.ncsc.gov.uk/section/active-cyber-defence/early-warning" target="_blank" rel="noopener">NCSC Early Warning: free alerts if a service is exposed<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+              <p><a href="https://www.ncsc.gov.uk/section/active-cyber-defence/early-warning" target="_blank" rel="noopener">NCSC Early Warning: free alerts if a service is exposed. It needs an account<span class="visually-hidden"> (opens in a new tab)</span></a></p>
               <p class="am-std">Cyber Essentials: Firewalls<br>CAF: B4.a Secure by Design</p>
             </section>
             <section class="card am-card am-do-card" id="am-do-web" aria-labelledby="am-do-web-title">
               <h3 class="am-h3" id="am-do-web-title"><span class="am-dot" data-group="3" aria-hidden="true"></span>Websites</h3>
               <p class="am-do-who">You have a website or a web app.</p>
-              <p><strong>Do this first:</strong> try the web paths listed on this page on your own site, and take down anything that should not load. Install security updates within 14 days.</p>
+              <p><strong>Do this first:</strong> try the web paths listed on this page on your own site, and take down anything that should not load. Install high-risk and critical security updates within 14 days, and turn on automatic updates where you can.</p>
               <p><a href="https://www.ncsc.gov.uk/collection/vulnerability-management" target="_blank" rel="noopener">NCSC: vulnerability management<span class="visually-hidden"> (opens in a new tab)</span></a></p>
               <p class="am-std">Cyber Essentials: Security Update Management, Secure Configuration<br>CAF: B4.d Vulnerability Management</p>
             </section>
@@ -166,7 +166,7 @@
             </section>
             <section class="card am-card am-do-card" aria-labelledby="am-check-title">
               <h3 class="am-h3" id="am-check-title">Check your own systems</h3>
-              <p>This map shows attacks on decoys, not on you. NCSC’s free check looks for weak spots in your website and internet connection. It takes seconds and needs no account.</p>
+              <p>This map shows attacks on decoys, not on you. NCSC’s free check looks for weak spots in your website, internet connection, email and browser. It takes seconds and needs no account.</p>
               <p class="am-do-go"><a class="btn btn-primary" href="https://www.ncsc.gov.uk/section/active-cyber-defence/check-your-cyber-security" target="_blank" rel="noopener">Check with NCSC<span class="visually-hidden"> (opens in a new tab)</span></a></p>
             </section>
           </div>
@@ -199,7 +199,7 @@
           <section class="card am-card" aria-labelledby="am-paths-title">
             <h2 class="am-h2" id="am-paths-title">Web paths being probed</h2>
             <ol class="am-paths" id="am-paths"></ol>
-            <p class="am-cap">Last 24 hours. If any of these load on your own site, fix that today.</p>
+            <p class="am-cap">Last 24 hours. These are paths attackers tried on decoy sites. If one of them loads on your site and should not be public, remove it.</p>
           </section>
         </div>
 
