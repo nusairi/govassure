@@ -1,5 +1,5 @@
 /* Nine-stage PQC migration lifecycle. Stages are community guidance in our own words.
-   Official years are published outer limits that predate the 2 December 2026 advisories and have been reaffirmed. */
+   UK NCSC years are published outer limits that the NCSC has reaffirmed. NIST’s tighter deprecation timeline had not been published when this model was reviewed. */
 (function(){
 "use strict";
 var ROOT=document.getElementById("life-app");
@@ -8,7 +8,7 @@ var STAGES=[
   {id:"goals",n:1,name:"Set goals",
     goal:"Agree why you are migrating, who owns the work, and what “done” should look like.",
     why:"This is a programme that will outlast a single project and a single budget cycle. It needs a named owner, a sponsor, and money for discovery as well as delivery.",
-    when:"Start now. The published 2028 discovery-and-plan year is one of the official outer limits that predate the 2 December 2026 advisories and have been reaffirmed — not a date to wait for. GOV Assured suggested planning horizon (not an official deadline): name an owner and put the work on the risk register this week.",
+    when:"Start now. The published 2028 discovery-and-plan year is one of the NCSC outer limits that have been reaffirmed — not a date to wait for. GOV Assured suggested planning horizon (not an official deadline): name an owner and put the work on the risk register this week.",
     caf:"A1 Governance, A2 Risk management",
     actions:[
       ["Name an owner and a sponsor","Treat it as a resilience programme with asset, supplier and change owners, not as a one-off swap of algorithms."],
@@ -95,7 +95,7 @@ var STAGES=[
   {id:"deploy",n:7,name:"Deploy",
     goal:"Roll out in waves, with dual running where you still need it.",
     why:"A big-bang cutover is rarely possible. Commodity paths can move first; specialist and fielded kit often cannot.",
-    when:"For data in transit, official UK advice is already to adopt the recommended TLS 1.3 profiles, including hybrid post-quantum groups, now. The published 1 January 2031 year for highest-priority activities is an official outer limit that predates the 2 December 2026 advisories and has been reaffirmed. GOV Assured suggested planning horizon (not an official deadline): priority systems and TLS hybrid in months.",
+    when:"For data in transit, official UK advice is already to adopt the recommended TLS 1.3 profiles, including hybrid post-quantum groups, now. The published 1 January 2031 year for highest-priority activities is an NCSC outer limit that has been reaffirmed. GOV Assured suggested planning horizon (not an official deadline): priority systems and TLS hybrid in months.",
     caf:"B4 System security, B3 Data security",
     actions:[
       ["Adopt TLS 1.3 and prefer hybrid post-quantum groups where they are available","This is work you can do now on many platforms."],
@@ -123,7 +123,7 @@ var STAGES=[
   {id:"retire",n:9,name:"Retire legacy",
     goal:"Remove any sole dependence on quantum-vulnerable public-key cryptography.",
     why:"A hybrid path that never drops the old-only option leaves the original problem in place.",
-    when:"The published 2035 year for completing migration is an official outer limit that predates the 2 December 2026 advisories and has been reaffirmed, not a date to aim for slowly. Retire as each wave can stand without the old-only path.",
+    when:"The published 2035 year for completing migration is an NCSC outer limit that has been reaffirmed, not a date to aim for slowly. Retire as each wave can stand without the old-only path.",
     caf:"A3 Asset management, B4 System security",
     actions:[
       ["Set end-of-support criteria","Know what “old-only” means, and when it will be refused."],

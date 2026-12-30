@@ -2,7 +2,7 @@
    refs are source keys (see sources.py); the build numbers them S1..Sn.
    sev = risk if not implemented: C critical, H high, M medium.
    asis.st = state in the illustrative example estate: gap | partial | ok. All "as found" text is a made-up example.
-   Primary framing: act now / accelerate. Published official years (UK 2028 / 1 January 2031 / 2035, and CNSA 2.0 / IR 8547 years) are outer limits that predate the 2 December 2026 advisory and have been reaffirmed. A shorter weeks/months horizon in the app is GOV Assured suggested planning guidance, not an official deadline. Last reviewed 30 December 2026. */
+   Primary framing: act now / accelerate. UK NCSC years (2028 / 1 January 2031 / 2035) are outer limits that the NCSC has reaffirmed. NIST has promised a tighter deprecation timeline that had not been published when this model was reviewed. A shorter weeks/months horizon in the app is GOV Assured suggested planning guidance, not an official deadline. Last reviewed 30 December 2026. */
 "use strict";
 var ATTRS = ["DISCOVERED","EVIDENCED","OWNED","PRIORITISED","AGILE","SUPPORTED","CONFIGURED","PROTECTED","TESTED","DOCUMENTED","REPEATABLE","HANDED OVER"];
 var PHASES = ["1 Scope","2 Discover now","3 Prioritise","4 Plan now","5 Act now","6 Accelerate priority work","7 Complete remaining"];
@@ -294,7 +294,7 @@ X.gates = [
   th:[["New long-lived devices still bought with no update path and no exception","BLOCK"],["No firmware or root-of-trust inventory","BLOCK"]],
   r:"Missing this gate usually means a hardware programme later, on a timetable you do not control.", refs:["sp208","timelines","agility","ir8547"]},
  {t:"Path to 2035 completion", s:"The later work is visible; 2035 is a published outer limit", sev:"M",
-  p:"2035 remains a published official completion year, with a small tail of rarely used technologies that may take longer. Treat it as a published outer limit that predates the 2 December 2026 advisory and has been reaffirmed, especially because NIST has promised a tighter deprecation timeline that had not been published when this model was reviewed. The remaining work should be visible now, and the plan must be able to tighten if official dates change.",
+  p:"2035 remains a published official completion year, with a small tail of rarely used technologies that may take longer. Treat it as a published NCSC outer limit that has been reaffirmed. NIST has separately promised a tighter deprecation timeline that had not been published when this model was reviewed. The remaining work should be visible now, and the plan must be able to tighten if official dates change.",
   c:["A refined plan for work after the first accelerated wave","Known exceptions and difficult technologies listed","A way to update the plan if official deprecation dates change"],
   th:[["No view of work after the first accelerated wave","WARN"],["Difficult technologies not listed at all","WARN"]],
   r:"A programme that only plans a first wave, or that treats 2035 as a comfortable landing year, tends to leave residual classical cryptography in the rest of the estate.", refs:["timelines","niststmt","ir8547"]}
@@ -304,7 +304,7 @@ X.cadence = [
  ["Now", "Act now: start discovery, ask suppliers, turn on TLS 1.3 and recommended key exchange where products already allow it, and stop buying devices with no update path."],
  ["Weeks (suggested)", "GOV Assured suggested planning guidance, not an official deadline: name an owner and complete a first inventory, including firmware, roots of trust and long-lived data."],
  ["Months (suggested)", "GOV Assured suggested planning guidance, not an official deadline: enable recommended TLS profiles on high-exposure services, and start accelerated work on priority systems as products allow."],
- ["Published outer limits", "UK 2028 / 1 January 2031 / 2035, and published CNSA 2.0 and IR 8547 years, predate the 2 December 2026 advisory and have been reaffirmed. Do not plan to arrive at the last permitted year."],
+ ["Published outer limits", "UK NCSC years 2028 / 1 January 2031 / 2035 have been reaffirmed. NIST has promised a tighter deprecation timeline that had not been published when this model was reviewed. Do not plan to arrive at the last permitted year."],
  ["When guidance changes", "NIST has promised a tighter deprecation timeline that had not been published when this model was reviewed. Rebuild the plan when official dates change."]
 ];
 

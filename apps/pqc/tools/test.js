@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const axe = require('./axe'); axe.load();
 const BASE = process.argv[2] || 'http://127.0.0.1:8132';
 const SHOTS = path.join(__dirname, '..', 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
-const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/, /^https:\/\/www\.youtube\.com\/watch\?v=rTM95-gZtOs$/];
+const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/, /^https:\/\/www\.youtube\.com\/watch\?v=rTM95-gZtOs$/, /^https:\/\/questions-statements\.parliament\.uk\/written-questions\/detail\/2026-12-03\/49242\/?$/];
 const R = { pages: {}, cells: 0, modalsChecked: 0, gates: 0, phases: 0, bpmnNodes: 0, scenarios: 0, depNodes: 0, tabs: {}, axe: {}, links: {}, downloads: {}, fails: [] };
 const fail = m => R.fails.push(m);
 (async () => {

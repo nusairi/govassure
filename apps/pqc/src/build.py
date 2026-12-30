@@ -67,7 +67,7 @@ def render_news():
     items = news['items']
     assert 8 <= len(items) <= 16, 'pqc-news.json should have about 8–12 items'
     assert news.get('reviewed') == '2026-12-30', 'news last-reviewed date'
-    needed = {'NCSC', 'NIST', 'AWS', 'Cloudflare', 'Microsoft', 'BSI'}
+    needed = {'NCSC', 'NIST', 'AWS', 'Cloudflare', 'Microsoft', 'BSI', 'NSA', 'CISA'}
     have = {i['source'] for i in items}
     missing = needed - have
     assert not missing, 'pqc-news.json missing required sources ' + str(missing)
@@ -121,7 +121,8 @@ open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitem
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://pqc.govassured.com/</loc><lastmod>2026-12-30</lastmod></url>\n  <url><loc>https://pqc.govassured.com/report</loc><lastmod>2026-12-30</lastmod></url>\n</urlset>\n')
 # 5. checks: no inline handlers or style attributes; external links only to the allowed set or the Sources list
 ALLOWED = (re.compile(r'^https://github\.com/nusairi/govassure/?$'), re.compile(r'^https://www\.linkedin\.com/company/102617034/?$'),
-           re.compile(r'^https://www\.youtube\.com/watch\?v=rTM95-gZtOs$'))
+           re.compile(r'^https://www\.youtube\.com/watch\?v=rTM95-gZtOs$'),
+           re.compile(r'^https://questions-statements\.parliament\.uk/written-questions/detail/2026-12-03/49242/?$'))
 sh, st = set(), set(); link_report = {}
 for p in ('index.html', 'report.html', 'ga-404.html'):
     t = open(os.path.join(OUT, p)).read()
