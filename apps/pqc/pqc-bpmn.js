@@ -35,7 +35,7 @@ var BN = [
  {id:"T13",t:"task",x:1070,y:83,l:["Report","& handover"],code:"T12",title:"Report and hand over",
   d:"Produce the assessment report and the findings register, hand over a living inventory and plan, and leave the organisation able to update the plan if official deprecation dates change.",refs:["Phase 7","Report template"],note:"Handover is complete when every open finding has an owner who has accepted it."},
  {id:"E1",t:"end",x:1190,y:83,l:["Handover","complete"],code:"End",title:"Handover complete",
-  d:"The cryptographic estate's readiness position is known, evidenced and owned, with an accelerated plan that treats published official years as outer limits under review.",refs:["Phase 7"],note:""}
+  d:"The cryptographic estate's readiness position is known, evidenced and owned, with an accelerated plan that treats published official years as outer limits.",refs:["Phase 7"],note:""}
 ];
 var BE = [
  {id:"e1",p:[[117,83],[161,83]]},
@@ -168,7 +168,7 @@ window.__runScen=runScen; window.__pickNode=pick;
 document.getElementById("clear").addEventListener("click",function(){
   curScen=null; clearVis(); Array.prototype.forEach.call(scenBox.children,function(b){b.classList.remove("active");});
   hint.textContent="Click a shape, or run a scenario to trace a path"; dCode.textContent="Overview"; dTitle.textContent="The post-quantum migration, as a process";
-  dDesc.textContent="From scope and discovery to a living plan, with readiness decisions where they actually sit. Gateways R1 and R3 are readiness gates from the crypto estate tab; red flows are the routes back when a gate fails. Published official years are outer limits under review, not the plan.";
+  dDesc.textContent="From scope and discovery to a living plan, with readiness decisions where they actually sit. Gateways R1 and R3 are readiness gates from the crypto estate tab; red flows are the routes back when a gate fails. Published official years are outer limits, not the plan.";
   chipsOf(["7 phases","7 readiness gates"]); dSide.textContent="Model reference"; dNote.textContent="Every not-ready outcome goes through the same loop: record, fix within the design, retest, re-check."; dLink.hidden=true; });
 })();
 /* accessible name comes from the text shown on each shape (no aria-label), so speech users can say what they see */

@@ -1,5 +1,5 @@
 /* Nine-stage PQC migration lifecycle. Stages are community guidance in our own words.
-   Official years are published outer limits that predate the 2 December 2026 advisories and are under review. */
+   Official years are published outer limits that predate the 2 December 2026 advisories and have been reaffirmed. */
 (function(){
 "use strict";
 var ROOT=document.getElementById("life-app");
@@ -8,7 +8,7 @@ var STAGES=[
   {id:"goals",n:1,name:"Set goals",
     goal:"Agree why you are migrating, who owns the work, and what “done” should look like.",
     why:"This is a programme that will outlast a single project and a single budget cycle. It needs a named owner, a sponsor, and money for discovery as well as delivery.",
-    when:"Start now. The published 2028 discovery-and-plan year is one of the official outer limits that predate the 2 December 2026 advisories and are under review — not a date to wait for. GOV Assured suggested planning horizon (not an official deadline): name an owner and put the work on the risk register this week.",
+    when:"Start now. The published 2028 discovery-and-plan year is one of the official outer limits that predate the 2 December 2026 advisories and have been reaffirmed — not a date to wait for. GOV Assured suggested planning horizon (not an official deadline): name an owner and put the work on the risk register this week.",
     caf:"A1 Governance, A2 Risk management",
     actions:[
       ["Name an owner and a sponsor","Treat it as a resilience programme with asset, supplier and change owners, not as a one-off swap of algorithms."],
@@ -23,7 +23,7 @@ var STAGES=[
   {id:"discover",n:2,name:"Discover",
     goal:"Know where public-key cryptography is used, by what, and which data it protects.",
     why:"You cannot prioritise or test what you cannot see. Official UK and US guidance both start with a cryptographic inventory.",
-    when:"GOV Assured suggested planning horizon (not an official deadline): a first usable inventory in weeks. The published 2028 year for completing discovery is an official outer limit under review, not the plan.",
+    when:"GOV Assured suggested planning horizon (not an official deadline): a first usable inventory in weeks. The published 2028 year for completing discovery is an official outer limit, not the plan.",
     caf:"A3 Asset management, A4 Supply chain",
     actions:[
       ["Map key services and data","Note how long the data must stay secret, why it would matter to an adversary, and how it is protected in transit and at rest."],
@@ -38,7 +38,7 @@ var STAGES=[
   {id:"prioritise",n:3,name:"Prioritise",
     goal:"Decide what moves first, and by which route.",
     why:"Priority work is the most valuable or long-lived data, plus things that are hard to change later — firmware, hardware roots of trust, and constrained supply chains.",
-    when:"GOV Assured suggested planning horizon (not an official deadline): an initial plan in weeks, not a plan that waits for 2028. That year remains a published outer limit under review.",
+    when:"GOV Assured suggested planning horizon (not an official deadline): an initial plan in weeks, not a plan that waits for 2028. That year remains a published outer limit.",
     caf:"A2 Risk management, B3 Data security",
     actions:[
       ["Rank harvest-now, decrypt-later exposure","Long-lived confidentiality is urgent even if a quantum computer is not here yet."],
@@ -95,7 +95,7 @@ var STAGES=[
   {id:"deploy",n:7,name:"Deploy",
     goal:"Roll out in waves, with dual running where you still need it.",
     why:"A big-bang cutover is rarely possible. Commodity paths can move first; specialist and fielded kit often cannot.",
-    when:"For data in transit, official UK advice is already to adopt the recommended TLS 1.3 profiles, including hybrid post-quantum groups, now. The published 1 January 2031 year for highest-priority activities is an official outer limit that predates the 2 December 2026 advisories and is under review. GOV Assured suggested planning horizon (not an official deadline): priority systems and TLS hybrid in months.",
+    when:"For data in transit, official UK advice is already to adopt the recommended TLS 1.3 profiles, including hybrid post-quantum groups, now. The published 1 January 2031 year for highest-priority activities is an official outer limit that predates the 2 December 2026 advisories and has been reaffirmed. GOV Assured suggested planning horizon (not an official deadline): priority systems and TLS hybrid in months.",
     caf:"B4 System security, B3 Data security",
     actions:[
       ["Adopt TLS 1.3 and prefer hybrid post-quantum groups where they are available","This is work you can do now on many platforms."],
@@ -123,7 +123,7 @@ var STAGES=[
   {id:"retire",n:9,name:"Retire legacy",
     goal:"Remove any sole dependence on quantum-vulnerable public-key cryptography.",
     why:"A hybrid path that never drops the old-only option leaves the original problem in place.",
-    when:"The published 2035 year for completing migration is an official outer limit that predates the 2 December 2026 advisories and is under review, not a date to aim for slowly. Retire as each wave can stand without the old-only path.",
+    when:"The published 2035 year for completing migration is an official outer limit that predates the 2 December 2026 advisories and has been reaffirmed, not a date to aim for slowly. Retire as each wave can stand without the old-only path.",
     caf:"A3 Asset management, B4 System security",
     actions:[
       ["Set end-of-support criteria","Know what “old-only” means, and when it will be refused."],

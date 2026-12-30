@@ -3,10 +3,14 @@
 "use strict";
 var SEVN={C:"Critical",H:"High",M:"Medium"}, SEVC={C:"sev-c",H:"sev-h",M:"sev-m"}, STN={gap:"Gap",partial:"Partial",ok:"Meets target"};
 var REG=[], MODE="asis", STORE="ga-pqc-assess-v1";
-function loadAssess(){ try{ return JSON.parse(localStorage.getItem(STORE)||"{}"); } catch(e){ return {}; } }
+function loadAssess(){ try{ var m=JSON.parse(localStorage.getItem(STORE)||"{}"); return (m&&typeof m==="object"&&!Array.isArray(m))?m:{}; } catch(e){ return {}; } }
 function saveAssess(m){ try{ localStorage.setItem(STORE, JSON.stringify(m)); } catch(e){} }
-function effSt(it){ var m=loadAssess(); return (m[it.id]=== "gap"||m[it.id]==="partial"||m[it.id]==="ok") ? m[it.id] : it.asis.st; }
-function hasAssess(){ return Object.keys(loadAssess()).length>0; }
+function validSt(st){ return st==="gap"||st==="partial"||st==="ok"; }
+function recSt(it){ var st=loadAssess()[it.id]; return validSt(st)?st:null; }
+function effSt(it){ return recSt(it)||it.asis.st; }
+function allItems(){ var all=[]; X.layers.forEach(function(L){ all=all.concat(L.items); }); return all; }
+function recordedCounts(){ var c={gap:0,partial:0,ok:0}, n=0; allItems().forEach(function(it){ var st=recSt(it); if(st){ c[st]++; n++; } }); return {c:c,n:n,total:allItems().length}; }
+function hasAssess(){ return recordedCounts().n>0; }
 function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
 function byId(id){ return document.getElementById(id); }
 var PSBY={}; PS.forEach(function(c){ PSBY[c.id]=c; });
@@ -63,7 +67,8 @@ function setMode(m){ MODE=m; document.body.classList.toggle("tobe",m==="tobe");
   ["m-tobe","s-tobe"].forEach(function(id){ var b=byId(id); if(b) b.setAttribute("aria-pressed",String(m==="tobe")); });
   var all=[]; X.layers.forEach(function(L){ all=all.concat(L.items); L.items.forEach(function(it){ var st=m==="tobe"?"ok":effSt(it); it._cell.dataset.st=st; it._badge.className="stb st-"+st; it._badge.textContent=m==="tobe"?"Target":STN[st]; }); });
   Array.prototype.forEach.call(document.querySelectorAll(".lsum"),function(o){ o.textContent=(m==="tobe"?"To-be: ":"As-is: ")+cstr(counts(X.layers[+o.dataset.layer].items,m)); });
-  byId("mode-sum").textContent=(m==="tobe"?"To-be, once the plan lands: ": (hasAssess()?"As-is, from the assessment recorded in this browser: ":"As-is, illustrative example estate: "))+cstr(counts(all,m)); paintAssess();
+  var rec=recordedCounts();
+  byId("mode-sum").textContent=(m==="tobe"?"To-be, once the plan lands: ": (!rec.n?"As-is, illustrative example estate: ":("As-is: "+rec.n+" of "+rec.total+" items recorded in this browser ("+cstr(rec.c)+")"+(rec.n<rec.total?("; "+(rec.total-rec.n)+" still using the illustrative example"):"")+". Combined estate view: ")))+cstr(counts(all,m)); paintAssess();
   if(window.__depMode) window.__depMode(m); paintState(); }
 window.__setMode=setMode;
 [["m-asis","asis"],["m-tobe","tobe"],["s-asis","asis"],["s-tobe","tobe"]].forEach(function(b){ var x=byId(b[0]); if(x) x.addEventListener("click",function(){ setMode(b[1]); }); });
@@ -135,16 +140,30 @@ tabs.forEach(function(t,i){ var b=byId(t[0]);
   b.addEventListener("keydown",function(ev){ var j=null; if(ev.key==="ArrowRight") j=(i+1)%tabs.length; else if(ev.key==="ArrowLeft") j=(i+tabs.length-1)%tabs.length; else if(ev.key==="Home") j=0; else if(ev.key==="End") j=tabs.length-1;
     if(j!==null){ ev.preventDefault(); byId(tabs[j][0]).focus(); byId(tabs[j][0]).click(); } }); });
 function fromHash(){ if(HASH[location.hash]) showTab(HASH[location.hash]); else if(!location.hash || location.hash==="#") showTab("tab-intro"); }
+var assessFocus=null;
 function setItemAssess(id,st){ var m=loadAssess(); if(!st) delete m[id]; else m[id]=st; saveAssess(m); setMode(MODE); }
-function paintAssess(){ var w=byId("assess-list"), s=byId("assess-sum"); if(!w) return; w.innerHTML=""; var all=[];
-  X.layers.forEach(function(L){ all=all.concat(L.items);
-    w.appendChild(el("h3",null,L.label.charAt(0)+L.label.slice(1).toLowerCase()));
-    var ul=el("ul","alist"); L.items.forEach(function(it){ var li=el("li"); li.appendChild(el("span","aname",it.t));
-      ["gap","partial","ok"].forEach(function(st){ var b=el("button","abtn",STN[st]); b.type="button";
-        b.setAttribute("aria-pressed",String(!!loadAssess()[it.id] && loadAssess()[it.id]===st));
-        b.addEventListener("click",function(){ setItemAssess(it.id, st); }); li.appendChild(b); });
-      ul.appendChild(li); }); w.appendChild(ul); });
-  if(s) s.textContent=(hasAssess()?"Your recorded assessment: ":"Illustrative example (no assessment recorded yet): ")+cstr(counts(all,"asis"));
+function paintAssess(){ var w=byId("assess-list"), s=byId("assess-sum"); if(!w) return;
+  var rec=recordedCounts(), built=w.querySelector(".alist");
+  if(!built){ w.innerHTML="";
+    X.layers.forEach(function(L){
+      w.appendChild(el("h3",null,L.label.charAt(0)+L.label.slice(1).toLowerCase()));
+      var ul=el("ul","alist"); L.items.forEach(function(it){ var li=el("li"); li.dataset.id=it.id;
+        li.appendChild(el("span","aname",it.t));
+        var tag=el("span","aexlab","Example"); li.appendChild(tag);
+        ["gap","partial","ok"].forEach(function(st){ var b=el("button","abtn",STN[st]); b.type="button"; b.dataset.id=it.id; b.dataset.st=st;
+          b.addEventListener("click",function(){ var cur=recSt(it); assessFocus={id:it.id,st:st}; setItemAssess(it.id, cur===st?null:st); });
+          li.appendChild(b); });
+        ul.appendChild(li); }); w.appendChild(ul); });
+  }
+  Array.prototype.forEach.call(w.querySelectorAll(".alist li"),function(li){
+    var id=li.dataset.id, st=loadAssess()[id], recorded=validSt(st);
+    li.className=recorded?"arec":"aex";
+    var tag=li.querySelector(".aexlab"); if(tag) tag.hidden=!!recorded;
+    Array.prototype.forEach.call(li.querySelectorAll(".abtn"),function(b){ b.setAttribute("aria-pressed",String(recorded && b.dataset.st===st)); });
+  });
+  if(s){ if(!rec.n) s.textContent="Illustrative example (no assessment recorded yet): "+cstr(counts(allItems(),"asis"));
+    else s.textContent="Recorded: "+rec.n+" of "+rec.total+" items ("+cstr(rec.c)+")"+(rec.n<rec.total?(" · "+(rec.total-rec.n)+" still using the illustrative example"):""); }
+  if(assessFocus){ var fb=w.querySelector('.abtn[data-id="'+assessFocus.id+'"][data-st="'+assessFocus.st+'"]'); if(fb) fb.focus(); assessFocus=null; }
 }
 function bindAssessBtns(){ function map(id){ return { "a-gap":"gap","a-partial":"partial","a-ok":"ok" }[id]; }
   ["a-gap","a-partial","a-ok","a-clear"].forEach(function(id){ var b=byId(id); if(!b) return;

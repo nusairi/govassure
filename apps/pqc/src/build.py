@@ -36,7 +36,7 @@ for p in D['PS']:
     assert not re.search(r'\b(Set|New|Remove|Add|Enable|Disable|Start|Stop|Restart|Invoke|Update|Clear|Install|Move|Rename)-', p['cmd']), p['id']
 unused = [k for k in keys if k not in used]
 # 2. assets (brand shared with kms and devsecops)
-for f in ['ga-brand.css', 'ga-theme.css', 'ga-app.css', 'ga-logo.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'ga-404.css']:
+for f in ['ga-brand.css', 'ga-theme.css', 'ga-app.css', 'ga-logo.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'ga-404.css', 'og.png']:
     shutil.copy(os.path.join(KMS, f), OUT)
 man = json.load(open(os.path.join(KMS, 'site.webmanifest')))
 man.update(name='Post-Quantum Cryptography Discovery & Assessment | GOV Assured', short_name='PQC discovery', start_url='/')
@@ -66,8 +66,8 @@ def render_news():
     news = json.load(open(os.path.join(SRC, 'pqc-news.json')))
     items = news['items']
     assert 8 <= len(items) <= 16, 'pqc-news.json should have about 8–12 items'
-    assert news.get('reviewed') == '2026-12-07', 'news last-reviewed date'
-    needed = {'NSA', 'NCSC', 'NIST', 'CISA', 'AWS', 'Google', 'Cloudflare'}
+    assert news.get('reviewed') == '2026-12-30', 'news last-reviewed date'
+    needed = {'NCSC', 'NIST', 'AWS', 'Cloudflare', 'Microsoft', 'BSI'}
     have = {i['source'] for i in items}
     missing = needed - have
     assert not missing, 'pqc-news.json missing required sources ' + str(missing)
@@ -92,7 +92,7 @@ def render_news():
         )
     visible, hidden = 4, rows[4:]
     n = len(rows)
-    label = news.get('reviewed_label') or 'Last reviewed 7 December 2026'
+    label = news.get('reviewed_label') or 'Last reviewed 30 December 2026'
     more = ''
     if hidden:
         more = (f'<details class="pn-more"><summary>▸ View all news ({n})</summary>'
@@ -118,7 +118,7 @@ open(os.path.join(OUT, 'report.html'), 'w').write(fill(build_downloads.report_pa
 g404 = open(os.path.join(SRC, 'ga-404.tpl.html')).read()
 open(os.path.join(OUT, 'ga-404.html'), 'w').write(fill(g404))
 open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitemap: https://pqc.govassured.com/sitemap.xml\n')
-open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://pqc.govassured.com/</loc><lastmod>2026-12-07</lastmod></url>\n  <url><loc>https://pqc.govassured.com/report</loc><lastmod>2026-12-07</lastmod></url>\n</urlset>\n')
+open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://pqc.govassured.com/</loc><lastmod>2026-12-30</lastmod></url>\n  <url><loc>https://pqc.govassured.com/report</loc><lastmod>2026-12-30</lastmod></url>\n</urlset>\n')
 # 5. checks: no inline handlers or style attributes; external links only to the allowed set or the Sources list
 ALLOWED = (re.compile(r'^https://github\.com/nusairi/govassure/?$'), re.compile(r'^https://www\.linkedin\.com/company/102617034/?$'),
            re.compile(r'^https://www\.youtube\.com/watch\?v=rTM95-gZtOs$'))
@@ -174,6 +174,8 @@ hdr = ''.join(f'add_header {k} "{H[k]}" always;\n' for k in order) + 'add_header
       f'add_header Permissions-Policy "{H["Permissions-Policy"]}" always;\nadd_header X-Frame-Options "DENY" always;\n'
 conf = ('absolute_redirect off;\nindex index.html;\n' + hdr +
         'location = /healthz { access_log off; return 200 "ok"; }\nlocation = /staticwebapp.config.json { return 404; }\n'
+        'location = /site.webmanifest { default_type application/manifest+json; try_files /site.webmanifest =404; }\n'
+        'location ~* \\.csv$ { default_type "text/csv; charset=utf-8"; try_files $uri =404; }\n'
         'location ~ ^/(?!index\\.html$|ga-404\\.html$)(.+)\\.html$ { return 301 /$1$is_args$args; }\n'
         'location / { try_files $uri $uri.html $uri/ =404; }\nerror_page 404 /ga-404.html;\nlocation = /ga-404.html { internal; }\n')
 os.makedirs(os.path.join(ROOT, 'tools', 'nginx'), exist_ok=True); open(os.path.join(ROOT, 'tools', 'nginx', 'pqc.conf'), 'w').write(conf)

@@ -145,6 +145,15 @@
       "url": "https://kms.govassured.com"
     },
     {
+      "id": "pqc",
+      "name": "Post-Quantum Cryptography Discovery & Assessment",
+      "description": "A plain-English starting point and a practitioner reference model for discovering cryptography across an estate, planning an accelerated post-quantum migration, and recording evidence. Assessment scores stay in the browser.",
+      "category": "cyberassure",
+      "language": "HTML",
+      "repo": "govassure",
+      "url": "https://pqc.govassured.com"
+    },
+    {
       "id": "sase-cyberassure",
       "name": "SASE Architecture & Controls",
       "description": "Vendor-neutral Secure Access Service Edge reference showing how zero trust network access, defence in depth, and privileged access management requirements are fulfilled.",

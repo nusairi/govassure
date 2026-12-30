@@ -10,6 +10,8 @@ add_header Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyro
 add_header X-Frame-Options "DENY" always;
 location = /healthz { access_log off; return 200 "ok"; }
 location = /staticwebapp.config.json { return 404; }
+location = /site.webmanifest { default_type application/manifest+json; try_files /site.webmanifest =404; }
+location ~* \.csv$ { default_type "text/csv; charset=utf-8"; try_files $uri =404; }
 location ~ ^/(?!index\.html$|ga-404\.html$)(.+)\.html$ { return 301 /$1$is_args$args; }
 location / { try_files $uri $uri.html $uri/ =404; }
 error_page 404 /ga-404.html;

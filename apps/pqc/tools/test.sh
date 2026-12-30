@@ -37,6 +37,9 @@ chk $s /downloads/assessment-report-template.docx "no-cache" any 200
 chk $s /downloads/findings-register.csv "no-cache" any 200
 chk $s /downloads/pqc-discovery-readonly.ps1 "no-cache" any 200
 chk $s /downloads/crypto-inventory.csv "no-cache" any 200
+mt=$(curl -s -D - -o /dev/null http://127.0.0.1:8080/site.webmanifest | tr -d '\r' | awk 'BEGIN{IGNORECASE=1} /^content-type:/{print tolower($0)}')
+ct=$(curl -s -D - -o /dev/null http://127.0.0.1:8080/downloads/crypto-inventory.csv | tr -d '\r' | awk 'BEGIN{IGNORECASE=1} /^content-type:/{print tolower($0)}')
+if echo "$mt" | grep -q 'application/manifest+json' && echo "$ct" | grep -q 'text/csv'; then echo "OK pqc mime webmanifest+csv"; else echo "BAD pqc mime webmanifest=[$mt] csv=[$ct]"; fail=1; fi
 chk $s /downloads/crypto-bill-of-materials.template.json "no-cache" any 200
 chk $s /robots.txt "no-cache" any 200
 chk $s /sitemap.xml "no-cache" any 200
