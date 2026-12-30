@@ -80,6 +80,19 @@
       }
     },
     {
+      "route": "/attack-map",
+      "rewrite": "/attack-map/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "route": "/attack-map/index.html",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
       "route": "/govmap",
       "rewrite": "/govmap/index.html",
       "headers": {

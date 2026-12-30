@@ -1,0 +1,186 @@
+/* GOV Assured — live attack map (/attack-map/). Builds on the hub tokens and base classes in styles.css.
+   Service-group colours arrive from attack-map.js as the custom property --g. No text is smaller than 13px. */
+.am { padding-top: 1.5rem; }
+.am [hidden] { display: none !important; }
+.am .eyebrow { font-size: 0.8125rem; }
+.am-lede { max-width: 46rem; }
+.am-h2 { margin: 0 0 0.6rem; font-family: var(--serif); font-size: 1.32rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+.am-cap, .am-note { margin: 0.7rem 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+.am-none { color: var(--ink-soft); }
+.am-dot { flex: none; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--g, var(--ink-soft)); }
+
+/* Status pill */
+.am-status { display: inline-flex; align-items: flex-start; gap: 0.55rem; margin: 1.2rem 0 0; padding: 0.45rem 0.95rem; border: 1px solid var(--line); border-radius: 1.3rem; background: var(--raised); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.am-status-dot { flex: none; width: 0.6rem; height: 0.6rem; margin-top: 0.47rem; border-radius: 50%; background: var(--ink-soft); }
+.am-status[data-state="live"] .am-status-dot { background: #8fdcb0; }
+.am-status[data-state="delayed"] .am-status-dot { background: #f3c969; }
+.am-status[data-state="down"] .am-status-dot { background: #ff9d8f; }
+.am-status[data-state="recorded"] .am-status-dot, .am-status[data-state="paused"] .am-status-dot { background: transparent; box-shadow: inset 0 0 0 2px var(--ink-soft); }
+#am-status-age { color: var(--ink-soft); }
+
+/* What changed today */
+.am-changed { min-width: 0; padding: 1.05rem 1.15rem 0.95rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); }
+.am-changed p { margin: 0.7rem 0 0; }
+.am-ups { list-style: none; display: grid; gap: 0.65rem; margin: 0; padding: 0; }
+.am-ups li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: 0.55rem; align-items: baseline; }
+.am-up-x { font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.am-up-name { display: block; font-weight: 600; line-height: 1.35; }
+
+/* Counters (hub .stats) */
+.am-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; }
+.am-counters dt { font-size: 0.8125rem; }
+.am-counters dd { font-variant-numeric: tabular-nums; }
+.am-counters .am-counter-sub { display: flex; align-items: center; gap: 0.6rem; min-height: 1.75rem; margin-top: 0.5rem; font-family: var(--sans); font-size: 0.85rem; line-height: 1.35; color: var(--ink-soft); }
+.am-spark { flex: 0 0 5.5rem; height: 1.75rem; }
+.am-spark:empty { display: none; }
+.am-spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.am-spark polyline { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Heading, what changed today, map and feed: one column on a phone, two on a wide screen */
+.am-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.am-hero { min-width: 0; padding-bottom: 0.5rem; }
+.am-map-col { min-width: 0; }
+.am-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.6rem; }
+.am-seg, .am-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.am-chips { margin-top: 0.75rem; }
+.am .filter:hover { border-color: var(--gold); }
+.am-pause { min-width: 5.5rem; }
+/* A chip is both a switch and a legend entry, so the dot keeps its colour: on is a filled dot on a raised
+   pill, off is a hollow dot, a dashed outline and struck-through text. */
+.am-chip { display: inline-flex; align-items: center; gap: 0.5rem; text-align: left; }
+.am-chip[aria-pressed="true"] { background: var(--raised); border-color: var(--line); color: var(--ink); }
+.am-chip[aria-pressed="false"] { border-style: dashed; color: var(--ink-soft); }
+.am-chip[aria-pressed="false"] .am-dot { background: transparent; box-shadow: inset 0 0 0 2px var(--g); }
+.am-chip[aria-pressed="false"] .am-chip-label { text-decoration: line-through; }
+.am-map { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
+.am-canvas { display: block; width: 100%; aspect-ratio: 2.2763; }
+.am-map-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 1rem; text-align: center; color: var(--ink-soft); }
+.am-uk-line { color: var(--gold); font-weight: 600; }
+.am-details { margin-top: 0.4rem; }
+.am-details summary { padding: 0.6rem 0; color: var(--gold); cursor: pointer; }
+.am-details summary:hover { color: #f7e1b8; }
+.am-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.am-table caption { padding-bottom: 0.3rem; text-align: left; color: var(--ink-soft); }
+.am-table th, .am-table td { padding: 0.4rem 0.5rem 0.4rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(240, 201, 135, 0.18); overflow-wrap: anywhere; }
+.am-table .am-num { text-align: right; padding-right: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-feed-card { min-width: 0; padding: 1.05rem 1.15rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); }
+.am-feed { list-style: none; margin: 0; padding: 0; }
+.am-feed li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.65rem; padding: 0.5rem 0; border-top: 1px solid rgba(240, 201, 135, 0.18); }
+.am-feed li:first-child { border-top: 0; padding-top: 0.1rem; }
+.am-feed .am-dot { grid-row: 1 / span 2; margin-top: 0.5rem; }
+.am-feed .am-none { display: block; }
+.am-feed-route { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.am-feed-arrow { color: var(--ink-soft); font-weight: 400; }
+.am-feed-meta { color: var(--ink-soft); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+/* Cards */
+.am-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.am-card { min-width: 0; }
+.am-card > p { margin: 0.7rem 0 0; }
+
+/* Does this affect you? */
+.am-advice { margin-top: 2rem; }
+.am-advice-intro { max-width: 46rem; margin: 0; color: var(--ink-soft); }
+.am-do { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.am-do-card, .am-cant { scroll-margin-top: 1rem; }
+.am-do-card:target, .am-cant:target { border-color: var(--ink); }
+.am-do-card .am-dot { margin-right: 0.5rem; }
+.am-do-who { color: var(--ink-soft); }
+.am-card > .am-std { margin-top: auto; padding-top: 0.8rem; color: var(--ink-soft); font-size: 0.85rem; line-height: 1.45; }
+.am-card > .am-do-go { margin-top: auto; padding-top: 1rem; }
+.am .btn { min-height: 2.75rem; }
+.am-cant { height: auto; margin-top: 1rem; }
+.am-cant > p { max-width: 52rem; }
+
+/* What they are after */
+.am-bars { list-style: none; display: grid; gap: 0.65rem; margin: 0.2rem 0 0; padding: 0; }
+.am-bar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; line-height: 1.35; }
+.am-bar-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-bar-n { color: var(--ink-soft); font-size: 0.85rem; }
+.am-bar-track { height: 0.5rem; margin-top: 0.3rem; overflow: hidden; border-radius: 999px; background: rgba(246, 240, 228, 0.09); }
+.am-bar-fill { height: 100%; border-radius: 999px; background: var(--g, var(--ink-soft)); }
+.am-trends { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.9rem 1rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.am-trend-name { display: block; font-size: 0.9rem; line-height: 1.3; }
+.am-trend svg { display: block; width: 100%; height: 2.25rem; margin: 0.3rem 0 0.2rem; overflow: visible; }
+.am-trend polyline { fill: none; stroke: var(--g, var(--ink-soft)); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.am-trend-range { display: block; color: var(--ink-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+/* Doors being tried: treemap */
+.am-treemap { position: relative; flex: 1 1 17rem; min-height: 17rem; margin-top: 0.8rem; }
+.am-tile { position: absolute; display: flex; flex-direction: column; gap: 0.1rem; overflow: hidden; padding: 0.35rem 0.5rem; border: 1px solid var(--raised); border-top: 3px solid var(--g, #8fa39b); border-radius: 6px; background: #1b3b33; background: color-mix(in srgb, var(--g, #8fa39b) 24%, var(--field)); line-height: 1.25; }
+.am-tile.is-small { padding: 0.05rem 0.3rem; font-size: 0.8125rem; }
+.am-tile-port { font-weight: 700; font-variant-numeric: tabular-nums; }
+.am-tile-name { font-size: 0.85rem; }
+.am-tile-n { margin-top: auto; color: var(--ink-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.am-portlist { list-style: none; margin: 0; padding: 0; }
+.am-portlist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: 0.55rem; padding: 0.3rem 0; border-top: 1px solid rgba(240, 201, 135, 0.18); font-size: 0.95rem; }
+.am-portlist-n { color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Web paths being probed */
+.am-paths { list-style: none; counter-reset: am-path; margin: 0; padding: 0; }
+.am-paths li { counter-increment: am-path; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; column-gap: 0.5rem; align-items: baseline; padding: 0.5rem 0; border-top: 1px solid rgba(240, 201, 135, 0.18); }
+.am-paths li:first-child { border-top: 0; padding-top: 0.1rem; }
+.am-paths li::before { content: counter(am-path); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.am-paths li.am-none { display: block; }
+.am-paths li.am-none::before { content: none; }
+.am-path { color: var(--ink); font-size: 0.9rem; overflow-wrap: anywhere; }
+.am-path-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-path-why { grid-column: 2 / -1; color: var(--ink-soft); font-size: 0.85rem; line-height: 1.4; }
+
+/* From and to: flow chart */
+.am-flow-wrap { min-width: 0; margin-top: 0.3rem; }
+.am-flow { display: block; width: 100%; height: auto; }
+.am-flow-band { fill: #d2c8b4; fill-opacity: 0.22; }
+.am-flow-band.is-uk { fill: var(--gold); fill-opacity: 0.65; }
+.am-flow-node { fill: #d2c8b4; }
+.am-flow-node.is-uk { fill: var(--gold); }
+.am-flow-label, .am-flow-head { font-family: var(--sans); font-size: 13px; }
+.am-flow-label { fill: var(--ink); }
+.am-flow-label.is-uk { fill: var(--gold); font-weight: 700; }
+.am-flow-n, .am-flow-head { fill: var(--ink-soft); }
+.am-flow-label.is-uk .am-flow-n { fill: var(--gold); }
+
+/* UK lens */
+.am-uk-rank { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); column-gap: 0.6rem; align-items: baseline; margin-top: 0.5rem; }
+.am-uk-rank p { margin: 0; }
+.am-uk-big { font-family: var(--serif); font-size: 2rem; line-height: 1.1; color: var(--gold); }
+/* UK lens: figures for real websites. The bars are gold because every one of them is about the UK. */
+.am-uk-web { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.am-uk-web > p { margin: 0.7rem 0 0; }
+.am-h3 { margin: 0; font-family: var(--serif); font-size: 1.12rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+.am-uk-web .am-bars { margin-top: 0.55rem; }
+.am-uk-web .am-bar-fill { background: var(--gold); }
+
+/* About this data */
+.am-about { margin-top: 1rem; padding: 1.15rem 1.15rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.am-about ul { margin: 0; padding-left: 1.1rem; columns: 2 20rem; column-gap: 2.5rem; color: var(--ink-soft); }
+.am-about li { break-inside: avoid; margin-bottom: 0.35rem; }
+.am-credit { margin: 0.8rem 0 0; color: #cbbfa8; font-size: 0.9rem; }
+
+/* Preview build only: the title that stands in for the site navigation */
+.am-preview-title { margin: 0; font-family: var(--serif); font-size: 1.3rem; font-weight: 500; color: var(--ink-soft); }
+
+@media (max-width: 719px) {
+  .am-counters { grid-template-columns: minmax(0, 1fr); }
+  .am-counters > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 1rem; }
+  .am-counters .am-counter-sub { grid-column: 1 / -1; min-height: 0; }
+  .am-controls { justify-content: flex-start; }
+}
+@media (min-width: 720px) {
+  .am-do { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-row3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-row3 > :last-child { grid-column: 1 / -1; }
+  .am-row2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+@media (min-width: 1000px) {
+  .am-do { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Row 2 only takes up the slack when "What changed today" is taller than the heading beside it. */
+  .am-stage { grid-template-columns: minmax(0, 1fr) 19rem; grid-template-rows: auto auto 1fr; }
+  .am-hero { grid-column: 1; grid-row: 1; }
+  .am-map-col { grid-column: 1; grid-row: 2 / span 2; }
+  .am-changed { grid-column: 2; grid-row: 1 / span 2; }
+  .am-feed-card { grid-column: 2; grid-row: 3; }
+  .am-changed[hidden] ~ .am-feed-card { grid-row: 2 / span 2; }
+  .am-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .am-row3 > :last-child { grid-column: auto; }
+}

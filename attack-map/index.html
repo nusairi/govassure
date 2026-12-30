@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-feed="/api/attackmap" data-world="/data/attack-map-world.json">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live attack map — GOV Assured</title>
+  <meta name="description" content="A live sample of the attacks hitting decoy servers around the world: where they come from, where they land, which services they are after, and where the UK sits.">
+  <link rel="canonical" href="https://www.govassured.com/attack-map/">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <meta name="author" content="GOV Assured">
+  <meta name="theme-color" content="#021c17">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GOV Assured">
+  <meta property="og:title" content="Live attack map — GOV Assured">
+  <meta property="og:description" content="A live sample of the attacks hitting decoy servers around the world: where they come from, where they land, which services they are after, and where the UK sits.">
+  <meta property="og:url" content="https://www.govassured.com/attack-map/">
+  <meta property="og:image" content="https://www.govassured.com/public/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GOV Assured. A gold crown above a gold serif wordmark on a dark green field.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Live attack map — GOV Assured">
+  <meta name="twitter:description" content="A live sample of the attacks hitting decoy servers around the world: where they come from, where they land, which services they are after, and where the UK sits.">
+  <meta name="twitter:image" content="https://www.govassured.com/public/og.jpg">
+  <link rel="icon" href="/favicon.ico?v=08e5767b65" sizes="48x48">
+  <link rel="icon" href="/favicon.svg?v=2b46852867" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=eea7edda9b">
+  <link rel="stylesheet" href="/styles.css?v=bf1a20c09f">
+  <link rel="stylesheet" href="/attack-map.css?v=b510eb0c4f">
+</head>
+<body>
+  <a class="skip-link" href="#attack-map">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <a class="brand" href="https://www.govassured.com/">
+        <img class="brand-mark" src="/public/wordmark.png" width="782" height="694" alt="GOV Assured home">
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/#threats">Live threats</a>
+        <a href="/news/">News</a>
+        <a href="/cves/">CVEs</a>
+        <a href="/govmap/">Government map</a>
+        <a href="/architect/">Architect corner</a>
+        <a href="/apps" class="nav-apps">All apps</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="directory am" id="attack-map" aria-labelledby="am-title">
+      <div class="wrap">
+        <div class="am-stage">
+          <div class="am-hero">
+            <p class="eyebrow">Attacks on decoy servers</p>
+            <h1 id="am-title">Live attack map</h1>
+            <p class="lede am-lede" id="am-lede">Decoy servers around the world are being probed around the clock. This page shows where those probes come from, what they are after and what to do about it.</p>
+            <p class="am-status" id="am-status" data-state="loading"><span class="am-status-dot" aria-hidden="true"></span><span class="am-status-words"><span id="am-status-text" role="status">Loading the feed…</span><span id="am-status-age"></span></span></p>
+          </div>
+          <section class="am-changed" id="am-changed" aria-labelledby="am-changed-title" hidden>
+            <h2 class="am-h2" id="am-changed-title">What changed today</h2>
+            <ul class="am-ups" id="am-changed-list"></ul>
+            <p id="am-changed-none" hidden>No big rises. Nothing we track is far above its average day.</p>
+            <p class="am-note" id="am-changed-down" hidden></p>
+            <p class="am-note" id="am-changed-note"></p>
+          </section>
+          <div class="am-map-col">
+            <h2 class="visually-hidden">Map</h2>
+            <div class="am-controls">
+              <div class="am-seg" role="group" aria-label="Map view">
+                <button type="button" class="filter" id="am-view-world" aria-pressed="true">World</button>
+                <button type="button" class="filter" id="am-view-uk" aria-pressed="false">UK</button>
+              </div>
+              <button type="button" class="filter am-pause" id="am-pause">Pause</button>
+            </div>
+            <div class="am-map">
+              <canvas class="am-canvas" id="am-canvas" role="img" aria-label="World map of sampled alerts. Waiting for the first update."></canvas>
+              <p class="am-map-msg" id="am-map-msg">Loading the map…</p>
+            </div>
+            <div class="am-chips" id="am-chips" role="group" aria-label="Services shown on the map and in the latest alerts"></div>
+            <p class="am-note" id="am-sample-note">The map shows a sample: 35 of the latest alerts at each update.</p>
+            <p class="am-note am-uk-line" id="am-uk-line" hidden></p>
+            <p class="am-note" id="am-map-note"></p>
+            <details class="am-details">
+              <summary>View as table</summary>
+              <table class="am-table">
+                <caption>The 15 busiest routes in the sample so far</caption>
+                <thead>
+                  <tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="am-num">Alerts</th><th scope="col">Main service</th></tr>
+                </thead>
+                <tbody id="am-table-body"></tbody>
+              </table>
+            </details>
+          </div>
+          <section class="am-feed-card" aria-labelledby="am-feed-title">
+            <h2 class="am-h2" id="am-feed-title">Latest alerts</h2>
+            <ol class="am-feed" id="am-feed"></ol>
+          </section>
+        </div>
+
+        <h2 class="visually-hidden">Alerts counted across the decoy network</h2>
+        <dl class="stats am-counters">
+          <div>
+            <dt>Last minute</dt>
+            <dd id="am-n-minute">–</dd>
+            <dd class="am-counter-sub"><span class="am-spark" id="am-spark"></span><span id="am-spark-note"></span></dd>
+          </div>
+          <div>
+            <dt>Last hour</dt>
+            <dd id="am-n-hour">–</dd>
+            <dd class="am-counter-sub" id="am-hour-note"></dd>
+          </div>
+          <div>
+            <dt>Last 24 hours</dt>
+            <dd id="am-n-day">–</dd>
+            <dd class="am-counter-sub" id="am-day-note"></dd>
+          </div>
+        </dl>
+
+        <section class="am-advice" id="am-advice" aria-labelledby="am-advice-title">
+          <h2 class="am-h2" id="am-advice-title">Does this affect you?</h2>
+          <p class="am-advice-intro">Find what you run. Each one has a first step and a link to NCSC’s advice. If you only have time for one thing, make it <a href="#am-cant-see">phishing</a>, which this map can’t see.</p>
+          <div class="am-do">
+            <section class="card am-card am-do-card" id="am-do-phone" aria-labelledby="am-do-phone-title">
+              <h3 class="am-h3" id="am-do-phone-title"><span class="am-dot" data-group="0" aria-hidden="true"></span>Phone systems</h3>
+              <p class="am-do-who">You run your own phone system, or desk phones that work over the internet.</p>
+              <p><strong>Do this first:</strong> let only your phone provider and your own sites connect to it. Change the default passwords, and block international calls if you never make them.</p>
+              <p><a href="https://www.ncsc.gov.uk/guidance/private-branch-exchange-best-practice" target="_blank" rel="noopener">NCSC: phone system (PBX) best practice<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+              <p class="am-std">Cyber Essentials: Firewalls, Secure Configuration<br>CAF: B4.b Secure Configuration</p>
+            </section>
+            <section class="card am-card am-do-card" id="am-do-remote" aria-labelledby="am-do-remote-title">
+              <h3 class="am-h3" id="am-do-remote-title"><span class="am-dot" data-group="1" aria-hidden="true"></span>Remote login</h3>
+              <p class="am-do-who">You, or a supplier, can log in to a server, PC or router from outside.</p>
+              <p><strong>Do this first:</strong> take it off the open internet, for example by putting it behind a VPN. Then turn on multi-factor authentication for everyone who logs in.</p>
+              <p><a href="https://www.ncsc.gov.uk/collection/secure-system-administration/protect-your-administration-interfaces" target="_blank" rel="noopener">NCSC: protect your administration interfaces<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+              <p class="am-std">Cyber Essentials: Firewalls, User Access Control<br>CAF: B2.a Identity Verification, Authentication and Authorisation</p>
+            </section>
+            <section class="card am-card am-do-card" id="am-do-data" aria-labelledby="am-do-data-title">
+              <h3 class="am-h3" id="am-do-data-title"><span class="am-dot" data-group="2" aria-hidden="true"></span>Databases and file shares</h3>
+              <p class="am-do-who">You run a database, or share files from your own server.</p>
+              <p><strong>Do this first:</strong> make sure neither can be reached from the internet. Only your own systems should be able to connect.</p>
+              <p><a href="https://www.ncsc.gov.uk/section/active-cyber-defence/early-warning" target="_blank" rel="noopener">NCSC Early Warning: free alerts if a service is exposed<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+              <p class="am-std">Cyber Essentials: Firewalls<br>CAF: B4.a Secure by Design</p>
+            </section>
+            <section class="card am-card am-do-card" id="am-do-web" aria-labelledby="am-do-web-title">
+              <h3 class="am-h3" id="am-do-web-title"><span class="am-dot" data-group="3" aria-hidden="true"></span>Websites</h3>
+              <p class="am-do-who">You have a website or a web app.</p>
+              <p><strong>Do this first:</strong> try the web paths listed on this page on your own site, and take down anything that should not load. Install security updates within 14 days.</p>
+              <p><a href="https://www.ncsc.gov.uk/collection/vulnerability-management" target="_blank" rel="noopener">NCSC: vulnerability management<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+              <p class="am-std">Cyber Essentials: Security Update Management, Secure Configuration<br>CAF: B4.d Vulnerability Management</p>
+            </section>
+            <section class="card am-card am-do-card" id="am-do-flood" aria-labelledby="am-do-flood-title">
+              <h3 class="am-h3" id="am-do-flood-title">Web floods (DDoS)</h3>
+              <p class="am-do-who">People depend on your website or online service.</p>
+              <p><strong>Do this first:</strong> ask your web host what protection you have against floods, and agree who does what if one hits.</p>
+              <p><a href="https://www.ncsc.gov.uk/collection/denial-service-dos-guidance-collection" target="_blank" rel="noopener">NCSC: denial of service guidance<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+              <p class="am-std">Cyber Essentials: not covered<br>CAF: B5.b Design for Resilience, D1.a Response Plan</p>
+            </section>
+            <section class="card am-card am-do-card" aria-labelledby="am-check-title">
+              <h3 class="am-h3" id="am-check-title">Check your own systems</h3>
+              <p>This map shows attacks on decoys, not on you. NCSC’s free check looks for weak spots in your website and internet connection. It takes seconds and needs no account.</p>
+              <p class="am-do-go"><a class="btn btn-primary" href="https://www.ncsc.gov.uk/section/active-cyber-defence/check-your-cyber-security" target="_blank" rel="noopener">Check with NCSC<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+            </section>
+          </div>
+          <section class="card am-card am-cant" id="am-cant-see" aria-labelledby="am-cant-title">
+            <h3 class="am-h3" id="am-cant-title">What this map can’t see: phishing</h3>
+            <p>Decoy servers never see phishing, because phishing targets people. It is the most common attack on UK organisations: 38% of businesses and 25% of charities had it in the <a href="https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026/cyber-security-breaches-survey-20252026" target="_blank" rel="noopener">government’s 2025/26 survey<span class="visually-hidden"> (opens in a new tab)</span></a>. So for most small organisations, email and staff come before anything on this page.</p>
+            <p><a href="/start/5-phishing-and-scams/">Start with our short lesson on phishing</a></p>
+          </section>
+          <p class="am-note">The standards named here are GOV Assured’s own reading of Cyber Essentials v3.3 and NCSC’s Cyber Assessment Framework (CAF) v4.0, not NCSC’s. Taking these steps does not mean you meet either one. Most of these attacks land at layers 4 and 7 of the OSI model: <a href="https://osi.govassured.com">see every layer in OSI Security Rings</a>.</p>
+        </section>
+
+        <div class="am-row am-row3">
+          <section class="card am-card" aria-labelledby="am-types-title">
+            <h2 class="am-h2" id="am-types-title">What they are after</h2>
+            <ol class="am-bars" id="am-types"></ol>
+            <p class="am-cap">Share of alerts in the last minute.</p>
+            <div class="am-trends" id="am-trends"></div>
+            <p class="am-cap">Average alerts per decoy, each hour, last 24 hours.</p>
+          </section>
+          <section class="card am-card" aria-labelledby="am-ports-title">
+            <h2 class="am-h2" id="am-ports-title">Doors being tried</h2>
+            <p class="am-cap">A door is a port: a numbered entrance that one kind of service listens on. Bigger tiles mean more attempts.</p>
+            <div class="am-treemap" id="am-ports" role="list" aria-labelledby="am-ports-title"></div>
+            <p class="am-cap">Last 7 days.</p>
+            <details class="am-details">
+              <summary>View as list</summary>
+              <ol class="am-portlist" id="am-portlist"></ol>
+            </details>
+          </section>
+          <section class="card am-card" aria-labelledby="am-paths-title">
+            <h2 class="am-h2" id="am-paths-title">Web paths being probed</h2>
+            <ol class="am-paths" id="am-paths"></ol>
+            <p class="am-cap">Last 24 hours. If any of these load on your own site, fix that today.</p>
+          </section>
+        </div>
+
+        <div class="am-row am-row2">
+          <section class="card am-card" aria-labelledby="am-flow-title">
+            <h2 class="am-h2" id="am-flow-title">From and to</h2>
+            <div class="am-controls" id="am-flow-controls" hidden>
+              <div class="am-seg" role="group" aria-label="Data for this chart">
+                <button type="button" class="filter" id="am-flow-decoy" aria-pressed="true">Decoy servers</button>
+                <button type="button" class="filter" id="am-flow-radar" aria-pressed="false">Real websites</button>
+              </div>
+            </div>
+            <div class="am-flow-wrap"><svg class="am-flow" id="am-flow" role="img" aria-label="Flow chart of the sample. Waiting for the first update."></svg></div>
+            <p class="am-cap" id="am-flow-note">Sampled alerts on this page so far: 0. Targets are where the decoy servers sit.</p>
+            <div id="am-flow-web" hidden>
+              <p class="am-cap">A target is the country where the website’s owner is billed. A source is the country of the last machine used, not who is behind it.</p>
+              <p class="am-cap" id="am-flow-origins"></p>
+              <p class="am-cap">The chart shows the biggest routes only, so a country’s figure here can be lower than its overall share.</p>
+              <details class="am-details">
+                <summary>View as table</summary>
+                <table class="am-table">
+                  <caption id="am-flow-table-cap">Blocked attacks on real websites by route</caption>
+                  <thead>
+                    <tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="am-num">Share</th></tr>
+                  </thead>
+                  <tbody id="am-flow-table-body"></tbody>
+                </table>
+              </details>
+            </div>
+          </section>
+          <section class="card am-card" aria-labelledby="am-uk-title">
+            <h2 class="am-h2" id="am-uk-title">UK lens</h2>
+            <div class="am-uk-rank"><span class="am-uk-big" id="am-uk-source-rank" aria-hidden="true">–</span><p id="am-uk-source">Waiting for the first update.</p></div>
+            <div class="am-uk-rank"><span class="am-uk-big" id="am-uk-target-rank" aria-hidden="true">–</span><p id="am-uk-target"></p></div>
+            <p class="am-cap" id="am-uk-month"></p>
+            <p>Alerts ‘from’ the UK come from machines hosted or hacked here, not necessarily from people here.</p>
+            <p id="am-uk-count">No alerts have been sampled on this page yet.</p>
+            <div class="am-uk-web" id="am-uk-web" hidden>
+              <h3 class="am-h3">On real websites</h3>
+              <div class="am-uk-rank" id="am-uk-ddos"><span class="am-uk-big" id="am-uk-ddos-rank" aria-hidden="true">–</span><p id="am-uk-ddos-text"></p></div>
+              <p id="am-uk-web-lead">Where blocked attacks on UK websites came from:</p>
+              <ol class="am-bars" id="am-uk-web-sources" aria-labelledby="am-uk-web-lead"></ol>
+              <p class="am-cap" id="am-uk-web-note"></p>
+            </div>
+          </section>
+        </div>
+
+        <section class="am-about" aria-labelledby="am-about-title">
+          <h2 class="am-h2" id="am-about-title">About this data</h2>
+          <ul>
+            <li>Targets are decoy servers (honeypots), not real victims.</li>
+            <li>A source is the country of the last machine used, not who is behind it.</li>
+            <li id="am-about-sample">The map shows a small sample of the alerts.</li>
+            <li>The feed runs about a minute behind.</li>
+            <li id="am-about-radar" hidden>Real websites figures are attacks that Cloudflare blocked for its customers, added up over 7 days. They are not live.</li>
+            <li id="am-about-radar-target" hidden>For those figures, a target is the country where the website’s owner is billed.</li>
+            <li>Countries only: no IP addresses are shown or stored.</li>
+            <li>Nothing on this page is simulated.</li>
+          </ul>
+          <p class="am-credit">Data: Deutsche Telekom Security, Sicherheitstacho honeypot network and the T-Pot community. Map outlines: Natural Earth. Country names and positions: mledoze/countries (Open Database License).<span id="am-credit-radar" hidden> Real websites data: <a href="https://radar.cloudflare.com/" rel="noopener">Cloudflare Radar</a>, CC BY-NC 4.0.</span></p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p><strong>GOV Assured</strong> — an open source community for cyber security, resilience and assurance.</p>
+        <p class="footer-note">Not a government website. Not affiliated with or endorsed by NCSC or any UK government department.</p>
+      </div>
+      <div class="social">
+        <a class="linkedin" href="https://www.linkedin.com/company/102617034/" target="_blank" rel="noopener" aria-label="GOV Assured on LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8.5h4V24h-4V8.5zM8.5 8.5h3.84v2.12h.05c.53-1.01 1.84-2.12 3.79-2.12 4.06 0 4.81 2.67 4.81 6.14V24h-4v-7.73c0-1.84-.03-4.21-2.56-4.21-2.57 0-2.96 2-2.96 4.07V24h-4V8.5z"/></svg>
+        </a>
+        <a class="icon-link" href="https://github.com/nusairi/govassure" target="_blank" rel="noopener" aria-label="GOV Assured on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.42 7.86 10.95.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.39.97.11-.75.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.42.36.79 1.08.79 2.18 0 1.58-.01 2.85-.01 3.24 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12.02C23.5 5.73 18.27.5 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="noscript wrap">The attack map needs JavaScript to load and draw its data.</p>
+  </noscript>
+
+  <script src="/attack-map.js?v=2b2acf19e5"></script>
+</body>
+</html>

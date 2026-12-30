@@ -1,6 +1,15 @@
 {
   "apps": [
     {
+      "id": "attack-map",
+      "name": "Live attack map",
+      "description": "A live sample of attacks on decoy servers around the world: where from, where to, what they are after and what to do about it.",
+      "category": "other",
+      "language": "JavaScript",
+      "repo": "govassure",
+      "url": "https://www.govassured.com/attack-map/"
+    },
+    {
       "id": "govmap",
       "name": "UK government map",
       "description": "Departments, arm's-length bodies, budgets and who answers to Parliament.",

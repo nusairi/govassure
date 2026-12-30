@@ -1,6 +1,6 @@
 # GOV Assured
 
-Community site for [www.govassured.com](https://www.govassured.com). The bare `govassured.com` host forwards to `www`. The home page opens with the threat dashboard, then a link to the UK government map; the tools are listed on `/apps`. Every tool opens on a `govassured.com` subdomain.
+Community site for [www.govassured.com](https://www.govassured.com). The bare `govassured.com` host forwards to `www`. The home page opens with the threat dashboard, then links to the live attack map and the UK government map; the tools are listed on `/apps`. Every tool opens on a `govassured.com` subdomain.
 
 The mark in `public/logo.jpg` is the official logo: a gold crown and serif wordmark on dark green. `public/wordmark.png` is a tight crop of that file for the header. The crown favicons (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png` at the site root) are the same set every app serves; the Open Graph image is generated from the logo.
 
@@ -28,7 +28,7 @@ Fetching `data/apps.json` needs HTTP. Opening `index.html` directly from the fil
 python3 scripts/check_links.py
 ```
 
-The script fails if a served page, stylesheet, script, or data file points outside `*.govassured.com`. `mailto:` links are allowed. The other allowed web addresses are the company LinkedIn page `https://www.linkedin.com/company/102617034`, the company repository `https://github.com/nusairi/govassure`, the JSON-LD context `https://schema.org`, official UK government and Parliament source pages used by the government map (`gov.uk`, `parliament.uk`, and a short list of named independent bodies such as the National Audit Office), and US federal hosts whose name is `gov` or ends with `.gov`. A host such as `example.gov.evil.com` is not a `.gov` host. Query strings and fragments are still rejected on those official links. Any other GitHub address fails the check. It also fails if those files contain a personal name or `vercel.app`, or if a tool still has a `source` field. The publisher named on the site is GOV Assured.
+The script fails if a served page, stylesheet, script, or data file points outside `*.govassured.com`. `mailto:` links are allowed. The other allowed web addresses are the company LinkedIn page `https://www.linkedin.com/company/102617034`, the company repository `https://github.com/nusairi/govassure`, the JSON-LD context `https://schema.org`, official UK government and Parliament source pages used by the government map (`gov.uk`, `parliament.uk`, and a short list of named independent bodies such as the National Audit Office), US federal hosts whose name is `gov` or ends with `.gov`, and `https://radar.cloudflare.com`, the credit on the live attack map. A host such as `example.gov.evil.com` is not a `.gov` host. Query strings and fragments are still rejected on those official links. Any other GitHub address fails the check. It also fails if those files contain a personal name or `vercel.app`, or if a tool still has a `source` field. The publisher named on the site is GOV Assured.
 
 `/security-vendor-origins/` is a noindex preview of where 130 cybersecurity vendors were founded, who owns them, and which government actions name them. It is not in the nav, the home page, `/apps`, or `sitemap.xml`. Official government sources on that page are live links. Every other source is a reference code (R1, R2, …) plus a host and path label in the Sources note, never a URL. Rebuild the page data with `python3 scripts/build_security_vendors.py`. The research file stays under `scripts/` and is not copied by `scripts/build.sh`. The map uses simplified Natural Earth country shapes (public domain) from `python3 scripts/build_world_map.py`; the Natural Earth file stays under `scripts/vendor/` and is not published.
 
@@ -78,6 +78,8 @@ Do not deploy the repository root. Source code for the subdomain apps lives unde
 
 `staticwebapp.config.json` sets security headers, short caching for HTML and the catalogue, longer caching for images, and a 404 response that serves `404.html` with status 404.
 
+The live attack map has one optional application setting, `ATTACKMAP_RADAR_TOKEN`, which switches on its "Real websites" view. See `docs/ATTACK-MAP.md`. Set it on the Static Web App, never in this repository.
+
 `vercel.json` only sets the same style of security headers. Azure ignores it.
 
 ## Tests
@@ -102,6 +104,7 @@ node api/shared/_govpubs.test.js
 node api/shared/_cisa-alerts.test.js
 node api/shared/_news.test.js
 node api/shared/_cve.test.js
+node api/shared/_attackmap.test.js
 
 # CVE analytics history (/cves/): refresh api/shared/cve-snapshot.json (about 25 minutes without an NVD API key)
 node scripts/build_cve_snapshot.js
@@ -134,6 +137,8 @@ python3 scripts/bust_govmap.py                   # refresh ?v= hashes on govmap 
 ```
 index.html                 home page shell (threat dashboard, then the map tile)
 apps/index.html            the /apps tool directory
+attack-map/                live attack map (see docs/ATTACK-MAP.md)
+attack-map.js, attack-map.css  the map, its charts and its styles
 govmap/                    government map, charts, glossary, Parliament and budget pages
 govmap.js, govmap.css      map tree, diagram and shared chrome
 govmap-*.js, govmap-*.css  charts, glossary tooltips, Parliament and budget views
@@ -142,6 +147,7 @@ app.js                     search, category filter, and card rendering
 live.js, live.css          threat dashboard and outage / publication panels (feeds from api/)
 api/                       Azure Functions behind the dashboard feeds
 data/apps.json             the tool catalogue
+data/attack-map-world.json  country outlines, names and positions for the attack map (licences in docs/ATTACK-MAP.md)
 data/govmap.json           GOV.UK organisations snapshot (OGL v3.0)
 data/budget.json           department budget shares from PESA 2026 (OGL v3.0)
 data/parliament.json       bodies accountable to Parliament
