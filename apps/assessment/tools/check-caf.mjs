@@ -1,8 +1,9 @@
-// Checks data/caf.js against NCSC's CAF v4.0, and checks how older saved assessments are upgraded.
+// Checks data/caf.js against NCSC's CAF v4.0, how older saved assessments are upgraded, and that the Word export is safe.
 //   node tools/check-caf.mjs      (no dependencies; tools/build.sh runs it before the build)
 import { ALL_IGPS, ALL_PRINCIPLES, CAF, DATA_VERSION, TOTAL_IGPS, getScoreOptions } from "../data/caf.js";
 import { CORRECTIONS } from "../data/corrections.js";
 import { countResponded, createEmptyAssessment, mergeAssessment, outcomesToReview, upgradeAssessment } from "../lib/storage.js";
+import { wordHtml } from "../lib/wordExport.js";
 
 // Code, levels (2 = Not achieved and Achieved, 3 = Partially achieved as well) and title of every contributing outcome,
 // read from NCSC's 14 principle pages on 29 December 2026 (CAF v4.0, reviewed by NCSC on 30 October 2026).
@@ -88,6 +89,13 @@ const imported = mergeAssessment(JSON.parse(untouched));
 check("an imported file is upgraded in the same way", imported.dataVersion === DATA_VERSION && same(imported.responses, after.responses) && imported.meta.organisationName === "Example");
 check("an imported file that is up to date keeps its answers", same(mergeAssessment(JSON.parse(JSON.stringify(after))).responses, after.responses));
 check("a new assessment starts at the current version", createEmptyAssessment().dataVersion === DATA_VERSION);
+
+// ── The Word export ──
+const typed = `<img src=x onerror=alert(1)> & "Sons"`, safe = "&lt;img src=x onerror=alert(1)&gt; &amp; &quot;Sons&quot;";
+const word = wordHtml({ meta: { organisationName: typed, assessorName: typed, assessmentDate: typed }, responses: { A1a: { score: "achieved", notes: typed } } });
+check("Word export: names, date and notes go in as text, not as markup", word.split(safe).length === 5 && !word.includes("<img"));
+const blank = wordHtml({ meta: { organisationName: "", assessorName: "" }, responses: {} });
+check("Word export: 41 outcomes, and a dash where nothing was typed", (blank.match(/font-weight:bold;">[A-D]\d\.[a-f]<\/td>/g) || []).length === 41 && blank.includes("Organisation</td><td>—</td>") && !blank.includes("Assessor</td>"));
 
 console.log(failed ? `${failed} CHECK(S) FAILED` : "ALL-CAF-CHECKS-PASSED");
 process.exit(failed ? 1 : 0);
