@@ -93,6 +93,25 @@ const fail = m => R.fails.push(m);
   });
   R.newsOrder = order;
   if (order.officialAfter || order.kinds.some(k => k !== 'official') || !order.six) fail('intro news order ' + JSON.stringify(order));
+  const industry = await p.evaluate(() => {
+    const heads = [...document.querySelectorAll('#pqc-news .pn-industry')];
+    const firstVendor = document.querySelector('#pqc-news a.pn-row[data-kind="vendor"]');
+    const before = firstVendor && firstVendor.previousElementSibling;
+    const more = (document.querySelector('#pqc-news details.pn-more summary') || {}).textContent || '';
+    const rows = document.querySelectorAll('#pqc-news a.pn-row').length;
+    return {
+      count: heads.length,
+      text: heads[0] ? heads[0].textContent : '',
+      tag: heads[0] ? heads[0].tagName : '',
+      beforeVendor: !!(before && before.classList.contains('pn-industry')),
+      inMore: !!(heads[0] && heads[0].closest('details.pn-more')),
+      rows,
+      more,
+      counted: heads.some(h => h.matches('a.pn-row'))
+    };
+  });
+  R.industryHeading = industry;
+  if (industry.count !== 1 || industry.text !== 'Industry news' || industry.tag !== 'H3' || !industry.beforeVendor || industry.counted || !industry.more.includes('(' + industry.rows + ')')) fail('industry heading ' + JSON.stringify(industry));
   if (!/▸ View all news \(\d+\)/.test(intro.newsMore)) fail('intro news expander ' + intro.newsMore);
   if (!/Last reviewed 30 December 2026/.test(intro.reviewed)) fail('intro news last reviewed ' + intro.reviewed);
   if (!documentHasQuickStart(intro)) fail('intro missing quick-start links');
@@ -362,10 +381,12 @@ const fail = m => R.fails.push(m);
     french: (document.querySelector('#pqc-news .pn-lang') || {}).textContent || '',
     frenchLang: (document.querySelector('#pqc-news .pn-r-title[lang="fr"]') || {}).textContent || '',
     vendorBeforeOfficial: (() => { const kinds = [...document.querySelectorAll('#pqc-news a.pn-row')].map(a => a.getAttribute('data-kind')); const i = kinds.indexOf('vendor'); return i >= 0 && kinds.slice(i).includes('official'); })(),
+    industry: document.querySelectorAll('#pqc-news .pn-industry').length,
+    industryBeforeVendor: (() => { const v = document.querySelector('#pqc-news a.pn-row[data-kind="vendor"]'); return !!(v && v.previousElementSibling && v.previousElementSibling.classList.contains('pn-industry')); })(),
     note: !!document.querySelector('#pqc-news .pn-auto-note')
   }));
   R.liveNews = liveState;
-  if (liveState.auto !== 3 || liveState.title !== 'New post-quantum migration note' || !/Unreviewed headline/.test(liveState.mark) || liveState.bad || liveState.dup !== 1 || liveState.canadaDup !== 1 || liveState.french !== 'French' || !/ANSSI/.test(liveState.frenchLang) || liveState.vendorBeforeOfficial || !liveState.note) fail('live news merge ' + JSON.stringify(liveState));
+  if (liveState.auto !== 3 || liveState.title !== 'New post-quantum migration note' || !/Unreviewed headline/.test(liveState.mark) || liveState.bad || liveState.dup !== 1 || liveState.canadaDup !== 1 || liveState.french !== 'French' || !/ANSSI/.test(liveState.frenchLang) || liveState.vendorBeforeOfficial || liveState.industry !== 1 || !liveState.industryBeforeVendor || !liveState.note) fail('live news merge ' + JSON.stringify(liveState));
   if (live.errs.length) fail('live news console ' + live.errs.join(' | '));
   const fallback = await page(1440, 900);
   await fallback.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"updated":null,"items":[]}' }));
@@ -373,10 +394,11 @@ const fail = m => R.fails.push(m);
   const fallbackState = await fallback.evaluate(() => {
     const kinds = [...document.querySelectorAll('#pqc-news a.pn-row')].map(a => a.getAttribute('data-kind'));
     const i = kinds.indexOf('vendor');
-    return { rows: kinds.length, auto: document.querySelectorAll('#pqc-news a.pn-auto').length, officialAfter: i >= 0 && kinds.slice(i).includes('official') };
+    const vendor = document.querySelector('#pqc-news a.pn-row[data-kind="vendor"]');
+    return { rows: kinds.length, auto: document.querySelectorAll('#pqc-news a.pn-auto').length, officialAfter: i >= 0 && kinds.slice(i).includes('official'), industry: document.querySelectorAll('#pqc-news .pn-industry').length, industryBeforeVendor: !!(vendor && vendor.previousElementSibling && vendor.previousElementSibling.classList.contains('pn-industry')) };
   });
   R.liveNewsFallback = fallbackState;
-  if (fallbackState.auto || fallbackState.rows < 8 || fallbackState.officialAfter) fail('live news fallback ' + JSON.stringify(fallbackState));
+  if (fallbackState.auto || fallbackState.rows < 8 || fallbackState.officialAfter || fallbackState.industry !== 1 || !fallbackState.industryBeforeVendor) fail('live news fallback ' + JSON.stringify(fallbackState));
   const narrow = await page(320, 720);
   await narrow.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [
     { date: '2026-12-18', source: 'ANSSI', title: "Avis de l'ANSSI sur les courbes elliptiques et la transition post-quantique", url: 'https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/', official: true, lang: 'fr' },

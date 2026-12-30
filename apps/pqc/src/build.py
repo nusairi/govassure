@@ -92,20 +92,28 @@ def render_news():
             f'<div class="pn-r-meta" data-date="{esc(date)}">{esc(fmt_news_date(date))}</div>'
             f'<p class="pn-r-desc">{esc(summary)}</p></a>'
         )
-    visible, hidden = 4, rows[4:]
+    visible_n = 4
     n = len(rows)
+    split = next((i for i, row in enumerate(rows) if 'data-kind="vendor"' in row), n)
+    heading = '<h3 class="pn-industry">Industry news</h3>' if official and vendors else ''
+    shown = rows[:visible_n]
+    rest = rows[visible_n:]
+    if heading and split < visible_n:
+        shown = rows[:split] + [heading] + rows[split:visible_n]
+    elif heading:
+        rest = rows[visible_n:split] + [heading] + rows[split:]
     label = news.get('reviewed_label') or 'Last reviewed 30 December 2026'
     more = ''
-    if hidden:
+    if rest:
         more = (f'<details class="pn-more"><summary>▸ View all news ({n})</summary>'
-                + ''.join(hidden) + '</details>')
+                + ''.join(rest) + '</details>')
     svg_icon = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
                 '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>')
     return (
         f'<div class="pn-panel"><div class="pn-head">'
         f'<h2 class="pn-h" id="pqc-news-h">{svg_icon} Latest PQC news</h2>'
         f'<span class="pn-src">Official first, then industry</span></div>'
-        f'<div class="pn-body">{"".join(rows[:visible])}{more}</div>'
+        f'<div class="pn-body">{"".join(shown)}{more}</div>'
         f'<p class="pn-reviewed">{esc(label)}</p></div>'
     )
 

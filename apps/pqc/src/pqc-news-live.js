@@ -103,16 +103,29 @@
     var body = panel.querySelector(".pn-body");
     var more = body.querySelector("details.pn-more");
     Array.prototype.forEach.call(body.querySelectorAll("a.pn-row"), function (a) { a.remove(); });
+    Array.prototype.forEach.call(body.querySelectorAll(".pn-industry"), function (h) { h.remove(); });
     if (more) more.remove();
     var visible = 4;
-    all.slice(0, visible).forEach(function (item) { body.appendChild(item.node); });
+    var split = all.length;
+    for (var i = 0; i < all.length; i++) if (all[i].kind === "vendor") { split = i; break; }
+    var heading = null;
+    if (split > 0 && split < all.length) {
+      heading = document.createElement("h3");
+      heading.className = "pn-industry";
+      heading.textContent = "Industry news";
+    }
+    function place(item, index, parent) {
+      if (heading && index === split) parent.appendChild(heading);
+      parent.appendChild(item.node);
+    }
+    all.slice(0, visible).forEach(function (item, index) { place(item, index, body); });
     if (all.length > visible) {
       var det = document.createElement("details");
       det.className = "pn-more";
       var sum = document.createElement("summary");
       sum.textContent = "▸ View all news (" + all.length + ")";
       det.appendChild(sum);
-      all.slice(visible).forEach(function (item) { det.appendChild(item.node); });
+      all.slice(visible).forEach(function (item, index) { place(item, visible + index, det); });
       body.appendChild(det);
     }
   }
