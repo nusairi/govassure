@@ -17,7 +17,7 @@ This is a self-assessment only. It is not an official NCSC assessment, and GOV A
 - `next.config.mjs`: static export (`output: 'export'`, trailing slashes, unoptimised images); `NEXT_BUILD_ID` pins the build ID.
 - `package.json`, `package-lock.json`: Next.js 16.2.7 (Turbopack), React 18.
 - `tools/postbuild.mjs`: edits to the exported HTML after `next build`: the brand bar styles from `tools/ga-brand.css` inlined as `<style id="ga-brand">`, and links to the ga-* files at the end of `<head>` with `?v=` set to the first 10 hex digits of each file's SHA-256.
-- `tools/check-caf.mjs`: compares `data/caf.js` with the codes, titles and levels on NCSC's pages, and checks how older assessments are upgraded. No dependencies.
+- `tools/check-caf.mjs`: compares `data/caf.js` with the codes, titles and levels on NCSC's pages, and checks how older assessments are upgraded and that what people type goes into the Word export as text. No dependencies.
 - `tools/build.sh`: runs `tools/check-caf.mjs`, copies the source to a clean build folder, runs `npm ci`, `next build` and `tools/postbuild.mjs`, copies `out/` to the output folder and checks that the brand bar is on every page.
 - `tools/nginx/default.conf.template`: the nginx server block (gzip, cache policy by path, `root /sites/${SITE}`).
 - `tools/nginx/assessment.conf`: this site's headers (HSTS, nosniff, X-Frame-Options, Referrer-Policy; no CSP, as on the live site), `/healthz`, clean URLs and the 404 page.
