@@ -30,7 +30,7 @@ All are optional. They are application settings on the Static Web App. Never put
 
 ## Rules that keep it honest
 
-- Countries only. No IP address, and nothing an attacker typed into a decoy, leaves the function. From Telekom's `requestString` it reads a port number and nothing else.
+- Countries only. No IP address leaves the function. Neither does the alert text (`requestString`), which can hold usernames and passwords that attackers tried: the function reads a port number from it and nothing else.
 - A target is where a decoy server sits, not a victim. A source is the country of the last machine used, not who is behind it. If a country is not known it stays "Unknown", and the map marks only the end it knows.
 - The page says how far behind the feed is. It says "Feed delayed" after 30 seconds without a new batch, and "Feed unavailable" when there is nothing to show.
 - The function answers 502 only when alerts or counters have no usable copy. If another part of Telekom's API stops answering, an older copy stands in (10 minutes for counters and services, an hour for "What changed today", 6 hours for the rest), the part is named in `stale`, and the page says which figures may be out of date.
