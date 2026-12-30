@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import Layout from "../../components/Layout";
+import CorrectionNotice from "../../components/CorrectionNotice";
 import { loadAssessment } from "../../lib/storage";
 import { principleStats } from "../../lib/storage";
 import { CAF, TOTAL_IGPS, SCORES } from "../../data/caf";
@@ -81,10 +82,12 @@ export default function AssessmentOverview() {
         </Link>
       </div>
 
+      <CorrectionNotice responses={responses} />
+
       {/* Overall progress */}
       <div className="govuk-inset-text" style={{ marginBottom: 32 }}>
         <p className="govuk-body" style={{ marginBottom: 8 }}>
-          <strong>{respondedCount}</strong> of <strong>{TOTAL_IGPS}</strong> IGPs assessed &mdash;{" "}
+          <strong>{respondedCount}</strong> of <strong>{TOTAL_IGPS}</strong> outcomes assessed &mdash;{" "}
           <strong>{overallPct}%</strong> complete
         </p>
         <div className="ga-progress">
@@ -100,7 +103,7 @@ export default function AssessmentOverview() {
 
       {/* Objectives and Principles */}
       {CAF.map((objective) => {
-        // Aggregate all IGPs across this objective
+        // Aggregate all outcomes across this objective
         let objAchieved = 0, objPartial = 0, objNot = 0, objNotStarted = 0;
 
         return (
@@ -155,7 +158,7 @@ export default function AssessmentOverview() {
                   <div>
                     <p className="govuk-body ga-fw-bold ga-mb-0">{principle.title}</p>
                     <p className="govuk-body-s ga-caption ga-mb-0" style={{ marginBottom: 6 }}>
-                      {stats.total} IGP{stats.total !== 1 ? "s" : ""} &mdash;{" "}
+                      {stats.total} outcome{stats.total !== 1 ? "s" : ""} &mdash;{" "}
                       {stats.achieved} achieved
                       {stats.partial > 0 ? `, ${stats.partial} partial` : ""}
                       {stats.notAchieved > 0 ? `, ${stats.notAchieved} not achieved` : ""}

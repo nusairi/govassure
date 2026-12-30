@@ -125,6 +125,18 @@ export default function Layout({ children, title = "GOV Assured" }) {
             </a>
             . Your assessment data stays in your browser.
           </p>
+          <p style={{ margin: "8px 0 0" }}>
+            The CAF text here is Crown copyright, some of it reworded by us. Contains public sector information licensed under the{" "}
+            <a
+              href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#1d70b8" }}
+            >
+              Open Government Licence v3.0
+            </a>
+            .
+          </p>
         </div>
       </footer>
     </>

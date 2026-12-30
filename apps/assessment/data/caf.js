@@ -1,14 +1,28 @@
 /**
  * NCSC Cyber Assessment Framework v4.0
- * Structure: Objectives > Principles > Contributing Outcomes (IGPs)
+ * Structure: Objectives > Principles > Contributing outcomes (the `igps` arrays; 4, 14 and 41 of them)
+ *
+ * In the CAF, "indicators of good practice" (IGPs) are the statements NCSC lists under each outcome, for each level.
+ * They are not repeated here: every principle has the `url` of NCSC's own page, which holds them.
  *
  * Score levels:
  *   "not_achieved"       - Red
  *   "partially_achieved" - Amber  (only where the CAF specifies a partial level)
  *   "achieved"           - Green
  *
- * hasPa: true means this IGP has a "Partially achieved" band.
+ * hasPa: true means this outcome has a "Partially achieved" band.
+ *
+ * Checked against NCSC's pages for all 14 principles on 29 December 2026. tools/check-caf.mjs holds the codes, titles
+ * and levels found there, and stops the build if this file no longer matches them.
  */
+
+/**
+ * Raise this when an outcome's meaning or its levels change, and say in data/corrections.js what that does to
+ * answers people have already given. lib/storage.js upgrades saved and imported assessments with it.
+ */
+export const DATA_VERSION = 2;
+
+const NCSC = "https://www.ncsc.gov.uk/collection/cyber-assessment-framework/";
 
 export const CAF = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -24,6 +38,7 @@ export const CAF = [
       {
         id: "A1",
         title: "Governance",
+        url: NCSC + "caf-objective-a-managing-security-risk/principle-a1-governance",
         description:
           "The organisation has appropriate management policies, processes and procedures in place to govern its approach to the security of network and information systems.",
         igps: [
@@ -56,6 +71,7 @@ export const CAF = [
       {
         id: "A2",
         title: "Risk Management",
+        url: NCSC + "caf-objective-a-managing-security-risk/principle-a2-risk-management",
         description:
           "The organisation takes appropriate steps to identify, assess and understand security risks to network and information systems supporting the operation of essential functions. This includes an overall organisational approach to risk management.",
         igps: [
@@ -72,7 +88,7 @@ export const CAF = [
             code: "A2.b",
             title: "Understanding Threat",
             description:
-              "You understand the capabilities, methods and techniques of threat actors and what network and information systems they may compromise to adversely impact your essential function(s). This information is used to inform security and resilience risk management decisions.",
+              "You understand the capabilities, methods and techniques of threat actors and what network and information systems they may compromise to adversely impact your essential function(s). This information is used to inform security and resilience risk management decisions. You change or add security measures where it shows you need to.",
             hasPa: true,
           },
           {
@@ -88,6 +104,7 @@ export const CAF = [
       {
         id: "A3",
         title: "Asset Management",
+        url: NCSC + "caf-objective-a-managing-security-risk/principle-a3-asset-management",
         description:
           "Everything required to deliver, maintain or support network and information systems necessary for the operation of essential functions is determined and understood. This includes data, people and systems, as well as any supporting infrastructure.",
         igps: [
@@ -104,6 +121,7 @@ export const CAF = [
       {
         id: "A4",
         title: "Supply Chain",
+        url: NCSC + "caf-objective-a-managing-security-risk/principle-a4-supply-chain",
         description:
           "The organisation understands and manages security risks to network and information systems supporting the operation of essential functions that arise as a result of dependencies on suppliers.",
         igps: [
@@ -141,6 +159,7 @@ export const CAF = [
       {
         id: "B1",
         title: "Service Protection Policies, Processes and Procedures",
+        url: NCSC + "caf-objective-b/principle-b1-service-protection-policies-processes-and-procedures",
         description:
           "The organisation defines, implements, communicates and enforces appropriate policies, processes and procedures that direct its overall approach to securing systems and data that support the operation of essential functions.",
         igps: [
@@ -165,23 +184,24 @@ export const CAF = [
       {
         id: "B2",
         title: "Identity and Access Control",
+        url: NCSC + "caf-objective-b/principle-b2-identity-and-access-control",
         description:
           "The organisation understands, documents and manages access to networks and information systems supporting the operation of essential functions. Users (or automated functions) that can access data or services are appropriately verified, authenticated and authorised.",
         igps: [
           {
             id: "B2a",
             code: "B2.a",
-            title: "User Access Control",
+            title: "Identity Verification, Authentication and Authorisation",
             description:
-              "Access to network and information systems supporting the operation of your essential function(s) is limited to the minimum necessary for users to effectively carry out their role.",
+              "You are sure who each user is, and you make them prove it, before they can reach the network and information systems supporting your essential function(s). They get only the access they have been authorised to have.",
             hasPa: true,
           },
           {
             id: "B2b",
             code: "B2.b",
-            title: "Device Access Control",
+            title: "Device Management",
             description:
-              "Only devices that are known to your organisation and have an appropriate level of security can connect to your networks and information systems supporting the operation of your essential function(s).",
+              "You know every device that can reach the networks, information systems and data supporting your essential function(s), and you have good reason to trust each one.",
             hasPa: true,
           },
           {
@@ -189,15 +209,15 @@ export const CAF = [
             code: "B2.c",
             title: "Privileged User Management",
             description:
-              "The number of privileged accounts is minimised and the activity of privileged users is appropriately monitored and controlled.",
+              "You keep close control of privileged access to the network and information systems supporting the operation of your essential function(s).",
             hasPa: true,
           },
           {
             id: "B2d",
             code: "B2.d",
-            title: "Identity Verification",
+            title: "Identity and Access Management (IdAM)",
             description:
-              "Appropriate identity verification is applied to users (including privileged users) when accessing networks and information systems supporting the operation of your essential function(s).",
+              "You keep close control of identities and access rights, for users, devices and systems, on the network and information systems supporting your essential function(s), and you keep them up to date.",
             hasPa: true,
           },
         ],
@@ -205,6 +225,7 @@ export const CAF = [
       {
         id: "B3",
         title: "Data Security",
+        url: NCSC + "caf-objective-b/principle-b3-data-security",
         description:
           "Data stored or processed by network and information systems supporting the operation of essential functions is protected from unauthorised access, modification or deletion that would adversely impact the operation of those functions.",
         igps: [
@@ -214,14 +235,14 @@ export const CAF = [
             title: "Understanding Data",
             description:
               "You understand what data is stored, transmitted and processed by the network and information systems supporting the operation of your essential function(s), and the risks to that data.",
-            hasPa: false,
+            hasPa: true,
           },
           {
             id: "B3b",
             code: "B3.b",
             title: "Data in Transit",
             description:
-              "Data important to the operation of your essential function(s) is protected in transit from eavesdropping and tampering.",
+              "Data important to the operation of your essential function(s) is protected while it is being sent, including when it goes to third parties.",
             hasPa: true,
           },
           {
@@ -229,7 +250,7 @@ export const CAF = [
             code: "B3.c",
             title: "Stored Data",
             description:
-              "Data important to the operation of your essential function(s) is protected when at rest from unauthorised access or manipulation.",
+              "Stored data important to the operation of your essential function(s) is protected, whether it is held electronically or on paper.",
             hasPa: true,
           },
           {
@@ -237,22 +258,23 @@ export const CAF = [
             code: "B3.d",
             title: "Mobile Data",
             description:
-              "Data important to the operation of your essential function(s) and held on mobile devices or removable media is protected from loss or compromise.",
-            hasPa: false,
+              "Data important to the operation of your essential function(s) is protected when it is held on mobile devices, such as phones, tablets and laptops.",
+            hasPa: true,
           },
           {
             id: "B3e",
             code: "B3.e",
-            title: "Media Sanitisation",
+            title: "Media/Equipment Sanitisation",
             description:
-              "Media containing data important to the operation of your essential function(s) is sanitised when no longer required.",
-            hasPa: false,
+              "Devices, equipment and removable media that hold data important to the operation of your essential function(s) are properly sanitised before they are reused or disposed of.",
+            hasPa: true,
           },
         ],
       },
       {
         id: "B4",
         title: "System Security",
+        url: NCSC + "caf-objective-b/principle-b4-system-security",
         description:
           "Network and information systems and technology critical for the operation of essential functions are protected from cyber attack. An organisational understanding of risk to essential functions informs the use of robust and reliable protective security measures to effectively limit opportunities for threat actors to compromise networks and systems.",
         igps: [
@@ -293,6 +315,7 @@ export const CAF = [
       {
         id: "B5",
         title: "Resilient Networks and Systems",
+        url: NCSC + "caf-objective-b/principle-b5-resilient-networks-and-systems",
         description:
           "The organisation builds resilience against cyber attack and system failure into the design, implementation, operation and management of systems that support the operation of essential functions.",
         igps: [
@@ -325,6 +348,7 @@ export const CAF = [
       {
         id: "B6",
         title: "Staff Awareness and Training",
+        url: NCSC + "caf-objective-b/principle-b6-staff-awareness-and-training",
         description:
           "Staff have appropriate awareness, knowledge and skills to carry out their organisational roles effectively in relation to the security of network and information systems supporting the operation of essential functions.",
         igps: [
@@ -362,38 +386,64 @@ export const CAF = [
       {
         id: "C1",
         title: "Security Monitoring",
+        url: NCSC + "caf-objective-c-detecting-cyber-security-events/principle-c1-security-monitoring",
         description:
           "The organisation monitors the security status of the networks and systems supporting the operation of essential functions in order to detect potential security problems and track the effectiveness of protective measures.",
         igps: [
           {
             id: "C1a",
             code: "C1.a",
-            title: "Monitoring Coverage",
+            title: "Sources and Tools for Logging and Monitoring",
             description:
-              "You monitor networks and information systems supporting the operation of your essential function(s) and the data held on them to identify potential security problems and track the effectiveness of protective measures.",
+              "Your logging and monitoring take in the right data sources, with tools that can make use of them, so you see in good time the events that could harm the network and information systems supporting your essential function(s).",
             hasPa: true,
           },
           {
             id: "C1b",
             code: "C1.b",
-            title: "Identifying Security Events",
+            title: "Securing Logs",
             description:
-              "You detect, analyse and escalate events that have the potential to adversely affect the operation of your essential function(s).",
+              "Your logs are held securely, and only the people and systems that need them can get to them. You keep them for a suitable time, and then delete them.",
             hasPa: true,
           },
           {
             id: "C1c",
             code: "C1.c",
-            title: "Security Incident Alerting",
+            title: "Generating Alerts",
             description:
-              "You have systems or processes in place to generate security alerts from monitoring information, which enable appropriate response to potential security incidents.",
-            hasPa: false,
+              "When your monitoring data shows signs of a possible security incident, those signs are reliably picked up and, where they should, raise an alert.",
+            hasPa: true,
+          },
+          {
+            id: "C1d",
+            code: "C1.d",
+            title: "Triage of Security Alerts",
+            description:
+              "You use what you know about the threat and your own systems to make sense of each alert, so real security incidents are recognised and every alert gets the right response.",
+            hasPa: true,
+          },
+          {
+            id: "C1e",
+            code: "C1.e",
+            title: "Personnel Skills for Monitoring Tools and Detection",
+            description:
+              "The people who do your monitoring, including any you outsource it to, have the skills, the knowledge and the clear roles they need to spot the incidents that could affect your essential function(s).",
+            hasPa: true,
+          },
+          {
+            id: "C1f",
+            code: "C1.f",
+            title: "Understanding User's and System's Behaviour, and Threat Intelligence (within Security Monitoring)",
+            description:
+              "You understand the threats to your network and information systems, and what normal activity by your users and systems looks like, and you use both to detect security incidents.",
+            hasPa: true,
           },
         ],
       },
       {
         id: "C2",
         title: "Threat Hunting",
+        url: NCSC + "caf-objective-c-detecting-cyber-security-events/principle-c2-threat-hunting",
         description:
           "The organisation proactively seeks to detect, within networks and information systems, adverse activity affecting, or with the potential to affect, the operation of essential functions even when the activity evades standard security prevent/detect solutions.",
         igps: [
@@ -423,6 +473,7 @@ export const CAF = [
       {
         id: "D1",
         title: "Response and Recovery Planning",
+        url: NCSC + "caf-objective-d/principle-d1-response-and-recovery-planning",
         description:
           "There are well-defined and tested incident management processes in place, that aim to ensure continuity of essential function(s) in the event of system or service failure.",
         igps: [
@@ -455,6 +506,7 @@ export const CAF = [
       {
         id: "D2",
         title: "Lessons Learned",
+        url: NCSC + "caf-objective-d/principle-d2-lessons-learned",
         description:
           "When an incident occurs, steps are taken to understand its causes and to ensure remediating action is taken to protect against future incidents.",
         igps: [
@@ -488,7 +540,7 @@ export const ALL_PRINCIPLES = CAF.flatMap((obj) =>
 );
 
 /**
- * Flat list of all IGPs for easy lookup and counting.
+ * Flat list of all contributing outcomes for easy lookup and counting.
  */
 export const ALL_IGPS = ALL_PRINCIPLES.flatMap((p) =>
   p.igps.map((igp) => ({
@@ -512,7 +564,7 @@ export const SCORES = {
 };
 
 /**
- * Returns options array for a given IGP.
+ * Returns options array for a given outcome.
  */
 export function getScoreOptions(igp) {
   if (igp.hasPa) {

@@ -1,4 +1,5 @@
 import { CAF } from "../data/caf";
+import { outcomesToReview } from "./storage";
 
 export function generateWordDoc(assessment) {
   const { meta, responses } = assessment;
@@ -15,6 +16,11 @@ export function generateWordDoc(assessment) {
       ${meta?.assessorName ? `<tr><td style="padding:3pt 12pt 3pt 0;font-weight:bold;">Assessor</td><td>${meta.assessorName}</td></tr>` : ""}
       <tr><td style="padding:3pt 12pt 3pt 0;font-weight:bold;">Date</td><td>${meta?.assessmentDate || "—"}</td></tr>
     </table>`;
+
+  const toReview = outcomesToReview(responses);
+  if (toReview.length) {
+    body += `<p style="margin-bottom:16pt;"><b>Not final.</b> This tool was corrected after these outcomes were answered, and the answers have not been looked at again since: ${toReview.map((igp) => igp.code).join(", ")}.</p>`;
+  }
 
   CAF.forEach((obj) => {
     body += `<h2 style="font-size:14pt;color:${obj.colour};border-bottom:2pt solid ${obj.colour};padding-bottom:4pt;margin-top:20pt;">Objective ${obj.id}: ${obj.title}</h2>
@@ -41,9 +47,9 @@ export function generateWordDoc(assessment) {
     obj.principles.forEach((p) => {
       body += `<h3 style="font-size:12pt;margin-top:14pt;margin-bottom:4pt;">${p.id} – ${p.title}</h3>
         <table style="border-collapse:collapse;width:100%;margin-bottom:12pt;font-size:9pt;"><thead><tr>
-          <th style="background:#505a5f;color:#fff;padding:4pt 6pt;text-align:left;width:8%;">IGP</th>
-          <th style="background:#505a5f;color:#fff;padding:4pt 6pt;text-align:left;width:22%;">Title</th>
-          <th style="background:#505a5f;color:#fff;padding:4pt 6pt;text-align:left;width:18%;">Outcome</th>
+          <th style="background:#505a5f;color:#fff;padding:4pt 6pt;text-align:left;width:8%;">Code</th>
+          <th style="background:#505a5f;color:#fff;padding:4pt 6pt;text-align:left;width:22%;">Contributing outcome</th>
+          <th style="background:#505a5f;color:#fff;padding:4pt 6pt;text-align:left;width:18%;">Assessment</th>
           <th style="background:#505a5f;color:#fff;padding:4pt 6pt;text-align:left;">Evidence / Notes</th>
         </tr></thead><tbody>`;
       p.igps.forEach((igp) => {

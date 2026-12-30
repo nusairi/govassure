@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import Layout from "../components/Layout";
+import CorrectionNotice from "../components/CorrectionNotice";
 import { loadAssessment } from "../lib/storage";
 import { CAF, ALL_IGPS, TOTAL_IGPS, SCORES } from "../data/caf";
 import { generateWordDoc } from "../lib/wordExport";
@@ -45,9 +46,9 @@ function IgpDetailTable({ igps, responses }) {
     <table className="govuk-table" style={{ fontSize: 14 }}>
       <thead className="govuk-table__head">
         <tr className="govuk-table__row">
-          <th className="govuk-table__header" style={{ width: "8%" }}>IGP</th>
-          <th className="govuk-table__header">Title</th>
-          <th className="govuk-table__header" style={{ width: "18%" }}>Outcome</th>
+          <th className="govuk-table__header" style={{ width: "8%" }}>Code</th>
+          <th className="govuk-table__header">Contributing outcome</th>
+          <th className="govuk-table__header" style={{ width: "18%" }}>Assessment</th>
           <th className="govuk-table__header">Notes</th>
         </tr>
       </thead>
@@ -156,12 +157,14 @@ export default function ResultsPage() {
         <p className="govuk-body ga-caption" style={{ marginBottom: 24 }}>Date: {meta.assessmentDate}</p>
       )}
 
+      <CorrectionNotice responses={responses} />
+
       {totalNotStarted > 0 && (
         <div className="govuk-warning-text" style={{ marginBottom: 24 }}>
           <span className="govuk-warning-text__icon" aria-hidden="true">!</span>
           <strong className="govuk-warning-text__text">
             <span className="govuk-visually-hidden">Warning</span>
-            {totalNotStarted} IGP{totalNotStarted !== 1 ? "s" : ""} have not been assessed yet. Return to the{" "}
+            {totalNotStarted} outcome{totalNotStarted !== 1 ? "s have" : " has"} not been assessed yet. Return to the{" "}
             <Link href="/assessment" className="govuk-link">assessment overview</Link> to complete them.
           </strong>
         </div>
@@ -186,7 +189,7 @@ export default function ResultsPage() {
         <div className="ga-progress__fill" style={{ width: `${pct}%`, background: "#1d70b8" }} />
       </div>
       <p className="govuk-body" style={{ marginBottom: 32 }}>
-        {completed} of {TOTAL_IGPS} IGPs assessed ({pct}% complete)
+        {completed} of {TOTAL_IGPS} outcomes assessed ({pct}% complete)
       </p>
 
       <div className="ga-no-print" style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 40 }}>
@@ -228,7 +231,7 @@ export default function ResultsPage() {
 
       <div style={{ marginBottom: 32 }}>
         <button className="govuk-button govuk-button--secondary ga-no-print" onClick={() => setShowDetail(!showDetail)}>
-          {showDetail ? "Hide" : "Show"} detailed IGP breakdown
+          {showDetail ? "Hide" : "Show"} detailed breakdown by outcome
         </button>
       </div>
 
