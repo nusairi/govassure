@@ -147,9 +147,15 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - wi
   const quiet = await open(b, vp, {changes: {hours: 24, rows: [[5060, 10000000, 10000000]]}});
   await quiet.p.goto(B + '/attack-map/', {waitUntil: 'load'});
   await status(quiet.p, 'Live');
+  ok(await text(quiet.p, '#am-stale') === '', 'all parts answering: no warning about old figures');
   ok(await shown(quiet.p, '#am-changed-none') && !await shown(quiet.p, '#am-changed-list'), 'quiet day: says there are no big rises');
   ok(!await shown(quiet.p, '#am-flow-controls') && !await shown(quiet.p, '#am-uk-web') && !await shown(quiet.p, '#am-credit-radar'), 'no Radar token: the real websites view stays hidden');
   await quiet.ctx.close();
+  const old = await open(b, vp, {stale: ['alerts', 'urls', 'trend', '<b>x</b>']});
+  await old.p.goto(B + '/attack-map/', {waitUntil: 'load'});
+  ok(await status(old.p, 'Live') && await text(old.p, '#am-stale') === 'Part of the feed is not answering. These figures may be out of date: the hourly trends and web paths.', `part of the feed is down: the page says which figures are old (${await text(old.p, '#am-stale')})`);
+  await old.p.screenshot({path: `${SHOTS}/part-stale.png`});
+  await old.ctx.close();
   const down = await open(b, vp, {status: 502, json: {error: 'unavailable'}});
   await down.p.goto(B + '/attack-map/', {waitUntil: 'load'});
   ok(await status(down.p, 'Feed unavailable'), 'feed down: the page says so');

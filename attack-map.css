@@ -17,6 +17,7 @@
 .am-status[data-state="down"] .am-status-dot { background: #ff9d8f; }
 .am-status[data-state="recorded"] .am-status-dot, .am-status[data-state="paused"] .am-status-dot { background: transparent; box-shadow: inset 0 0 0 2px var(--ink-soft); }
 #am-status-age { color: var(--ink-soft); }
+.am-stale:empty { margin: 0; }
 
 /* What changed today */
 .am-changed { min-width: 0; padding: 1.05rem 1.15rem 0.95rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); }

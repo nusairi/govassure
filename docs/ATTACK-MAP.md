@@ -33,13 +33,14 @@ All are optional. They are application settings on the Static Web App. Never put
 - Countries only. No IP address, and nothing an attacker typed into a decoy, leaves the function. From Telekom's `requestString` it reads a port number and nothing else.
 - A target is where a decoy server sits, not a victim. A source is the country of the last machine used, not who is behind it. If a country is not known it stays "Unknown", and the map marks only the end it knows.
 - The page says how far behind the feed is. It says "Feed delayed" after 30 seconds without a new batch, and "Feed unavailable" when there is nothing to show.
-- The function answers 502 only when alerts or counters have no usable copy. If a side panel's figures are missing, the rest still goes out, marked `stale`.
+- The function answers 502 only when alerts or counters have no usable copy. If another part of Telekom's API stops answering, an older copy stands in (10 minutes for counters and services, an hour for "What changed today", 6 hours for the rest), the part is named in `stale`, and the page says which figures may be out of date.
 - "Web paths being probed" are strings chosen by attackers. Only letters, digits and `. _ - /` pass, up to 49 characters, and they are shown as plain text, never as links.
 
 ## What the feed sends (schema 1)
 
 ```
-schema 1 · recorded false · capturedAt · source · lagSeconds · pollSeconds · stale (only when a piece could not be refreshed)
+schema 1 · recorded false · capturedAt · source · lagSeconds · pollSeconds
+stale    [names of the parts that could not be refreshed]      (only when there are any)
 stats    {minute, fiveMinutes, hour, day}
 types    {service: alerts in the last minute}
 month    {label "YYYY-MM", sources [[country, n]], targets [[country, n]]}

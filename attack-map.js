@@ -233,6 +233,17 @@
     return rows.length ? { at: typeof raw.at === "string" && !isNaN(Date.parse(raw.at)) ? raw.at : "", rows: rows } : null;
   }
   // The whole feed, checked. Returns null when it is not a schema 1 feed with usable totals.
+  // The feed's optional "stale" list names the parts of the source that did not answer. An older copy, up to 6 hours
+  // old, may be standing in for them, so the page says which figures that touches. A part with nothing to show says
+  // so in its own panel. The alerts are not listed here: "Feed delayed" covers them.
+  var STALE_PARTS = { stats: "the counters", portsDay: "what changed today", types: "what they are after", trend: "the hourly trends",
+    ports: "doors being tried", urls: "web paths", month: "the UK\u2019s place" };
+  function staleText(names, feed) {
+    var has = { stats: true, portsDay: !!feed.changes, types: feed.types.length, trend: feed.trend.length, ports: feed.ports.length,
+      urls: feed.urls.length, month: feed.month.sources.length };
+    var parts = Object.keys(STALE_PARTS).filter(function (k) { return names.indexOf(k) >= 0 && has[k]; }).map(function (k) { return STALE_PARTS[k]; });
+    return parts.length ? "Part of the feed is not answering. These figures may be out of date: " + listText(parts) + "." : "";
+  }
   function normaliseFeed(raw) {
     var obj = function (v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
     var numbers = function (list, limit) {
@@ -265,6 +276,7 @@
         var alerts = b && Array.isArray(b.alerts) ? b.alerts.slice(0, 100).map(cleanAlert).filter(Boolean) : [];
         return alerts.length && typeof b.t === "string" && TIME_RE.test(b.t) ? { t: b.t, alerts: alerts } : null;
       }).filter(Boolean),
+      stale: Object.keys(STALE_PARTS).filter(function (k) { return Array.isArray(raw.stale) && raw.stale.indexOf(k) >= 0; }),
       radar: cleanRadar(raw.radar)
     };
   }
@@ -449,7 +461,7 @@
     controlPoint: controlPoint, arcWidth: arcWidth, cleanAlert: cleanAlert, normaliseFeed: normaliseFeed,
     newTally: newTally, addToTally: addToTally, topPairs: topPairs, mergeBatch: mergeBatch, capArcs: capArcs,
     flowData: flowData, radarFlow: radarFlow, fitScale: fitScale, stackNodes: stackNodes, treemap: treemap, ukLensText: ukLensText,
-    changeSummary: changeSummary, times: times, listText: listText, utcStamp: utcStamp, ukWebText: ukWebText, holdRadar: holdRadar, RADAR_HOLD_MS: RADAR_HOLD_MS
+    changeSummary: changeSummary, times: times, listText: listText, staleText: staleText, utcStamp: utcStamp, ukWebText: ukWebText, holdRadar: holdRadar, RADAR_HOLD_MS: RADAR_HOLD_MS
   };
   if (typeof module === "object" && module && module.exports) module.exports = AttackMapCore;
   if (typeof document === "undefined") return;
@@ -462,7 +474,7 @@
   var FEED_URL = root.getAttribute("data-feed") || "", WORLD_URL = root.getAttribute("data-world") || "";
   var FIELD = "#021c17", RAISED = "#102e26", GOLD = "#f0c987", BORDER = "rgba(240, 201, 135, 0.22)";
   var TRAVEL = 1.4, FADE = 2.2, PULSE = 0.9;            // seconds: head in flight, line fading, ring pulse
-  var MAX_ARCS = 40, FEED_ROWS = 8, TOP_PAIRS = 15, DELAY_MS = 30000, RETRY_MS = 15000;
+  var MAX_ARCS = 40, FEED_ROWS = 8, TOP_PAIRS = 15, DELAY_MS = 30000, RETRY_MS = 15000, STALE_MS = 60000;
   var NOT_YET = "Not available right now.";
   // Service group -> the advice for it under "Does this affect you?". Anything else goes to the top of that section.
   var ADVICE = ["am-do-phone", "am-do-remote", "am-do-data", "am-do-web"];
@@ -470,7 +482,7 @@
   var SHORT_NAME = { GB: "UK", US: "US", AE: "UAE" };
   var $ = function (id) { return doc.getElementById(id); };
   var el = {
-    lede: $("am-lede"), status: $("am-status"), statusText: $("am-status-text"), statusAge: $("am-status-age"),
+    lede: $("am-lede"), status: $("am-status"), statusText: $("am-status-text"), statusAge: $("am-status-age"), stale: $("am-stale"),
     nMinute: $("am-n-minute"), nHour: $("am-n-hour"), nDay: $("am-n-day"), spark: $("am-spark"), sparkNote: $("am-spark-note"),
     hourNote: $("am-hour-note"), dayNote: $("am-day-note"), sampleNote: $("am-sample-note"),
     viewWorld: $("am-view-world"), viewUk: $("am-view-uk"), pause: $("am-pause"), chips: $("am-chips"),
@@ -500,7 +512,7 @@
     feed: null, world: null, failed: false, busy: false,
     view: "world", flow: "decoy", groups: GROUPS.map(function () { return true; }), paused: false, hidden: doc.hidden, reduce: motion.matches,
     tally: Core.newTally(), history: [], historyUk: [], cursor: 0, looped: false, seen: [], lastFresh: 0, delayed: false,
-    minutes: [], batchSize: 0, shown: Object.create(null), held: null,
+    minutes: [], batchSize: 0, shown: Object.create(null), held: null, staleAt: Object.create(null),
     proj: null, base: null, w: 0, dpr: 1, points: Object.create(null), portsW: 0, portsH: 0, flowW: 0,
     arcs: [], pulses: [], queue: [], raf: 0, timer: 0, resizeTimer: 0, labelAt: 0
   };
@@ -561,6 +573,15 @@
     var seconds = Math.max(0, Math.round((Date.now() - state.lastFresh) / 1000));
     if (state.delayed) return setStatus("delayed", "Feed delayed", " \u00b7 last update " + seconds + "s ago");
     setStatus("live", "Live \u00b7 " + Core.lagText(feed.lagSeconds), " \u00b7 updated " + seconds + "s ago");
+  }
+  // Copies of the function cache separately, so answers seconds apart can differ. A part stays named for a minute
+  // after it was last reported, or the line would blink.
+  function renderStale(feed) {
+    var now = Date.now(), text;
+    if (!el.stale) return;
+    feed.stale.forEach(function (k) { state.staleAt[k] = now; });
+    text = Core.staleText(Object.keys(state.staleAt).filter(function (k) { return now - state.staleAt[k] < STALE_MS; }), feed);
+    if (el.stale.textContent !== text) el.stale.textContent = text;       // role="status": spoken only when it changes
   }
   function renderStats(stats) {
     el.lede.textContent = "Decoy servers around the world are being probed about " + Core.sig2(stats.minute / 60) +
@@ -726,6 +747,7 @@
     show("urls", feed.urls, renderPaths);
     show("month", feed.month, renderUk);
     if (RADAR_PARTS) show("radar", feed.radar, renderRadar);
+    renderStale(feed);
   }
 
   /* ---------- Panels built from the sample played so far ---------- */

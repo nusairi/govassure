@@ -258,14 +258,15 @@ test("answers are cached per piece, and requests that arrive together share one 
   assert.equal(calls.length, 16);
 });
 
-test("stale fallback: when upstream fails the last good pieces are served with stale: true", async () => {
+const TELEKOM_PIECES = ["alerts", "stats", "types", "month", "ports", "portsDay", "urls", "trend"];
+test("stale fallback: when upstream fails the last good pieces are served, and named in stale", async () => {
   const good = await call();
   assert.equal(good.body.stale, undefined);
   feed._expire();
   mode = "fail";
   const stale = await call();
   assert.equal(stale.status, 200);
-  assert.equal(stale.body.stale, true);
+  assert.deepEqual(stale.body.stale, TELEKOM_PIECES);
   assert.deepEqual(stale.body.batches, good.body.batches);
   assert.deepEqual(stale.body.stats, good.body.stats);
   assert.deepEqual(stale.body.urls, good.body.urls);
@@ -274,7 +275,7 @@ test("stale fallback: when upstream fails the last good pieces are served with s
   assert.equal(calls.length, before, "a failed piece is not asked for again until its retry pause is over");
   feed._expire();
   mode = "bad-status";
-  assert.equal((await call()).body.stale, true);
+  assert.deepEqual((await call()).body.stale, TELEKOM_PIECES);
   feed._expire();
   mode = "ok";
   assert.equal((await call()).body.stale, undefined);
@@ -302,7 +303,7 @@ test("a side panel that has never loaded comes back empty, and the map still wor
   mode = "no-urls";
   const { status, body } = await call();
   assert.equal(status, 200);
-  assert.equal(body.stale, true);
+  assert.deepEqual(body.stale, ["urls"]);
   assert.deepEqual(body.urls, { days: 1, top: [] });
   assert.equal(body.batches[0].alerts.length, 6);
   assert.equal(body.ports.top.length, 3);
@@ -322,7 +323,7 @@ test("what changed is left out, and the 7-day panel stays, when the last 24 hour
   assert.equal(status, 200);
   assert.equal("changes" in body, false);
   assert.equal(body.ports.top.length, 3);
-  assert.equal(body.stale, true);
+  assert.deepEqual(body.stale, ["portsDay"]);
 
   feed._reset(); mode = "ok";
   assert.ok((await call()).body.changes);

@@ -32,7 +32,7 @@ const ORIGIN = "originCountryAlpha2", TARGET = "targetCountryAlpha2";
 
 // One entry per upstream call.
 //   ttl    how long a good answer is reused before asking again
-//   keep   how long the last good answer may stand in (marked stale) while upstream is failing
+//   keep   how long the last good answer may stand in (the piece is named in `stale`) while upstream is failing
 //   retry  the pause before asking again after a failure, so a struggling upstream is not hammered
 // Radar's figures are 7-day totals, so an hour between calls is plenty. `radar` marks the pieces that go to
 // Cloudflare with the token; they are skipped altogether while Radar is switched off.
@@ -54,7 +54,7 @@ const PIECES = {
   radarUk: { ...RADAR, path: () => RADAR_TOP + "attacks?dateRange=" + RADAR_DAYS + "d&location=GB&limit=10&limitDirection=TARGET&limitPerLocation=10&format=json", parse: parseRadarUk },
 };
 // The page cannot draw anything without these two. The other pieces only fill side panels, so a
-// response still goes out (with an empty panel and "stale": true) when one of them has never loaded.
+// response still goes out (with an empty panel, and the piece named in "stale") when one of them has never loaded.
 // The Radar pieces are never core: without them the feed simply has no "radar" key.
 const CORE = ["alerts", "stats"];
 const EMPTY = {
@@ -361,12 +361,13 @@ module.exports = async (req, res) => {
   const names = Object.keys(PIECES);
   const got = await Promise.all(names.map(getPiece));
   const piece = {};
-  let stale = false, radarStale = false;
+  const stale = [];      // Telekom pieces that could not be refreshed: an older copy, or nothing, is standing in
+  let radarStale = false;
   names.forEach((name, i) => {
     piece[name] = got[i].value;
     if (!got[i].stale) return;
     // A failing Radar piece never marks the main feed. It marks "radar" only when an old copy is standing in.
-    if (!PIECES[name].radar) stale = true;
+    if (!PIECES[name].radar) stale.push(name);
     else if (got[i].value !== undefined) radarStale = true;
   });
   if (CORE.some((name) => piece[name] === undefined)) {
@@ -393,7 +394,7 @@ module.exports = async (req, res) => {
   if (changes) body.changes = changes;
   const radar = radarBlock({ pairs: piece.radarPairs, origins: piece.radarOrigins, ddosTargets: piece.radarDdosTargets, uk: piece.radarUk }, radarStale);
   if (radar) body.radar = radar;
-  if (stale) body.stale = true;
+  if (stale.length) body.stale = stale;
   res.setHeader("Cache-Control", "public, max-age=4");
   res.status(200).json(body);
 };
