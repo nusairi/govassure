@@ -26,8 +26,9 @@ HUB_FILES=(index.html 404.html apps/index.html app.js styles.css live.js live.cs
            architect-artex.css architect-artex.js
            start-journey.css start-journey.js news-page.js news-page.css kev-rows.js
            cve-page.js cve-page.css
-           security-vendor-origins.css security-vendor-origins.js)
-HUB_DIRS=(data public govmap architect security-vendor-origins news cves start)
+           security-vendor-origins.css security-vendor-origins.js
+           attack-map.css attack-map.js)
+HUB_DIRS=(data public govmap attack-map architect security-vendor-origins news cves start)
 
 rm -rf "$out" && mkdir -p "$out/app"
 for f in "${HUB_FILES[@]}"; do

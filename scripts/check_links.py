@@ -35,6 +35,10 @@ SERVED = [
     "kev-rows.js",
     "news-page.js",
     "news-page.css",
+    "attack-map/index.html",
+    "attack-map.js",
+    "attack-map.css",
+    "data/attack-map-world.json",
     "live.js",
     "live.css",
     "404.html",
@@ -137,6 +141,8 @@ ALLOWED_EXACT = {
     "https://github.com/nusairi/govassure/security/advisories/new",
     "https://github.com/nusairi/govassure/blob/main/SECURITY.md",
     "https://schema.org",
+    # Live attack map (/attack-map/): the credit that Cloudflare Radar's licence (CC BY-NC 4.0) asks for.
+    "https://radar.cloudflare.com",
     # CVE analytics (/cves/) numbered Sources list: EPSS from FIRST and the Microsoft Security Update Guide.
     "https://www.first.org/epss",
     "https://msrc.microsoft.com/update-guide",
