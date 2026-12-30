@@ -1,4 +1,5 @@
 # v14: gzip + cache policy (http context)
+proxy_cache_path /tmp/pqc-news-cache levels=1:2 keys_zone=pqcnews:1m max_size=2m inactive=2h;
 gzip on;
 gzip_vary on;
 gzip_proxied any;
@@ -25,5 +26,5 @@ server {
   server_tokens off;
   root /sites/${SITE};
   add_header Cache-Control $ga_cache always;
-  include /etc/nginx/site/${SITE}.conf;
+  include /tmp/pqc-site.conf;
 }

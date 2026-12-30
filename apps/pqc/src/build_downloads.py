@@ -82,10 +82,10 @@ def build(D, SOURCES, NUM, out):
             w.writerow(['INV-%03d'%i]+['']*14)
     import json
     cbom={
-      '$schema_comment':'GOV Assured PQC discovery template, last reviewed 4 December 2026. Inspired by cryptographic bill of materials practice; not an official CycloneDX schema copy. Put no private keys, passwords or classified detail in a shared copy.',
-      'bomFormat':'crypto-inventory-template','specVersion':'ga-pqc-1','lastReviewed':'2026-12-04',
+      '$schema_comment':'GOV Assured PQC discovery template, last reviewed 30 December 2026. Inspired by cryptographic bill of materials practice; not an official CycloneDX schema copy. Put no private keys, passwords or classified detail in a shared copy.',
+      'bomFormat':'crypto-inventory-template','specVersion':'ga-pqc-1','lastReviewed':'2026-12-30',
       'disclaimer': DISC,
-      'planningFrame':{'authority':'UK NCSC published timelines, presented here as outer limits under review after the 2 December 2026 advisory','discoveryAndInitialPlanBy':'2028','highestPriorityMigrationsBy':'2031-01-01','completeBy':'2035','primaryFraming':'act now / accelerate','note':'These published official years predate the 2 December 2026 advisory and should be treated as outer limits under review, not comfortable targets. Act now on inventory, TLS 1.3 with recommended post-quantum key exchange, agility, firmware and roots of trust. A weeks/months horizon is GOV Assured suggested planning guidance, not an official deadline. NIST has promised a tighter deprecation timeline that had not been published when this template was reviewed (4 December 2026).'},
+      'planningFrame':{'authority':'UK NCSC published timelines, presented here as outer limits after the 2 December 2026 advisory','discoveryAndInitialPlanBy':'2028','highestPriorityMigrationsBy':'2031-01-01','completeBy':'2035','primaryFraming':'act now / accelerate','note':'These published official years predate the 2 December 2026 advisory and should be treated as outer limits, not comfortable targets. Act now on inventory, TLS 1.3 with recommended post-quantum key exchange, agility, firmware and roots of trust. A weeks/months horizon is GOV Assured suggested planning guidance, not an official deadline. NIST has promised a tighter deprecation timeline that had not been published when this template was reviewed (30 December 2026).'},
       'components':[{
         'id':'INV-001','name':'Example internet-facing web service','type':'service','ownerRole':'Service owner',
         'cryptoAssets':[{'use':'TLS','protocol':'TLS 1.2','keyEstablishment':'ECDHE P-256','authentication':'ECDSA P-256','pqcSupport':'none'}],
@@ -101,8 +101,8 @@ def sections(D):
      ('Executive summary', 'Two or three paragraphs for a senior reader: why the assessment was done, the overall readiness position, the gates that are not yet passed, the three to five risks that matter most and what you recommend happens next. Write it last.', [
         ('table', ['Overall position', 'Gates passed', 'Critical findings', 'High findings', 'Recommended next step'], 1)]),
      ('Scope and approach', 'What was in and out of scope, the sites, domains, tenants and subscriptions covered, the dates, the access you were given (read-only), the sources of evidence and any limits on what could be checked.', [
-        ('table', ['In scope', 'Out of scope', 'Access used', 'Dates'], 1), ('para', 'Method: scope, discover now, prioritise (firmware and roots of trust first, then data longevity and exposure), plan now, act-now TLS and procurement work, accelerate priority migrations, and complete remaining work. Published official years (2028 / 1 January 2031 / 2035) are outer limits that predate the 2 December 2026 advisory and are under review; they are not comfortable targets. Last reviewed 4 December 2026 (updated later the same day).')]),
-     ('Cryptographic overview', 'A summary of what was found: services, certificates, keys, devices and suppliers. Give counts, not names, in shared copies. Record that published official years are treated as outer limits under review, and record act-now work already done.', [
+        ('table', ['In scope', 'Out of scope', 'Access used', 'Dates'], 1), ('para', 'Method: scope, discover now, prioritise (firmware and roots of trust first, then data longevity and exposure), plan now, act-now TLS and procurement work, accelerate priority migrations, and complete remaining work. NCSC years (2028 / 1 January 2031 / 2035) are outer limits that the NCSC has reaffirmed. NIST’s tighter deprecation timeline had not been published when this template was reviewed. Those years are not comfortable targets. Last reviewed 30 December 2026.')]),
+     ('Cryptographic overview', 'A summary of what was found: services, certificates, keys, devices and suppliers. Give counts, not names, in shared copies. Record that published official years are treated as outer limits, and record act-now work already done.', [
         ('table', ['Component', 'Count found', 'PQC support', 'Unknown or unowned'], ['Internet-facing TLS services', 'TLS 1.3 with recommended key exchange', 'Certificates and issuing CAs', 'VPN / IPsec gateways', 'SSH and management interfaces', 'Signing keys and firmware verifiers', 'HSM / KMS instances', 'Long-lived devices', 'Cloud services and other suppliers'])]),
      ('Readiness by layer', 'For each layer, the overall state and the findings that drive it. Use the same states as the findings register: Gap, Partial, Meets target.', [
         ('table', ['Layer', 'State', 'Key findings', 'Findings register refs'], L6)]),
@@ -162,7 +162,22 @@ def report_page(D, SOURCES, NUM, li):
     return f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assessment report template — Post-Quantum Cryptography Discovery &amp; Assessment | GOV Assured</title>
+<meta name="description" content="Printable post-quantum cryptography assessment report template from the GOV Assured reference model, including any assessment recorded in this browser.">
 <link rel="canonical" href="https://pqc.govassured.com/report"><meta name="theme-color" content="#021c17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GOV Assured">
+<meta property="og:url" content="https://pqc.govassured.com/report">
+<meta property="og:title" content="Assessment report template — Post-Quantum Cryptography Discovery &amp; Assessment | GOV Assured">
+<meta property="og:description" content="Printable post-quantum cryptography assessment report template from the GOV Assured reference model.">
+<meta property="og:image" content="https://pqc.govassured.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GOV Assured post-quantum cryptography discovery and assessment, on a dark green field with the gold GOV Assured mark.">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Assessment report template | GOV Assured PQC">
+<meta name="twitter:description" content="Printable post-quantum cryptography assessment report template from the GOV Assured reference model.">
+<meta name="twitter:image" content="https://pqc.govassured.com/og.png">
 <link rel="icon" href="/favicon.ico?v=%%V:favicon.ico%%" sizes="48x48">
 <link rel="icon" href="/favicon.svg?v=%%V:favicon.svg%%" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=%%V:apple-touch-icon.png%%">
@@ -175,15 +190,15 @@ def report_page(D, SOURCES, NUM, li):
 <p class="guide">Template. Replace the guidance in italics with your own text. {e(NOTE)}</p>
 <table class="dc"><caption>Document control</caption><tbody>{dc}</tbody></table>
 {''.join(body)}
-<footer><p>From the GOV Assured <a href="/">Post-Quantum Cryptography Discovery &amp; Assessment</a> reference model. Last reviewed 4 December 2026. Sources for the model are listed on the main page.</p>
-<p class="disc">{e(DISC)}</p></footer>
-</main>
 <div id="live-assess" hidden>
 <h2>Assessment recorded in this browser</h2>
 <p class="guide" id="live-intro"></p>
 <table id="live-tbl"><thead><tr><th scope="col">Layer</th><th scope="col">Item</th><th scope="col">Recorded state</th></tr></thead><tbody></tbody></table>
 <p id="live-sum"></p>
 </div>
+<footer><p>From the GOV Assured <a href="/">Post-Quantum Cryptography Discovery &amp; Assessment</a> reference model. Last reviewed 30 December 2026. Sources for the model are listed on the main page.</p>
+<p class="disc">{e(DISC)}</p></footer>
+</main>
 <script src="/pqc-data.js?v=%%V:pqc-data.js%%"></script>
 <script src="/report.js?v=%%V:report.js%%"></script>
 </body></html>

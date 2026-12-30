@@ -43,7 +43,7 @@ X.layers.push({id:"acc", label:"ACCESS", sub:"VPN and IPsec · SSH · Wi-Fi · r
 
 X.layers.push({id:"pki", label:"PKI", sub:"Certificate inventory · private CA · public Web PKI", v:"quality", items:[
  {id:"certinv", t:"Certificate and CA inventory", s:"Every issuing CA and every in-use certificate", sev:"C",
-  p:"You cannot plan a PQC migration for signatures or TLS authentication if you do not know which certificates exist, who issued them, when they expire and what they are used for. Published official years still mention discovery by 2028; treat that as an outer limit under review and start now, because certificate estates are usually larger than people think.",
+  p:"You cannot plan a PQC migration for signatures or TLS authentication if you do not know which certificates exist, who issued them, when they expire and what they are used for. Published official years still mention discovery by 2028; treat that as an outer limit and start now, because certificate estates are usually larger than people think.",
   chk:["Public, private and internal CAs, including forgotten ones on appliances","Certificates in use: TLS, email, code signing, 802.1X, VPN, document signing","Algorithm, key size, lifetime, owner, renewal path and where the private key is held","Certificates that cannot be reissued quickly (embedded, offline, or in devices)"],
   ev:["A certificate inventory with owner and use, not only expiry","A CA inventory including products and support status"],
   gap:["Only public website certificates are tracked","Private keys on application servers with no HSM and no owner","Expired or unused issuing CAs still trusted"],

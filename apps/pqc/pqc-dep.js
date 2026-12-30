@@ -3,7 +3,7 @@
 "use strict";
 var DEP = {
 root:{t:"Estate ready for a managed PQC migration",d:"Inventory, act-now TLS work, accelerated priority migrations and a path for the remaining estate",c:0,g:"AND",ch:["trans","acc","pki","sig","key","dat"],
-  refs:["timelines"],note:"The top event reports the weakest branch. Act now. Published official years are outer limits under review, not comfortable targets."},
+  refs:["timelines"],note:"The top event reports the weakest branch. Act now. Published official years are outer limits, not comfortable targets."},
 trans:{t:"Transport cryptography ready",d:"TLS versions, recommended key exchange, every hop",c:1,g:"AND",ch:["tls13","hybrid","hops"],refs:["tlsdata","tlsblog"]},
 acc:{t:"Access paths understood",d:"VPN, IPsec, SSH and management interfaces",c:1,g:"AND",ch:["vpnpath","sshpath"],refs:["timelines"]},
 pki:{t:"PKI and certificates known",d:"Inventory of CAs and certificates, private CA path",c:1,g:"AND",ch:["certinv","capath"],refs:["timelines","tlsdata"]},

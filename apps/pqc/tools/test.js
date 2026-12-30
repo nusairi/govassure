@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const axe = require('./axe'); axe.load();
 const BASE = process.argv[2] || 'http://127.0.0.1:8132';
 const SHOTS = path.join(__dirname, '..', 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
-const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/, /^https:\/\/www\.youtube\.com\/watch\?v=rTM95-gZtOs$/];
+const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/, /^https:\/\/www\.youtube\.com\/watch\?v=rTM95-gZtOs$/, /^https:\/\/questions-statements\.parliament\.uk\/written-questions\/detail\/2026-12-03\/49242\/?$/];
 const R = { pages: {}, cells: 0, modalsChecked: 0, gates: 0, phases: 0, bpmnNodes: 0, scenarios: 0, depNodes: 0, tabs: {}, axe: {}, links: {}, downloads: {}, fails: [] };
 const fail = m => R.fails.push(m);
 (async () => {
@@ -28,7 +28,7 @@ const fail = m => R.fails.push(m);
       disc: (document.body.innerText.match(/This is not a government website/g) || []).length, csp: window.__csp || [],
       csph: null }));
     const hdr = resp.headers()['content-security-policy'] || '';
-    R.pages[name] = { status: resp.status(), title: i.title, disclaimerCount: i.disc, cspHeader: /script-src 'self';/.test(hdr) && /style-src 'self';/.test(hdr) };
+    R.pages[name] = { status: resp.status(), title: i.title, disclaimerCount: i.disc, cspHeader: /script-src 'self';/.test(hdr) && /style-src 'self';/.test(hdr) && /connect-src 'self'/.test(hdr) };
     if (resp.status() !== status) fail(name + ' status ' + resp.status());
     if (i.brand !== 'https://www.govassured.com/') fail(name + ' brand link ' + i.brand);
     if (!i.img) fail(name + ' logo');
@@ -68,8 +68,13 @@ const fail = m => R.fails.push(m);
     newsMore: (document.querySelector('#pqc-news details.pn-more summary') || {}).textContent || '',
     reviewed: (document.querySelector('#pqc-news .pn-reviewed') || {}).textContent || '',
     stale: /\b(today|yesterday|\d+\s+days?\s+ago)\b/i.test((document.querySelector('#pqc-news') || {}).innerText || ''),
-    estateHidden: !!document.getElementById('view-model').hidden
+    estateHidden: !!document.getElementById('view-model').hidden,
+    toolkitCta: !!document.querySelector('#view-intro a.intro-cta[href="#toolkit"]'),
+    lifeCta: !!document.querySelector('#view-intro a.intro-cta[href="#lifecycle"]'),
+    og: !!document.querySelector('meta[property="og:image"][content="https://pqc.govassured.com/og.png"]'),
+    tw: (document.querySelector('meta[name="twitter:card"]') || {}).content || ''
   }));
+  function documentHasQuickStart(i){ return i.toolkitCta && i.lifeCta; }
   R.intro = { tab: intro.tab, vis: intro.vis, svgs: intro.svgs.length, news: intro.newsRows, visible: intro.newsVisible };
   if (intro.tab !== 'true' || !intro.vis || !intro.estateHidden) fail('default tab is not Intro');
   if (!intro.why || !intro.what || !intro.when) fail('intro missing Why/What/When headings');
@@ -80,8 +85,10 @@ const fail = m => R.fails.push(m);
   if (intro.beats !== 3) fail('intro beat captions ' + intro.beats);
   if (!intro.news || intro.newsRows < 8 || intro.newsVisible < 3 || intro.newsVisible > 5) fail('intro news panel ' + JSON.stringify({rows: intro.newsRows, vis: intro.newsVisible}));
   if (!/▸ View all news \(\d+\)/.test(intro.newsMore)) fail('intro news expander ' + intro.newsMore);
-  if (!/Last reviewed 7 December 2026/.test(intro.reviewed)) fail('intro news last reviewed ' + intro.reviewed);
+  if (!/Last reviewed 30 December 2026/.test(intro.reviewed)) fail('intro news last reviewed ' + intro.reviewed);
+  if (!documentHasQuickStart(intro)) fail('intro missing quick-start links');
   if (intro.stale) fail('intro news has stale relative dates');
+  if (!intro.og || intro.tw !== 'summary_large_image') fail('index missing Open Graph or Twitter card metadata');
   await p.screenshot({ path: path.join(SHOTS, '00-intro.png'), fullPage: true });
   // estate map
   await p.goto(BASE + '/#estate', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
@@ -218,19 +225,41 @@ const fail = m => R.fails.push(m);
   if (!/Get-TlsCipherSuite/.test(clip)) fail('copy to clipboard: ' + clip.slice(0, 80));
   R.commandsShown = await p.$$eval('#kitcmds .cmd', e => e.length); if (R.commandsShown !== 12) fail('commands shown ' + R.commandsShown);
   // self-assessment in this browser (localStorage only)
-  if (await p.isVisible('#assess-box, #assess, .alist')) {
-    const btn = p.locator('.abtn, #assess-box button, .alist button').first();
-    if (await btn.count()) { await btn.click(); await p.waitForTimeout(80); }
-  }
-  R.assessStored = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('ga-pqc-assess-v1')||'{}')).length; } catch(e){ return 0; } });
+  await p.evaluate(() => localStorage.removeItem('ga-pqc-assess-v1'));
+  await p.goto(BASE + '/#toolkit', { waitUntil: 'networkidle' }); await p.waitForTimeout(150);
+  const assessBtn = p.locator('#assess-list .abtn').first();
+  await assessBtn.focus();
+  await assessBtn.click(); await p.waitForTimeout(80);
+  const assessAfter = await p.evaluate(() => ({
+    stored: Object.keys(JSON.parse(localStorage.getItem('ga-pqc-assess-v1')||'{}')).length,
+    sum: (document.getElementById('assess-sum') || {}).textContent || '',
+    focusId: document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id,
+    example: document.querySelectorAll('#assess-list .aexlab:not([hidden])').length,
+    recorded: document.querySelectorAll('#assess-list li.arec').length
+  }));
+  R.assessStored = assessAfter.stored;
+  if (assessAfter.stored !== 1) fail('assessment did not store one item');
+  if (!/^Recorded: 1 of 24 items/.test(assessAfter.sum) || /Your recorded assessment/.test(assessAfter.sum)) fail('assessment summary mixed illustrative defaults: ' + assessAfter.sum);
+  if (!assessAfter.focusId) fail('assessment click lost keyboard focus');
+  if (assessAfter.recorded !== 1 || assessAfter.example !== 23) fail('unrecorded items not distinct ' + JSON.stringify(assessAfter));
+  await assessBtn.click(); await p.waitForTimeout(80);
+  const assessCleared = await p.evaluate(() => ({
+    stored: Object.keys(JSON.parse(localStorage.getItem('ga-pqc-assess-v1')||'{}')).length,
+    sum: (document.getElementById('assess-sum') || {}).textContent || '',
+    focus: document.activeElement && document.activeElement.classList.contains('abtn')
+  }));
+  if (assessCleared.stored !== 0) fail('second click did not clear the rating');
+  if (!/Illustrative example/.test(assessCleared.sum)) fail('cleared summary ' + assessCleared.sum);
+  if (!assessCleared.focus) fail('clearing a rating lost keyboard focus');
+  await assessBtn.click(); await p.waitForTimeout(50);
   await p.screenshot({ path: path.join(SHOTS, '13-toolkit.png'), fullPage: true });
   await p.goto(BASE + '/#guidance', { waitUntil: 'networkidle' }); await p.waitForTimeout(200);
   const news = await p.evaluate(() => ({ vis: !document.getElementById('view-news').hidden, text: document.getElementById('view-news').innerText }));
-  R.guidance = { visible: news.vis, hasDate: /7 December 2026/.test(news.text), hasYears: /2028/.test(news.text) && /2031/.test(news.text) && /2035/.test(news.text), hasOuterLimits: /outer limits/i.test(news.text) && /under review/i.test(news.text), hasCommunityHorizon: /suggested planning horizon/i.test(news.text) && /not an official deadline/i.test(news.text), hasActNow: /act now/i.test(news.text) && /accelerate/i.test(news.text), hasDiscoveriesInUse: /impact the security of some cryptographic systems currently in use/i.test(news.text), mentionsUnpublished: /not yet published|has not published|had not been published/i.test(news.text) };
+  R.guidance = { visible: news.vis, hasDate: /30 December 2026/.test(news.text), hasYears: /2028/.test(news.text) && /2031/.test(news.text) && /2035/.test(news.text), hasOuterLimits: /outer limits/i.test(news.text) && /reaffirmed/i.test(news.text), hasCommunityHorizon: /suggested planning horizon/i.test(news.text) && /not an official deadline/i.test(news.text), hasActNow: /act now/i.test(news.text) && /accelerate/i.test(news.text), hasDiscoveriesInUse: /impact the security of some cryptographic systems currently in use/i.test(news.text), mentionsUnpublished: /not yet published|has not published|had not been published/i.test(news.text) };
   if (!news.vis) fail('guidance tab not visible');
   if (!R.guidance.hasDate) fail('guidance missing last-reviewed date');
   if (!R.guidance.hasYears) fail('guidance missing official UK years');
-  if (!R.guidance.hasOuterLimits) fail('guidance missing outer-limits framing');
+  if (!R.guidance.hasOuterLimits) fail('guidance missing outer-limits / reaffirmed framing');
   if (!R.guidance.hasCommunityHorizon) fail('guidance missing community planning horizon label');
   if (!R.guidance.hasActNow) fail('guidance missing act-now framing');
   if (!R.guidance.hasDiscoveriesInUse) fail('guidance missing currently-in-use discoveries wording');
@@ -257,6 +286,13 @@ const fail = m => R.fails.push(m);
   // other pages
   const q = await page();
   await go(q, 'report', '/report', 200); await linkCheck(q, 'report');
+  const reportMeta = await q.evaluate(() => ({
+    liveInMain: !!(document.querySelector('main #live-assess')),
+    og: !!document.querySelector('meta[property="og:image"][content="https://pqc.govassured.com/og.png"]'),
+    caf: true
+  }));
+  if (!reportMeta.liveInMain) fail('report live assessment is outside main');
+  if (!reportMeta.og) fail('report missing Open Graph image');
   await q.screenshot({ path: path.join(SHOTS, '14-report-template.png'), fullPage: false });
   await go(q, '404', '/no-such-page', 404);
   const red = await q.request.get(BASE + '/report.html', { maxRedirects: 0 }); R.htmlRedirect = red.status() + ' ' + (red.headers()['location'] || '');
@@ -270,6 +306,17 @@ const fail = m => R.fails.push(m);
   await mob.click('#view-model .cell.item >> nth=0'); await mob.waitForTimeout(100);
   await mob.screenshot({ path: path.join(SHOTS, '16-mobile-item-detail.png') });
   const ov = await mob.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); R.mobileOverflowPx = ov; if (ov > 2) fail('mobile horizontal overflow ' + ov);
+  await mob.goto(BASE + '/#lifecycle', { waitUntil: 'networkidle' }); await mob.waitForTimeout(250);
+  const lifeOv = await mob.evaluate(() => ({
+    inner: window.innerWidth,
+    scroll: document.documentElement.scrollWidth,
+    bpmn: (document.querySelector('.bscroll') || {}).scrollWidth || 0
+  }));
+  R.mobileLifecycle = lifeOv;
+  if (lifeOv.scroll - lifeOv.inner > 2) fail('mobile lifecycle overflow ' + JSON.stringify(lifeOv));
+  await mob.screenshot({ path: path.join(SHOTS, '15c-mobile-lifecycle.png'), fullPage: false });
+  await mob.goto(BASE + '/#toolkit', { waitUntil: 'networkidle' }); await mob.waitForTimeout(150);
+  await mob.screenshot({ path: path.join(SHOTS, '15d-mobile-toolkit.png'), fullPage: false });
   // axe at desktop and mobile, each view and open dialogs
   for (const [label, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
     const a = await page(w, h, true); const res = {};
@@ -285,6 +332,32 @@ const fail = m => R.fails.push(m);
     R.axe[label] = Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.length]));
     for (const [k, v] of Object.entries(res)) if (v.length) fail(`axe ${label} ${k}: ` + v.join(' ; '));
   }
+  // Live feed: a new allowed headline is added and marked unreviewed; a failed feed leaves the curated panel unchanged.
+  const live = await page(1440, 900);
+  await live.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [
+    { date: '2026-12-29', source: 'NCSC', title: 'New post-quantum migration note', url: 'https://www.ncsc.gov.uk/blogs/new-post-quantum-migration-note' },
+    { date: '2026-12-18', source: 'Microsoft', title: 'Accelerating the transition to stronger cryptography', url: 'https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/' },
+    { date: '2026-12-29', source: 'Bad', title: 'Should not appear', url: 'https://evil.example/pqc' }
+  ] }) }));
+  await live.goto(BASE + '/', { waitUntil: 'networkidle' }); await live.waitForTimeout(200);
+  const liveState = await live.evaluate(() => ({
+    auto: document.querySelectorAll('#pqc-news a.pn-auto').length,
+    title: (document.querySelector('#pqc-news a.pn-auto .pn-r-title') || {}).textContent || '',
+    mark: (document.querySelector('#pqc-news a.pn-auto .pn-r-meta') || {}).textContent || '',
+    bad: [...document.querySelectorAll('#pqc-news a.pn-row')].some(a => /evil\.example/.test(a.href)),
+    dup: [...document.querySelectorAll('#pqc-news a.pn-row')].filter(a => /accelerating-the-transition-to-stronger-cryptography/.test(a.href)).length,
+    note: !!document.querySelector('#pqc-news .pn-auto-note')
+  }));
+  R.liveNews = liveState;
+  if (liveState.auto !== 1 || liveState.title !== 'New post-quantum migration note' || !/Unreviewed headline/.test(liveState.mark) || liveState.bad || liveState.dup !== 1 || !liveState.note) fail('live news merge ' + JSON.stringify(liveState));
+  if (live.errs.length) fail('live news console ' + live.errs.join(' | '));
+  const fallback = await page(1440, 900);
+  await fallback.route('**/api/pqc-news', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"updated":null,"items":[]}' }));
+  await fallback.goto(BASE + '/', { waitUntil: 'networkidle' }); await fallback.waitForTimeout(200);
+  const fallbackState = await fallback.evaluate(() => ({ rows: document.querySelectorAll('#pqc-news a.pn-row').length, auto: document.querySelectorAll('#pqc-news a.pn-auto').length }));
+  R.liveNewsFallback = fallbackState;
+  if (fallbackState.auto || fallbackState.rows < 8) fail('live news fallback ' + JSON.stringify(fallbackState));
+  if (fallback.errs.length) fail('live news fallback console ' + fallback.errs.join(' | '));
   axe.report((c, m) => { if (!c) fail(m); });
   await b.close();
   console.log(JSON.stringify(R, null, 1));

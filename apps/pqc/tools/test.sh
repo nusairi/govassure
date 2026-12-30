@@ -18,8 +18,24 @@ chk(){ # site path expect_cc_regex expect_gzip(yes/no/any) expect_status
   echo "$ok $1 $2 st=$st cc=[$cc] ce=[$ce] etag=$et csp=$csp"
 }
 s=pqc
-SITE=pqc envsubst '${SITE}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
-nginx; sleep 0.5
+# Start through the image entrypoint. A missing startup config must fail here:
+# the build deletes default.conf, so nothing listens on 8080 unless startup writes it again.
+rm -f /etc/nginx/conf.d/default.conf /tmp/pqc-site.conf
+/docker-entrypoint.sh nginx -g 'daemon off;' &
+npid=$!
+i=0
+while [ $i -lt 20 ]; do
+  curl -sf -o /dev/null http://127.0.0.1:8080/healthz && break
+  i=$((i+1)); sleep 0.2
+done
+if [ ! -s /etc/nginx/conf.d/default.conf ] || ! grep -q 'listen 8080' /etc/nginx/conf.d/default.conf || [ ! -s /tmp/pqc-site.conf ]; then
+  echo "BAD pqc startup config missing"
+  fail=1
+fi
+if ! curl -sf -o /dev/null http://127.0.0.1:8080/healthz; then
+  echo "BAD pqc did not listen on 8080"
+  fail=1
+fi
 chk $s / "no-cache" yes 200
 chk $s /ga-logo.png "public, max-age=3600, stale-while-revalidate=86400" no 200
 chk $s "/ga-theme.css?v=d0331a7aa7" "public, max-age=31536000, immutable" yes 200
@@ -37,6 +53,9 @@ chk $s /downloads/assessment-report-template.docx "no-cache" any 200
 chk $s /downloads/findings-register.csv "no-cache" any 200
 chk $s /downloads/pqc-discovery-readonly.ps1 "no-cache" any 200
 chk $s /downloads/crypto-inventory.csv "no-cache" any 200
+mt=$(curl -s -D - -o /dev/null http://127.0.0.1:8080/site.webmanifest | tr -d '\r' | awk 'BEGIN{IGNORECASE=1} /^content-type:/{print tolower($0)}')
+ct=$(curl -s -D - -o /dev/null http://127.0.0.1:8080/downloads/crypto-inventory.csv | tr -d '\r' | awk 'BEGIN{IGNORECASE=1} /^content-type:/{print tolower($0)}')
+if echo "$mt" | grep -q 'application/manifest+json' && echo "$ct" | grep -q 'text/csv'; then echo "OK pqc mime webmanifest+csv"; else echo "BAD pqc mime webmanifest=[$mt] csv=[$ct]"; fail=1; fi
 chk $s /downloads/crypto-bill-of-materials.template.json "no-cache" any 200
 chk $s /robots.txt "no-cache" any 200
 chk $s /sitemap.xml "no-cache" any 200
@@ -49,6 +68,7 @@ else
   echo "$ih"
   fail=1
 fi
-nginx -s stop; sleep 0.5
-rm -f /etc/nginx/conf.d/default.conf
+kill "$npid" 2>/dev/null || true
+sleep 0.5
+rm -f /etc/nginx/conf.d/default.conf /tmp/pqc-site.conf
 [ $fail = 0 ] && echo ALL-TESTS-PASSED || { echo TESTS-FAILED; exit 1; }

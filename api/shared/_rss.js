@@ -70,8 +70,9 @@ function imgFields(block) {
   return im ? (im.w ? { image: im.url, imageW: im.w } : { image: im.url }) : {};
 }
 
-function parseFeed(xml) {
+function parseFeed(xml, summaryLimit = 220) {
   const items = [];
+  const limit = Number.isFinite(summaryLimit) && summaryLimit > 0 ? summaryLimit : 220;
   // RSS <item> ... </item>
   const rss = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
   for (const block of rss) {
@@ -79,7 +80,7 @@ function parseFeed(xml) {
       title: decode(tag(block, "title")),
       link: decode(tag(block, "link")),
       date: tag(block, "pubDate") || tag(block, "dc:date") || "",
-      summary: decode(tag(block, "description")).slice(0, 220),
+      summary: decode(tag(block, "description")).slice(0, limit),
       ...imgFields(block),
     });
   }
@@ -91,14 +92,14 @@ function parseFeed(xml) {
       title: decode(tag(block, "title")),
       link: linkM ? linkM[1] : decode(tag(block, "id")),
       date: tag(block, "updated") || tag(block, "published") || "",
-      summary: decode(tag(block, "summary") || tag(block, "content")).slice(0, 220),
+      summary: decode(tag(block, "summary") || tag(block, "content")).slice(0, limit),
       ...imgFields(block),
     });
   }
   return items;
 }
 
-async function fetchFeed(url, source, timeoutMs = 6000) {
+async function fetchFeed(url, source, timeoutMs = 6000, summaryLimit = 220) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -108,7 +109,7 @@ async function fetchFeed(url, source, timeoutMs = 6000) {
     });
     if (!r.ok) return [];
     const xml = await r.text();
-    return parseFeed(xml).map((i) => ({ ...i, source }));
+    return parseFeed(xml, summaryLimit).map((i) => ({ ...i, source }));
   } catch {
     return [];
   } finally {
@@ -121,8 +122,8 @@ async function fetchFeed(url, source, timeoutMs = 6000) {
 // drops that source's items, and the list differs from the one served a moment earlier by another instance.
 const KEEP_MS = 6 * 3600 * 1000;
 const lastFeed = new Map();
-async function fetchFeedKeep(url, source, timeoutMs) {
-  const items = await fetchFeed(url, source, timeoutMs);
+async function fetchFeedKeep(url, source, timeoutMs, summaryLimit) {
+  const items = await fetchFeed(url, source, timeoutMs, summaryLimit);
   if (items.length) { lastFeed.set(url, { at: Date.now(), items }); return items; }
   const prev = lastFeed.get(url);
   return prev && Date.now() - prev.at < KEEP_MS ? prev.items : items;
