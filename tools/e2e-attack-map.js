@@ -76,6 +76,7 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - wi
     ok(r.status() === 200 && /^Live attack map/.test(await p.title()), `${size}: page loads`);
     ok(await status(p, 'Live'), `${size}: says it is live (${await text(p, '#am-status-text')})`);
     ok(await text(p, '#am-n-minute') === '60,000' && await text(p, '#am-n-day') === '86,400,000', `${size}: counters show the feed's figures`);
+    ok(/real alerts at each update, played out over/.test(await text(p, '#am-sample-note')), `${size}: sample note says the alerts are real and played out`);
     ok(/World map/.test(await p.getAttribute('#am-canvas', 'aria-label')) && !/Waiting/.test(await p.getAttribute('#am-canvas', 'aria-label')), `${size}: map has a spoken summary`);
     ok((await p.$$('#am-feed li')).length > 0 && (await p.$$('#am-table-body tr')).length > 0, `${size}: latest alerts and the table are filled`);
     ok(await text(p, '#am-paths code >> nth=0') === '/.env' && !(await text(p, '#am-paths')).includes('<img'), `${size}: only plain web paths are listed`);
@@ -162,19 +163,56 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - wi
   ok(await shown(down.p, '#am-advice') && await text(down.p, '#am-n-minute') === '–', 'feed down: advice still there, no invented figures');
   await down.ctx.close();
 
+  // Counters roll between two real readings, and reduced motion jumps straight to the new reading.
+  let minute = 60000;
+  const roll = await open(b, vp);
+  await roll.p.route('**/api/attackmap', r => r.fulfill({json: feed({stats: {minute, fiveMinutes: 300000, hour: 3600000, day: 86400000}}), headers: {'cache-control': 'no-store'}}));
+  await roll.p.goto(B + '/attack-map/', {waitUntil: 'load'});
+  await status(roll.p, 'Live');
+  minute = 80000;
+  await roll.p.waitForFunction(() => document.getElementById('am-n-minute').textContent === '80,000', null, {timeout: 8000});
+  ok(await text(roll.p, '#am-n-minute') === '80,000', 'counters: the roll ends on the new real reading');
+  await roll.ctx.close();
+  const jump = await open(b, vp, null, {reducedMotion: 'reduce'});
+  let jumpMinute = 60000;
+  await jump.p.route('**/api/attackmap', r => r.fulfill({json: feed({stats: {minute: jumpMinute, fiveMinutes: 300000, hour: 3600000, day: 86400000}}), headers: {'cache-control': 'no-store'}}));
+  await jump.p.goto(B + '/attack-map/', {waitUntil: 'load'});
+  await status(jump.p, 'Live');
+  jumpMinute = 80000;
+  await jump.p.waitForFunction(() => document.getElementById('am-n-minute').textContent === '80,000', null, {timeout: 8000});
+  ok(await text(jump.p, '#am-n-minute') === '80,000', 'counters: reduced motion shows the new real reading');
+  await jump.ctx.close();
+
+  // Idle pause: a short limit is set on the page for this check only. The live page uses five minutes.
+  const idle = await open(b, vp, {});
+  await idle.p.goto(B + '/attack-map/', {waitUntil: 'load'});
+  await status(idle.p, 'Live');
+  await idle.p.evaluate(() => document.documentElement.setAttribute('data-idle-ms', '1200'));
+  await idle.p.evaluate(() => document.dispatchEvent(new Event('pointerdown')));
+  await idle.p.waitForFunction(() => !document.getElementById('am-resume').hidden, null, {timeout: 5000});
+  ok(await text(idle.p, '#am-resume') === 'Tap to resume' && await status(idle.p, 'Paused'), 'idle: the page pauses and offers Tap to resume');
+  await idle.p.screenshot({path: `${SHOTS}/idle-paused.png`});
+  const beforeResume = await idle.p.evaluate(() => document.getElementById('am-status-text').textContent);
+  await idle.p.focus('#am-resume');
+  await idle.p.keyboard.press('Enter');
+  ok(await idle.p.$eval('#am-resume', e => e.hidden) && await status(idle.p, 'Live'), `idle: Enter on Tap to resume catches up with the live feed (${beforeResume})`);
+  await idle.ctx.close();
+
   if (process.env.LIVE) {
     const live = await open(b, vp);
     const r = await live.p.goto(B + '/api/attackmap');
     const body = await r.json().catch(() => ({}));
     ok(r.status() === 200 && body.schema === 1 && body.recorded === false, `live feed: answers (${r.status()})`);
+    ok(body.pollSeconds === 20, `live feed: asks again every 20 seconds (${body.pollSeconds})`);
+    ok(body.batches?.[0]?.alerts?.length > 0 && body.batches[0].alerts.length <= 175, `live feed: batch holds real alerts, at most 175 (${body.batches?.[0]?.alerts?.length})`);
     for (const [name, good] of [['alerts', body.batches?.[0]?.alerts?.length > 0], ['counters', body.stats?.day > 0], ['services', Object.keys(body.types || {}).length > 0],
       ['month', body.month?.sources?.length > 0], ['ports', body.ports?.top?.length > 0], ['web paths', body.urls?.top?.length > 0],
       ['hourly trend', Object.keys(body.trend?.series || {}).length > 0], ['what changed', body.changes?.rows?.length > 0]]) ok(good, `live feed: ${name}`);
     console.log(`INFO live feed: ${body.radar ? 'Cloudflare Radar figures present' : 'no Cloudflare Radar figures (no token set, or Cloudflare did not answer)'}`);
     await live.p.goto(B + '/attack-map/', {waitUntil: 'load'});
     ok(await status(live.p, 'Live'), 'live feed: the page goes live');
-    await live.p.waitForTimeout(12000);
-    ok(await status(live.p, 'Live') && await live.p.$eval('#am-n-hour', e => e.textContent !== '–'), 'live feed: still live 12 seconds later');
+    await live.p.waitForTimeout(25000);
+    ok(await status(live.p, 'Live') && await live.p.$eval('#am-n-hour', e => e.textContent !== '–'), 'live feed: still live 25 seconds later');
     await live.p.screenshot({path: `${SHOTS}/live.png`, fullPage: true});
     ok(live.errs.length === 0, `live feed: no console/CSP/page errors ${live.errs.join(' | ')}`);
     await live.ctx.close();

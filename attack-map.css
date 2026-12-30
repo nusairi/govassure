@@ -46,6 +46,7 @@
 .am-chips { margin-top: 0.75rem; }
 .am .filter:hover { border-color: var(--gold); }
 .am-pause { min-width: 5.5rem; }
+.am-resume { min-width: 8.5rem; border-color: var(--gold); color: var(--gold); }
 /* A chip is both a switch and a legend entry, so the dot keeps its colour: on is a filled dot on a raised
    pill, off is a hollow dot, a dashed outline and struck-through text. */
 .am-chip { display: inline-flex; align-items: center; gap: 0.5rem; text-align: left; }

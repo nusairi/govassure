@@ -257,7 +257,7 @@
     return {
       recorded: raw.recorded === true,
       capturedAt: typeof raw.capturedAt === "string" && !isNaN(Date.parse(raw.capturedAt)) ? raw.capturedAt : "",
-      pollSeconds: poll === null ? 4 : Math.min(60, Math.max(2, poll)),
+      pollSeconds: poll === null ? 20 : Math.min(60, Math.max(2, poll)),
       lagSeconds: lag === null ? 60 : Math.min(3600, lag),
       stats: stats,
       minuteSeries: numbers(raw.minuteSeries, 120),
@@ -273,7 +273,7 @@
       trend: Object.keys(series).slice(0, 8).map(function (k) { return [cleanName(k), numbers(series[k], 72)]; })
         .filter(function (s) { return s[0] !== null && s[1].length > 1; }),
       batches: (Array.isArray(raw.batches) ? raw.batches : []).slice(0, 200).map(function (b) {
-        var alerts = b && Array.isArray(b.alerts) ? b.alerts.slice(0, 100).map(cleanAlert).filter(Boolean) : [];
+        var alerts = b && Array.isArray(b.alerts) ? b.alerts.slice(0, 200).map(cleanAlert).filter(Boolean) : [];
         return alerts.length && typeof b.t === "string" && TIME_RE.test(b.t) ? { t: b.t, alerts: alerts } : null;
       }).filter(Boolean),
       stale: Object.keys(STALE_PARTS).filter(function (k) { return Array.isArray(raw.stale) && raw.stale.indexOf(k) >= 0; }),
@@ -474,7 +474,8 @@
   var FEED_URL = root.getAttribute("data-feed") || "", WORLD_URL = root.getAttribute("data-world") || "";
   var FIELD = "#021c17", RAISED = "#102e26", GOLD = "#f0c987", BORDER = "rgba(240, 201, 135, 0.22)";
   var TRAVEL = 1.4, FADE = 2.2, PULSE = 0.9;            // seconds: head in flight, line fading, ring pulse
-  var MAX_ARCS = 40, FEED_ROWS = 8, TOP_PAIRS = 15, DELAY_MS = 30000, RETRY_MS = 15000, STALE_MS = 60000;
+  var MAX_ARCS = 40, FEED_ROWS = 8, TOP_PAIRS = 15, DELAY_MS = 50000, RETRY_MS = 15000, STALE_MS = 60000;
+  var IDLE_MS = 5 * 60 * 1000, ROLL_MS = 900, SPARK_POINTS = 12, HISTORY = 1200, HISTORY_UK = 200;
   var NOT_YET = "Not available right now.";
   // Service group -> the advice for it under "Does this affect you?". Anything else goes to the top of that section.
   var ADVICE = ["am-do-phone", "am-do-remote", "am-do-data", "am-do-web"];
@@ -485,7 +486,7 @@
     lede: $("am-lede"), status: $("am-status"), statusText: $("am-status-text"), statusAge: $("am-status-age"), stale: $("am-stale"),
     nMinute: $("am-n-minute"), nHour: $("am-n-hour"), nDay: $("am-n-day"), spark: $("am-spark"), sparkNote: $("am-spark-note"),
     hourNote: $("am-hour-note"), dayNote: $("am-day-note"), sampleNote: $("am-sample-note"),
-    viewWorld: $("am-view-world"), viewUk: $("am-view-uk"), pause: $("am-pause"), chips: $("am-chips"),
+    viewWorld: $("am-view-world"), viewUk: $("am-view-uk"), pause: $("am-pause"), resume: $("am-resume"), chips: $("am-chips"),
     canvas: $("am-canvas"), mapMsg: $("am-map-msg"), mapNote: $("am-map-note"), ukLine: $("am-uk-line"), tableBody: $("am-table-body"),
     feed: $("am-feed"), types: $("am-types"), trends: $("am-trends"), ports: $("am-ports"), portList: $("am-portlist"), paths: $("am-paths"),
     flow: $("am-flow"), flowNote: $("am-flow-note"), ukSource: $("am-uk-source"), ukSourceRank: $("am-uk-source-rank"),
@@ -510,7 +511,8 @@
 
   var state = {
     feed: null, world: null, failed: false, busy: false,
-    view: "world", flow: "decoy", groups: GROUPS.map(function () { return true; }), paused: false, hidden: doc.hidden, reduce: motion.matches,
+    view: "world", flow: "decoy", groups: GROUPS.map(function () { return true; }), paused: false, idle: false, hidden: doc.hidden, reduce: motion.matches,
+    shownStats: null, roll: 0, idleTimer: 0, play: null,
     tally: Core.newTally(), history: [], historyUk: [], cursor: 0, looped: false, seen: [], lastFresh: 0, delayed: false,
     minutes: [], batchSize: 0, shown: Object.create(null), held: null, staleAt: Object.create(null),
     proj: null, base: null, w: 0, dpr: 1, points: Object.create(null), portsW: 0, portsH: 0, flowW: 0,
@@ -569,6 +571,7 @@
     var feed = state.feed;
     if (!feed) return setStatus(state.failed ? "down" : "loading", state.failed ? "Feed unavailable" : "Loading the feed\u2026", "");
     if (feed.recorded) return setStatus("recorded", "Recorded sample \u00b7 " + Core.recordedStamp(feed) + " \u00b7 not live", state.paused ? " \u00b7 paused" : "");
+    if (state.idle) return setStatus("paused", "Paused", " \u00b7 tap to resume");
     if (state.paused) return setStatus("paused", "Paused", " \u00b7 press Play to catch up with the live feed");
     var seconds = Math.max(0, Math.round((Date.now() - state.lastFresh) / 1000));
     if (state.delayed) return setStatus("delayed", "Feed delayed", " \u00b7 last update " + seconds + "s ago");
@@ -583,15 +586,36 @@
     text = Core.staleText(Object.keys(state.staleAt).filter(function (k) { return now - state.staleAt[k] < STALE_MS; }), feed);
     if (el.stale.textContent !== text) el.stale.textContent = text;       // role="status": spoken only when it changes
   }
-  function renderStats(stats) {
-    el.lede.textContent = "Decoy servers around the world are being probed about " + Core.sig2(stats.minute / 60) +
-      " times a second. This page shows where those probes come from, what they are after and what to do about it.";
+  function showStats(stats) {
     el.nMinute.textContent = Core.fmtInt(stats.minute);
     el.nHour.textContent = Core.fmtInt(stats.hour);
     el.nDay.textContent = Core.fmtInt(stats.day);
+  }
+  // Roll from the previous real counters to the new real counters. The figures in between are only the
+  // path between those two readings: nothing is extrapolated, and the roll always ends on the new reading.
+  function renderStats(stats) {
+    el.lede.textContent = "Decoy servers around the world are being probed about " + Core.sig2(stats.minute / 60) +
+      " times a second. This page shows where those probes come from, what they are after and what to do about it.";
     el.hourNote.textContent = "About " + Core.sig2(stats.hour / 60) + " a minute";
     el.dayNote.textContent = "About " + Core.sig2(stats.day / 86400) + " a second";
     el.aboutSample.textContent = "The map shows a small sample of roughly " + Core.roughly(stats.minute) + " alerts a minute.";
+    var from = state.shownStats;
+    state.shownStats = { minute: stats.minute, hour: stats.hour, day: stats.day };
+    cancelAnimationFrame(state.roll);
+    state.roll = 0;
+    if (!from || state.reduce || (from.minute === stats.minute && from.hour === stats.hour && from.day === stats.day)) return showStats(stats);
+    var started = performance.now();
+    function frame(now) {
+      var k = Math.min(1, (now - started) / ROLL_MS), ease = 1 - (1 - k) * (1 - k);
+      showStats({
+        minute: Math.round(from.minute + (stats.minute - from.minute) * ease),
+        hour: Math.round(from.hour + (stats.hour - from.hour) * ease),
+        day: Math.round(from.day + (stats.day - from.day) * ease)
+      });
+      if (k < 1) state.roll = requestAnimationFrame(frame);
+      else { state.roll = 0; showStats(stats); }
+    }
+    state.roll = requestAnimationFrame(frame);
   }
   // The last-minute count over time: from the recording, or built up from each live update while the page is open.
   function renderSpark() {
@@ -603,7 +627,8 @@
     el.sparkNote.textContent = range(values) + (feed.recorded ? " while recording" : " since you opened this page");
   }
   function renderSampleNote() {
-    el.sampleNote.textContent = "The map shows a sample: " + state.batchSize + " of the latest alerts at each update.";
+    var seconds = state.feed ? state.feed.pollSeconds : 20;
+    el.sampleNote.textContent = "The map shows a sample: " + state.batchSize + " real alerts at each update, played out over " + seconds + " seconds.";
   }
 
   /* ---------- Panels that come straight from the feed ---------- */
@@ -736,7 +761,7 @@
     feed.radar = state.held.radar;      // the Radar figures on show, which are not always this answer's
     state.feed = feed;
     feed.batches.forEach(function (b) { state.batchSize = Math.max(state.batchSize, b.alerts.length); });
-    if (!feed.recorded && !feed.minuteSeries.length) state.minutes = state.minutes.concat(feed.stats.minute).slice(-40);
+    if (!feed.recorded && !feed.minuteSeries.length) state.minutes = state.minutes.concat(feed.stats.minute).slice(-SPARK_POINTS);
     show("stats", feed.stats, renderStats);
     show("spark", [feed.minuteSeries, state.minutes], renderSpark);
     show("sample", state.batchSize, renderSampleNote);
@@ -1045,7 +1070,7 @@
     });
     ctx.globalAlpha = 1;
   }
-  function still() { return state.paused || state.reduce; }
+  function still() { return state.paused || state.idle || state.reduce; }
   function canRun() { return !still() && !state.hidden && !!state.base; }
   function redraw() {
     if (!state.base) return;
@@ -1085,25 +1110,67 @@
       return r.json();
     });
   }
-  // Take one batch. `count` is false when a recording replays, so no alert is ever counted twice.
-  function ingest(batch, count) {
-    batch.alerts.forEach(function (a) { a.t = batch.t; });
-    if (count) Core.addToTally(state.tally, batch.alerts);
-    state.history = batch.alerts.concat(state.history).slice(0, 240);
-    state.historyUk = batch.alerts.filter(function (a) { return a.uk; }).concat(state.historyUk).slice(0, 40);
-    if (count) {
-      if (state.flow === "decoy") renderFlow();      // Radar's routes do not change with a batch
-      labelMap(false);
-    }
-    refreshSample();
+  function remember(alerts) {
+    state.history = alerts.concat(state.history).slice(0, HISTORY);
+    state.historyUk = alerts.filter(function (a) { return a.uk; }).concat(state.historyUk).slice(0, HISTORY_UK);
+  }
+  function launchBatch(batch) {
     if (!canRun() || state.delayed) return;
     var arcs = Core.mergeBatch(batch.alerts), now = performance.now(), gap = state.feed.pollSeconds * 1000 / Math.max(1, arcs.length);
     arcs.forEach(function (arc, i) { state.queue.push({ at: now + i * gap, arc: arc }); });      // spread across the poll interval
     kick();
   }
+  function releasePlay() {
+    var play = state.play;
+    if (!play || play.i >= play.alerts.length) { state.play = null; return; }
+    var alert = play.alerts[play.i++];
+    alert.t = play.t;
+    if (play.count) Core.addToTally(state.tally, [alert]);
+    remember([alert]);
+    if (play.count && state.flow === "decoy") renderFlow();
+    refreshSample();
+    labelMap(false);
+    if (play.i >= play.alerts.length) { state.play = null; return; }
+    play.timer = setTimeout(releasePlay, play.gap);
+  }
+  // Finish a batch that is still being played out, so a pause or the next update never drops real alerts.
+  function flushPlay() {
+    var play = state.play;
+    if (!play) return;
+    clearTimeout(play.timer);
+    var rest = play.alerts.slice(play.i);
+    rest.forEach(function (a) { a.t = play.t; });
+    if (play.count) Core.addToTally(state.tally, rest);
+    remember(rest);
+    state.play = null;
+    if (play.count && state.flow === "decoy") renderFlow();
+    refreshSample();
+    labelMap(false);
+  }
+  // Take one batch. `count` is false when a recording replays, so no alert is ever counted twice.
+  // A live batch is played out across the poll interval, so the map stays busy between updates.
+  function ingest(batch, count) {
+    flushPlay();
+    batch.alerts.forEach(function (a) { a.t = batch.t; });
+    var live = count && state.feed && !state.feed.recorded && !state.reduce && !state.paused && !state.idle;
+    if (!live) {
+      if (count) Core.addToTally(state.tally, batch.alerts);
+      remember(batch.alerts);
+      if (count) {
+        if (state.flow === "decoy") renderFlow();
+        labelMap(false);
+      }
+      refreshSample();
+      launchBatch(batch);
+      return;
+    }
+    state.play = { alerts: batch.alerts, t: batch.t, count: count, i: 0, gap: Math.max(40, state.feed.pollSeconds * 1000 / Math.max(1, batch.alerts.length)), timer: 0 };
+    launchBatch(batch);
+    releasePlay();
+  }
   function schedule(ms) {
     clearTimeout(state.timer);
-    state.timer = state.paused || state.hidden ? 0 : setTimeout(step, ms);
+    state.timer = state.paused || state.idle || state.hidden ? 0 : setTimeout(step, ms);
   }
   function step() {
     var feed = state.feed;
@@ -1148,7 +1215,8 @@
 
   function setMapNote() {
     var lines = " Thicker lines mean more alerts.", feed = state.feed;
-    el.mapNote.textContent = !feed && state.failed ? "" : state.paused ? "Paused. The map shows the busiest routes in the sample so far." + lines
+    el.mapNote.textContent = !feed && state.failed ? "" : state.idle ? "Paused after no activity. The map shows the busiest routes in the sample so far." + lines
+      : state.paused ? "Paused. The map shows the busiest routes in the sample so far." + lines
       : state.reduce ? "Animation is off because your device asks for reduced motion. The map shows the busiest routes in the sample so far." + lines
       : feed && feed.recorded ? "Replaying " + feed.batches.length + " recorded updates on a loop. Each line travels from where an alert came from to the decoy it hit." + lines
       : "Each line travels from where an alert came from to the decoy it hit." + lines;
@@ -1158,15 +1226,42 @@
     cancelAnimationFrame(state.raf);
     clearTimeout(state.timer);
     state.raf = 0; state.timer = 0; state.queue = [];
-    if (still() || state.hidden) { state.arcs = []; state.pulses = []; }
+    if (still() || state.hidden) { state.arcs = []; state.pulses = []; flushPlay(); }
     setMapNote();
     redraw();
-    if (!state.paused && !state.hidden) {
+    if (!state.paused && !state.idle && !state.hidden) {
       state.lastFresh = Date.now();
       state.delayed = false;
       step();
     }
     updateStatus();
+  }
+  function idleMs() {
+    var n = Number(root.getAttribute("data-idle-ms"));
+    return n >= 1000 && n <= IDLE_MS ? n : IDLE_MS;
+  }
+  function armIdle() {
+    clearTimeout(state.idleTimer);
+    state.idleTimer = state.hidden ? 0 : setTimeout(enterIdle, idleMs());
+  }
+  function enterIdle() {
+    state.idleTimer = 0;
+    if (state.idle || state.paused || state.hidden) return;
+    if (!state.feed) return armIdle();
+    state.idle = true;
+    if (el.resume) { el.resume.hidden = false; el.resume.focus(); }
+    runStateChanged();
+  }
+  function leaveIdle() {
+    if (!state.idle) return;
+    state.idle = false;
+    if (el.resume) el.resume.hidden = true;
+    armIdle();
+    runStateChanged();      // catches up with the live feed
+  }
+  function noteActivity() {
+    if (state.idle) return;      // only the resume control starts the feed again
+    armIdle();
   }
   function setView(view) {
     state.view = view;
@@ -1186,7 +1281,13 @@
   el.pause.addEventListener("click", function () {
     state.paused = !state.paused;
     el.pause.textContent = state.paused ? "Play" : "Pause";      // the label carries the state, so no aria-pressed here
+    if (state.idle) { state.idle = false; if (el.resume) el.resume.hidden = true; }
     runStateChanged();
+    armIdle();
+  });
+  if (el.resume) el.resume.addEventListener("click", leaveIdle);
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (name) {
+    doc.addEventListener(name, noteActivity, { passive: true });
   });
   GROUPS.forEach(function (g, i) {      // one toggle chip per service group; together they are the legend
     var chip = node("button", "filter am-chip");
@@ -1201,7 +1302,12 @@
     });
     el.chips.appendChild(chip);
   });
-  doc.addEventListener("visibilitychange", function () { state.hidden = doc.hidden; runStateChanged(); });
+  doc.addEventListener("visibilitychange", function () {
+    state.hidden = doc.hidden;
+    if (state.hidden) { clearTimeout(state.idleTimer); state.idleTimer = 0; }
+    else armIdle();
+    runStateChanged();
+  });
   if (motion.addEventListener) motion.addEventListener("change", function () { state.reduce = motion.matches; runStateChanged(); });
 
   function onResize() {
@@ -1222,14 +1328,15 @@
 
   /* ---------- Start ---------- */
 
-  setInterval(function () {      // once a second: the "updated Ns ago" text, and the 30 second rule
+  setInterval(function () {      // once a second: the "updated Ns ago" text, and the delayed-feed rule
     var feed = state.feed;
-    if (feed && !feed.recorded && !state.paused && !state.hidden && !state.delayed && Date.now() - state.lastFresh > DELAY_MS) {
-      state.delayed = true;      // live, but no new batch for 30 seconds: say so and stop launching arcs
+    if (feed && !feed.recorded && !state.paused && !state.idle && !state.hidden && !state.delayed && Date.now() - state.lastFresh > DELAY_MS) {
+      state.delayed = true;      // live, but no new batch for 50 seconds: say so and stop launching arcs
       state.queue = [];
     }
     if (!state.hidden) updateStatus();
   }, 1000);
+  armIdle();
   setMapNote();
   updateStatus();
   renderFeed();

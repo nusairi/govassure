@@ -16,7 +16,7 @@
 
 | Source | Used for | How often each copy of the function asks | Terms |
 | --- | --- | --- | --- |
-| Deutsche Telekom Security, [Sicherheitstacho](https://www.sicherheitstacho.eu) | Everything on the page except "Real websites" | Alerts and counters every 4 seconds while someone has the page open, services every 30 seconds, the rest every 15 minutes | A public page needs Telekom's permission. Keep it on file. |
+| Deutsche Telekom Security, [Sicherheitstacho](https://www.sicherheitstacho.eu) | Everything on the page except "Real websites" | While a visible tab is playing: alerts and counters every 20 seconds, services every 30 seconds, the rest every 15 minutes. Telekom returns at most 35 alerts per call, so each alerts refresh joins five answers and keeps up to 175 real alerts. A hidden tab, Pause, or five minutes without activity stops the page asking. | A public page needs Telekom's permission. Keep it on file. |
 | Cloudflare Radar | "Real websites": attacks Cloudflare blocked for its customers, added up over 7 days | Four calls an hour, and none without a token | CC BY-NC 4.0: credit on the page, no commercial use. Check before any sponsored use. |
 | Natural Earth, `mledoze/countries` | Outlines; country names and positions | Never, the file is built once | Public domain; Open Database License 1.0 (credit, and share changes to the data under the same licence) |
 
@@ -32,7 +32,9 @@ All are optional. They are application settings on the Static Web App. Never put
 
 - Countries only. No IP address leaves the function. Neither does the alert text (`requestString`), which can hold usernames and passwords that attackers tried: the function reads a port number from it and nothing else.
 - A target is where a decoy server sits, not a victim. A source is the country of the last machine used, not who is behind it. If a country is not known it stays "Unknown", and the map marks only the end it knows.
-- The page says how far behind the feed is. It says "Feed delayed" after 30 seconds without a new batch, and "Feed unavailable" when there is nothing to show.
+- The page says how far behind the feed is. It says "Feed delayed" after 50 seconds without a new batch, and "Feed unavailable" when there is nothing to show.
+- The page asks for the feed every 20 seconds while it is visible and in use. It plays each batch of real alerts out across those 20 seconds. Counters roll from the previous real reading to the new one, and never invent a figure. After five minutes without a tap, click, key or scroll, the page pauses, stops asking, and shows "Tap to resume". That control works with the keyboard and a screen reader. Resuming asks for the live feed again.
+- A hidden tab does not poll. Pause also stops polling.
 - The function answers 502 only when alerts or counters have no usable copy. If another part of Telekom's API stops answering, an older copy stands in (10 minutes for counters and services, an hour for "What changed today", 6 hours for the rest), the part is named in `stale`, and the page says which figures may be out of date.
 - "Web paths being probed" are strings chosen by attackers. Only letters, digits and `. _ - /` pass, up to 49 characters, and they are shown as plain text, never as links.
 
@@ -52,7 +54,7 @@ batches  [{t "HH:MM:SS", alerts [[source, target, service, port]]}]
 radar    {source, days 7, from, to, pairs, origins, ddosTargets, ukSources}      (only with a token)
 ```
 
-The page follows `pollSeconds`. If traffic grows, raise `POLL_SECONDS` in `api/shared/attackmap.js`: every open tab asks that often.
+The page follows `pollSeconds`. If traffic grows, raise `POLL_SECONDS` in `api/shared/attackmap.js`. Only a visible tab that is in use asks, and only that often.
 
 ## What changed today
 

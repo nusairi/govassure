@@ -79,13 +79,14 @@
                 <button type="button" class="filter" id="am-view-uk" aria-pressed="false">UK</button>
               </div>
               <button type="button" class="filter am-pause" id="am-pause">Pause</button>
+              <button type="button" class="filter am-resume" id="am-resume" hidden>Tap to resume</button>
             </div>
             <div class="am-map">
               <canvas class="am-canvas" id="am-canvas" role="img" aria-label="World map of sampled alerts. Waiting for the first update."></canvas>
               <p class="am-map-msg" id="am-map-msg">Loading the map…</p>
             </div>
             <div class="am-chips" id="am-chips" role="group" aria-label="Services shown on the map and in the latest alerts"></div>
-            <p class="am-note" id="am-sample-note">The map shows a sample: 35 of the latest alerts at each update.</p>
+            <p class="am-note" id="am-sample-note">The map shows a sample of real alerts, played out over 20 seconds.</p>
             <p class="am-note am-uk-line" id="am-uk-line" hidden></p>
             <p class="am-note" id="am-map-note"></p>
             <details class="am-details">
