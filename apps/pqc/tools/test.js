@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const axe = require('./axe'); axe.load();
 const BASE = process.argv[2] || 'http://127.0.0.1:8132';
 const SHOTS = path.join(__dirname, '..', 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
-const ALLOWED_OUT = [/^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/, /^https:\/\/www\.youtube\.com\/watch\?v=rTM95-gZtOs$/, /^https:\/\/questions-statements\.parliament\.uk\/written-questions\/detail\/2026-12-03\/49242\/?$/];
+const ALLOWED_OUT = [/^https:\/\/www\.nist\.gov\/news-events\/news\/2026\/12\/usg-follow-joint-statement-post-quantum-cryptography$/, /^https:\/\/www\.ncsc\.gov\.uk\/news\/statement-on-algorithms-requiring-post-quantum-cryptography-migration$/, /^https:\/\/github\.com\/nusairi\/govassure\/?$/, /^https:\/\/www\.linkedin\.com\/company\/102617034\/?$/, /^https:\/\/www\.youtube\.com\/watch\?v=rTM95-gZtOs$/, /^https:\/\/questions-statements\.parliament\.uk\/written-questions\/detail\/2026-12-03\/49242\/?$/];
 const R = { pages: {}, cells: 0, modalsChecked: 0, gates: 0, phases: 0, bpmnNodes: 0, scenarios: 0, depNodes: 0, tabs: {}, axe: {}, links: {}, downloads: {}, fails: [] };
 const fail = m => R.fails.push(m);
 (async () => {
@@ -292,6 +292,8 @@ const fail = m => R.fails.push(m);
   if (!R.guidance.hasActNow) fail('guidance missing act-now framing');
   if (!R.guidance.hasDiscoveriesInUse) fail('guidance missing currently-in-use discoveries wording');
   if (!R.guidance.mentionsUnpublished) fail('guidance missing unpublished NIST timeline');
+  if (/have not named the algorithms|algorithm names that official sources have not published/i.test(news.text)) fail('guidance still says algorithms were not named');
+  if (!/DSA \(Digital Signature Algorithm\)/.test(news.text) || !/\(IKE\) groups 22, 23 and 24/.test(news.text) || !/does not change the calculus on PQC migration/.test(news.text) || !/1 January 2031/.test(news.text)) fail('guidance missing 30 December algorithm statement');
   await p.screenshot({ path: path.join(SHOTS, '17-latest-guidance.png'), fullPage: true });
   for (const href of await p.$$eval('.dlcard', as => as.map(a => a.getAttribute('href')))) {
     const r = await p.request.get(BASE + href); const body = await r.body();

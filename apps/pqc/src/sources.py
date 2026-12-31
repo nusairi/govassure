@@ -33,4 +33,7 @@ SOURCES = [
  ('cisctrl', 'CIS Controls', 'https://www.cisecurity.org/controls'),
  ('cisdata', 'CIS Controls: Data protection', 'https://www.cisecurity.org/controls/data-protection'),
  ('cisconfig', 'CIS Controls: Secure configuration of enterprise assets and software', 'https://www.cisecurity.org/controls/secure-configuration-of-enterprise-assets-and-software'),
+ # 30 December 2026 statements
+ ('nist3012', 'NIST: US follow-up joint statement on post-quantum cryptography (30 December 2026)', 'https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography'),
+ ('ncsc3012', 'NCSC: Statement on algorithms requiring post-quantum cryptography migration (30 December 2026)', 'https://www.ncsc.gov.uk/news/statement-on-algorithms-requiring-post-quantum-cryptography-migration'),
 ]
