@@ -130,7 +130,9 @@ open(os.path.join(OUT, 'ga-404.html'), 'w').write(fill(g404))
 open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitemap: https://pqc.govassured.com/sitemap.xml\n')
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://pqc.govassured.com/</loc><lastmod>2026-12-30</lastmod></url>\n  <url><loc>https://pqc.govassured.com/report</loc><lastmod>2026-12-30</lastmod></url>\n</urlset>\n')
 # 5. checks: no inline handlers or style attributes; external links only to the allowed set or the Sources list
-ALLOWED = (re.compile(r'^https://github\.com/nusairi/govassure/?$'), re.compile(r'^https://www\.linkedin\.com/company/102617034/?$'),
+ALLOWED = (re.compile(r'^https://www\.nist\.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography$'),
+           re.compile(r'^https://www\.ncsc\.gov\.uk/news/statement-on-algorithms-requiring-post-quantum-cryptography-migration$'),
+           re.compile(r'^https://github\.com/nusairi/govassure/?$'), re.compile(r'^https://www\.linkedin\.com/company/102617034/?$'),
            re.compile(r'^https://www\.youtube\.com/watch\?v=rTM95-gZtOs$'),
            re.compile(r'^https://questions-statements\.parliament\.uk/written-questions/detail/2026-12-03/49242/?$'))
 sh, st = set(), set(); link_report = {}
